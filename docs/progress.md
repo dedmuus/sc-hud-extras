@@ -16,9 +16,13 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 
 ## Status
 
-**Current milestone:** M6 Phone companion (next up). M5 partly done, rest waits on Moose.
+**Current milestone:** all milestones (M1–M6) built. Next: Moose tests everything in game with `docs/test-checklist.md`, then fixes.
 
 ### Done
+- M6 phone companion (`app/src-tauri/src/companion.rs`, axum on 0.0.0.0:<port> only while on; `phone.html`/`phone.ts`): QR + PIN pairing (tokens and PIN in the store key "companion", not in Settings), live HUD, buttons from the game's ListTriggerableActions, one TriggerGameAction per tap, 300 ms gap and 30/min limit, holds ≤ 10 s, five wrong PINs lock for a minute. Not run against the real app or game yet (needs a Windows firewall answer from Moose). Checklist section 15.
+- Minimal mode: setting (Display), hotkey Ctrl+Shift+F4, tray item; one-line panels (`overlay/minimal.ts`), short alert texts (`Alert.short` in hud-core), interact mode shows full panels. Checklist section 14.
+- Arrival banner: one setting with Simple or Cinematic style (`overlay/arrival.ts`); one banner per arrival. Checklist 9.3.
+- M5 rest: UEX prices (opt-in, `prices.rs`, trade panel on foot), star map and ship cargo grids read from the player's Data.p4k with StarBreaker crates (`crates/gamedata`, cached in app data `starmap.json`), nearest refuel/repair in the fuel alert, distance route order, hold plan grid in the hauling panel (`holdplan.rs`, `overlay/hold.ts`), panels push down instead of overlapping. Checklist sections 12–13.
 - M5 core: `hud-core/hauling.rs` (contracts → stops from Game.log delivery objectives + CreateHaulingObjectiveHandler pick-ups linked by cargo id; auto-tick by location / objective progress; route order without distances; letters and colours; next-stop toast; wrong-destination alert; run profit and aUEC/h; streamer redaction), overlay hauling panel (`overlay/hauling.ts`, left when seated, right on foot, max 4 open stops), settings haulingMode / haulingAuto, hotkey Ctrl+Shift+F5, tray item. Checklist section 11.
 - M4: Game.log reader (`hud-core/gamelog.rs`, app `logwatch.rs`, mock replays `scenario::log_lines()`), session tracker (`session.rs`, in HudCore), session JSON saved in app data `sessions/` when the game closes, recap window (`recap.html`, tray "Session recap…"), all-time playtime from logs (`playtime.rs`), notes/checklists panel (hotkeys Ctrl+Shift+F7 toggle, Ctrl+Shift+F6 tick next, edit in interact mode, store notes.json), manual refinery timers (same store). Checklist section 10.
 - M1: overlay window, interact/hide hotkeys, tray, telemetry connection with passphrase auto-read, quantum panel, on-foot QT latch, arrival banner, settings window.
@@ -33,17 +37,12 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 - Findings from Moose's logs (read-only): Game.log is in the channel folder (LIVE\Game.log); old logs in LIVE\logbackups (2000+ files since Mar 2025). No refinery lines in any log, so the refinery timer is manual. No death line found; deaths come from telemetry ActorDead.
 
 ### Next step
-M6 Phone companion: off by default; local web server (only on when turned on) serving a phone page with the same HUD data; pairing by QR code + PIN; game-action buttons on the phone only (TriggerGameAction via the telemetry client, player-pressed, rate-limited); the game stays Local Only.
+Moose tests in game, one section of `docs/test-checklist.md` at a time; fix what fails.
 
-### Waiting on Moose (asked 2026-12-20)
-- Hold plan grid: which "CargoPlan" ship data (repo/URL)? Needs his OK to download it.
-- Nearest refuel/repair and distance-based route order: need StarBreaker (github.com/diogotr7/StarBreaker) to extract star-map coordinates from Data.p4k, read-only. Needs his OK to download/build it.
-- UEX prices: the UEX API needs a personal access token (create an app at uexcorp.space/api/apps). Build with a token field and internet-permission prompt once he wants it.
-
-### Milestones left
-- M4 Session and logs: Game.log watcher; session log; recap (with all-time playtime); refinery timer; notes and checklists.
-- M5 Hauling mode (see plan).
-- M6 Phone companion (see plan).
+### Decided (2026-12-20)
+- StarBreaker: yes, used as git crates (MIT, notice in THIRD_PARTY_NOTICES.md). Source in `tools/` (git-ignored).
+- CargoPlan ship data: not copied (its data is CIG material licensed to that project; positions from unlicensed scunpacked-data). Ship grids come from the player's own Data.p4k instead.
+- UEX: built, off by default, optional token.
 
 ### Layout rule (Moose)
 - Persistent panels on the left/right edges; the centre third stays clear. Top-middle allowed for brief items (arrival banner, cinematic title: leave the title at top middle). See plan.md.
