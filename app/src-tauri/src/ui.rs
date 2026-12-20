@@ -38,8 +38,8 @@ pub fn create_overlay(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         window.set_size(PhysicalSize::new(size.width, size.height))?;
     }
     window.set_ignore_cursor_events(true)?;
-    strip_frame(&window);
     window.show()?;
+    strip_frame(&window);
     Ok(window)
 }
 
@@ -139,8 +139,8 @@ pub fn set_interact(app: &AppHandle, on: bool) {
         ui.hidden = false;
         ui.previous_foreground = foreground_window();
         let _ = window.set_ignore_cursor_events(false);
-        strip_frame(&window);
         let _ = window.set_focus();
+        strip_frame(&window);
     } else {
         let _ = window.set_ignore_cursor_events(true);
         strip_frame(&window);
