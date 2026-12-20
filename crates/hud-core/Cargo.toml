@@ -1,0 +1,15 @@
+[package]
+name = "hud-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+description = "Overlay logic with no UI: context from telemetry frames, the quantum travel tracker and latch, passphrase lookup, and the mock scenario."
+
+[dependencies]
+sc-telemetry-proto.workspace = true
+sc-telemetry-client.workspace = true
+sc-field-catalog.workspace = true
+serde.workspace = true
+quick-xml = "0.42"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
