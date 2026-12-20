@@ -28,6 +28,9 @@ impl Rack {
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShipHold {
+    /// The entity class, as telemetry names the ship ("MISC_Hull_A").
+    #[serde(default)]
+    pub class: String,
     pub name: String,
     pub racks: Vec<Rack>,
 }
@@ -148,7 +151,7 @@ mod tests {
 
     fn hull_like() -> ShipHold {
         let rack = Rack { length: 4, width: 2, height: 2 };
-        ShipHold { name: "Test hull".into(), racks: vec![rack.clone(), rack.clone(), rack.clone(), rack] }
+        ShipHold { class: "TEST_Hull".into(), name: "Test hull".into(), racks: vec![rack.clone(), rack.clone(), rack.clone(), rack] }
     }
 
     #[test]

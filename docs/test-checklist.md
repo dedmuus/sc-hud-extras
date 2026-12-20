@@ -432,5 +432,18 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - [ ] pass [ ] fail
   Notes:
 
+### 13.4 Hold plan (VERIFY)
+- **Setup:** hauling mode on, sitting in a cargo ship (Hull A, C2, Caterpillar…) with two or more cargo contracts.
+- **Expected:** under the stop list, the ship's name, free SCU and each cargo grid seen from above, one square per stack, coloured and lettered by contract. The contract delivered last fills the grids listed last; no stack mixes two contracts. Cargo that can't fit shows in orange ("N SCU won't fit").
+- **VERIFY:** the grid shapes match the ship (read from your game files). The order of grids in the data may not match "front to back" in the ship; note which grid is which.
+- [ ] pass [ ] fail
+  Notes:
+
+### 13.5 Panels don't overlap
+- **Steps:** with hauling and notes both on, let the hauling list grow (several stops plus the hold grid).
+- **Expected:** the notes panel moves down below it instead of being covered.
+- [ ] pass [ ] fail
+  Notes:
+
 ## 14. Minimal mode
 _(Not built yet: steps added when it is.)_

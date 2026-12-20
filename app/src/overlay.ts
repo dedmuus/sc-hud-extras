@@ -7,6 +7,7 @@ import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, 
 import { Notes } from "./overlay/notes";
 import { renderHauling } from "./overlay/hauling";
 import { renderTrade } from "./overlay/trade";
+import { renderHold } from "./overlay/hold";
 import { renderContract, renderLocation, renderPerf, renderTitle, renderVitals } from "./overlay/panels";
 
 const POLL_MS = 100;
@@ -161,6 +162,10 @@ function render(payload: HudPayload) {
   const haulingOn = payload.haulingMode || (payload.haulingAuto && snap.hauling != null);
   const haulingShown = haulingOn && renderHauling(snap.hauling, alertOnly);
   show("hauling", haulingShown);
+  if (haulingShown) {
+    const hold = document.getElementById("haul-hold")!;
+    hold.hidden = !renderHold(hold, snap.hold);
+  }
   show("notes", payload.showNotes && (!alertOnly || interact));
   show("timers", notes.renderTimers(Date.now()) || interact);
 
@@ -174,6 +179,8 @@ function render(payload: HudPayload) {
   show("location", payload.showLocation && !alertOnly && renderLocation(snap.place, payload.streamer));
   show("perf", payload.showPerf && !alertOnly && renderPerf(snap.perf));
   show("title", payload.showArrivalTitle && !alertOnly && renderTitle(snap.title, panels.get("title")!));
+
+  unstack();
 
   if (interact) {
     const status = $("link-status");
@@ -193,6 +200,33 @@ async function poll() {
     console.error("[overlay] get_hud failed", err);
   } finally {
     polling = false;
+  }
+}
+
+/**
+ * Panels grow (a long stop list, the hold grid), so a visible panel that would overlap one
+ * above it in the same column is moved down just below it. Saved positions don't change.
+ */
+function unstack() {
+  const visible = [...panels.entries()]
+    .filter(([name, el]) => !el.hidden && !BRIEF_PANELS.has(name) && name !== "toasts" && !el.classList.contains("dragging"))
+    .map(([, el]) => el);
+  for (const el of visible) el.style.translate = "";
+  const boxes = visible.map((el) => ({ el, r: el.getBoundingClientRect() })).sort((a, b) => a.r.top - b.r.top);
+  const GAP = 8;
+  for (let i = 0; i < boxes.length; i++) {
+    const b = boxes[i];
+    let shift = 0;
+    for (let j = 0; j < i; j++) {
+      const a = boxes[j];
+      const sameColumn = a.r.left < b.r.right && b.r.left < a.r.right;
+      const bottom = a.r.bottom + GAP;
+      if (sameColumn && b.r.top + shift < bottom) shift = bottom - b.r.top;
+    }
+    if (shift > 0) {
+      b.el.style.translate = `0 ${shift}px`;
+      b.r = new DOMRect(b.r.left, b.r.top + shift, b.r.width, b.r.height);
+    }
   }
 }
 

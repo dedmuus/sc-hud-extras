@@ -21,6 +21,9 @@ pub struct StarMap {
     #[serde(default)]
     pub build: String,
     pub places: Vec<MapPlace>,
+    /// Ships with cargo grids.
+    #[serde(default)]
+    pub ships: Vec<crate::holdplan::ShipHold>,
 }
 
 /// The closest place with refuel and repair.
@@ -49,6 +52,19 @@ impl StarMap {
                     n.contains(&key) || key.contains(&n)
                 })
                 .min_by_key(|p| p.name.len())
+        })
+    }
+
+    /// The cargo grids of a ship by its class: an exact match, or the longest class the given
+    /// one starts with (a variant such as "MISC_Hull_A_Something" uses the Hull A).
+    #[must_use]
+    pub fn hold(&self, class: &str) -> Option<&crate::holdplan::ShipHold> {
+        let lower = class.to_ascii_lowercase();
+        self.ships.iter().find(|s| s.class.eq_ignore_ascii_case(class)).or_else(|| {
+            self.ships
+                .iter()
+                .filter(|s| !s.class.is_empty() && lower.starts_with(&s.class.to_ascii_lowercase()))
+                .max_by_key(|s| s.class.len())
         })
     }
 
@@ -97,6 +113,11 @@ pub(crate) fn sample() -> StarMap {
             place("Seraphim Station", 20.0e9, true),
             place("Shubin Mining Facility SM0-10", 1.5e6, false),
         ],
+        ships: vec![crate::holdplan::ShipHold {
+            class: "MISC_Hull_A".into(),
+            name: "MISC Hull A".into(),
+            racks: vec![crate::holdplan::Rack { length: 4, width: 2, height: 2 }; 4],
+        }],
     }
 }
 
@@ -115,6 +136,14 @@ mod tests {
         assert_eq!(map.find("port tressler").unwrap().name, "Port Tressler");
         assert_eq!(map.locate(&path(&["Stanton", "microTech", "Shubin Mining Facility SM0-10"])).unwrap().name, "Shubin Mining Facility SM0-10");
         assert!(map.find("xx").is_none());
+    }
+
+    #[test]
+    fn ship_holds_by_class() {
+        let map = sample();
+        assert_eq!(map.hold("misc_hull_a").unwrap().name, "MISC Hull A");
+        assert_eq!(map.hold("MISC_Hull_A_PU_AI_CIV").unwrap().class, "MISC_Hull_A");
+        assert!(map.hold("AEGS_Gladius").is_none());
     }
 
     #[test]

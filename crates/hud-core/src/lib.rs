@@ -63,6 +63,8 @@ pub struct HudSnapshot {
     pub hauling: Option<hauling::HaulingView>,
     /// Nearest refuel/repair, while piloting and the star map is loaded.
     pub nearest_services: Option<starmap::Nearest>,
+    /// Where each hauling contract's cargo goes in the ship's grids.
+    pub hold: Option<holdplan::HoldPlan>,
     /// Game time of the newest frame, in ms since the Unix epoch.
     pub game_time_ms: i64,
 }
@@ -222,6 +224,28 @@ impl HudCore {
         Some(view)
     }
 
+    /// The hold plan for the cargo still aboard or to load, last delivery deepest.
+    fn hold_plan(&self, view: Option<&hauling::HaulingView>) -> Option<holdplan::HoldPlan> {
+        let view = view?;
+        let ship = self.starmap.as_ref()?.hold(&self.ship.as_ref()?.class_name)?;
+        // Delivery order: the first open drop-off of each contract along the route.
+        let first_drop = |letter: char| {
+            view.stops
+                .iter()
+                .position(|s| s.actions.iter().any(|a| a.letter == letter && !a.pickup && !a.done))
+                .unwrap_or(usize::MAX)
+        };
+        let mut loads: Vec<(usize, holdplan::Load)> = view
+            .contracts
+            .iter()
+            .filter(|c| c.scu > c.delivered)
+            .map(|c| (first_drop(c.letter), holdplan::Load { letter: c.letter, color: c.color.clone(), scu: c.scu - c.delivered }))
+            .collect();
+        loads.sort_by_key(|(at, _)| *at);
+        let loads: Vec<holdplan::Load> = loads.into_iter().map(|(_, l)| l).collect();
+        (!loads.is_empty()).then(|| holdplan::plan(ship, &loads))
+    }
+
     /// The session so far.
     #[must_use]
     pub fn session_recap(&self) -> Option<session::Recap> {
@@ -282,8 +306,10 @@ impl HudCore {
             }
         }
         alerts.sort_by_key(|a| std::cmp::Reverse(a.level));
+        let hold = self.hold_plan(hauling.as_ref());
         HudSnapshot {
             nearest_services,
+            hold,
             alerts,
             toasts: self.events.toasts().to_vec(),
             ship: self.ship.clone(),

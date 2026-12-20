@@ -113,6 +113,8 @@ export interface HudSnapshot {
   title: TitleView | null;
   gameTimeMs: number;
   hauling: HaulingView | null;
+  nearestServices: { name: string; distance: string } | null;
+  hold: HoldPlan | null;
 }
 
 export interface LinkInfo {
@@ -275,4 +277,12 @@ export interface TradeView {
   terminal: string;
   ideas: TradeIdea[];
   fetchedMs: number;
+}
+
+export interface HoldPlan {
+  ship: string;
+  racks: { length: number; width: number; height: number; stacks: (string | null)[] }[];
+  legend: [string, string][];
+  overflow: number;
+  free: number;
 }
