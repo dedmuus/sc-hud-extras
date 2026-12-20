@@ -1,6 +1,7 @@
 // The settings window: hotkeys, passphrase fallback, game folder, opacity.
 
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { linkText, type HotkeyAction, type HotkeyIssue, type HudPayload, type Settings, type SettingsPayload } from "./types";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -34,14 +35,16 @@ function renderHotkeys() {
   box.replaceChildren();
   for (const action of actions) {
     const row = document.createElement("div");
+    row.className = "hotkey-row";
     row.innerHTML = `
-      <label class="block text-sm">
-        <span class="field-label"></span>
-        <input class="field hotkey" readonly />
-      </label>
-      <div class="issues"></div>`;
-    row.querySelector(".field-label")!.textContent = action.label;
+      <label class="hotkey-label"></label>
+      <input class="field hotkey" readonly />
+      <div class="issues" aria-live="polite"></div>`;
     const input = row.querySelector<HTMLInputElement>("input")!;
+    const label = row.querySelector<HTMLLabelElement>("label")!;
+    label.textContent = action.label;
+    input.id = `hotkey-${action.id}`;
+    label.htmlFor = input.id;
     input.dataset.id = action.id;
     input.value = draft.hotkeys[action.id] ?? "";
     input.addEventListener("focus", () => startCapture(input));
@@ -70,6 +73,8 @@ async function stopCapture(input: HTMLInputElement) {
 }
 
 function onCaptureKey(e: KeyboardEvent, input: HTMLInputElement) {
+  // Plain Tab moves on, so the form stays usable from the keyboard.
+  if (e.code === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) return;
   e.preventDefault();
   if (e.code === "Escape" && !e.ctrlKey && !e.altKey && !e.shiftKey) {
     input.value = input.dataset.before ?? "";
@@ -90,7 +95,7 @@ function showIssues(issues: HotkeyIssue[]) {
     box.replaceChildren();
     for (const issue of issues.filter((i) => i.id === box.dataset.id)) {
       const p = document.createElement("p");
-      p.className = issue.level === "error" ? "issue-error" : "issue-warning";
+      p.className = `issue ${issue.level === "error" ? "issue-error" : "issue-warning"}`;
       p.textContent = issue.message;
       box.appendChild(p);
     }
@@ -137,6 +142,9 @@ async function refreshLink() {
   try {
     const payload = await invoke<HudPayload>("get_hud");
     $("link-status").textContent = linkText(payload.link);
+    const dot = $("link-dot");
+    dot.classList.toggle("ok", payload.link.status === "connected");
+    dot.classList.toggle("bad", payload.link.status === "unauthenticated" || payload.link.status === "no_passphrase");
   } catch {
     // The next tick tries again.
   }
@@ -144,9 +152,21 @@ async function refreshLink() {
 
 function showOpacity(value: number) {
   $("opacity-value").textContent = `${Math.round(value * 100)}%`;
+  const fill = ((value - 0.2) / 0.8) * 100;
+  $("opacity").style.setProperty("--fill", `${fill.toFixed(1)}%`);
+}
+
+function wireTitleBar() {
+  const win = getCurrentWindow();
+  $("win-min").addEventListener("click", () => void win.minimize());
+  $("win-close").addEventListener("click", () => void win.close());
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Escape" && !capturing && !(e.target instanceof HTMLInputElement)) void win.close();
+  });
 }
 
 async function main() {
+  wireTitleBar();
   const payload = await invoke<SettingsPayload>("get_settings");
   actions = payload.actions;
   draft = structuredClone(payload.settings);

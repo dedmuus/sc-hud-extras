@@ -51,8 +51,11 @@ pub fn open_settings(app: &AppHandle) {
     }
     let built = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("settings.html".into()))
         .title("SC HUD Overlay Settings")
-        .inner_size(620.0, 760.0)
-        .min_inner_size(480.0, 520.0)
+        .inner_size(640.0, 780.0)
+        .min_inner_size(520.0, 560.0)
+        // Our own title bar, so the whole window shares the HUD style.
+        .decorations(false)
+        .background_color(tauri::window::Color(5, 11, 16, 255))
         .center()
         .build();
     if let Err(e) = built {

@@ -12,6 +12,8 @@
     "release": "tauri build --no-bundle"
   },
   "dependencies": {
+    "@fontsource/electrolize": "^5.3.1",
+    "@fontsource/saira-condensed": "^5.3.1",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-store": "^2.5.1"
   },

@@ -5,57 +5,81 @@
     <title>SC HUD Overlay Settings</title>
     <link rel="stylesheet" href="./styles/settings.css" />
   </head>
-  <body class="bg-[#071119] text-slate-100">
-    <main class="mx-auto max-w-xl space-y-8 p-6">
-      <header>
-        <h1 class="text-xl tracking-wide text-[#39e6ff]">SC HUD Overlay</h1>
-        <p class="mt-1 text-xs text-slate-400">
-          Unofficial fan tool. Not endorsed by or affiliated with Cloud Imperium Games or Roberts Space Industries.
-        </p>
+  <body>
+    <div class="frame">
+      <!-- Our own title bar: drag to move, double-click to maximise. -->
+      <header class="titlebar" data-tauri-drag-region>
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" data-tauri-drag-region>
+          <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+          <polygon points="12,6.5 16.8,9.25 16.8,14.75 12,17.5 7.2,14.75 7.2,9.25" />
+        </svg>
+        <div class="title" data-tauri-drag-region>
+          <span class="title-main" data-tauri-drag-region>SC HUD Overlay</span>
+          <span class="title-sub" data-tauri-drag-region>Configuration</span>
+        </div>
+        <div class="window-buttons">
+          <button type="button" id="win-min" class="win-btn" aria-label="Minimise">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8" /></svg>
+          </button>
+          <button type="button" id="win-close" class="win-btn close" aria-label="Close">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
+          </button>
+        </div>
       </header>
 
-      <section class="space-y-3">
-        <h2 class="section-title">Connection</h2>
-        <p id="link-status" class="text-sm text-slate-300">…</p>
-        <p id="profile-status" class="text-sm text-slate-400">Checking the game profile…</p>
-        <label class="block text-sm">
-          <span class="field-label">Passphrase (only if it isn't found automatically)</span>
-          <input id="passphrase" type="password" autocomplete="off" spellcheck="false" class="field"
-            placeholder="Paste from Options > Comms, FOIP, VR & Head Tracking" />
-        </label>
-        <label class="block text-sm">
-          <span class="field-label">Star Citizen folder (only if it isn't found automatically)</span>
-          <input id="game-folder" type="text" autocomplete="off" spellcheck="false" class="field"
-            placeholder="for example D:\Games\StarCitizen" />
-        </label>
-        <p class="text-xs text-slate-500">
-          In the game: Options > Comms, FOIP, VR &amp; Head Tracking > Game Telemetry = Yes. Run the game in
-          borderless windowed mode, or the overlay can't draw over it.
+      <main class="scroll">
+        <section class="panel" aria-labelledby="h-link">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-link"><span class="idx">01</span>Connection</h2>
+          <div class="status-line">
+            <span class="dot" id="link-dot"></span>
+            <span id="link-status">…</span>
+          </div>
+          <p class="hint" id="profile-status">Checking the game profile…</p>
+
+          <label class="field-row">
+            <span class="field-label">Passphrase <em>only if it isn't found automatically</em></span>
+            <input id="passphrase" type="password" autocomplete="off" spellcheck="false" class="field"
+              placeholder="Paste from Options > Comms, FOIP, VR & Head Tracking" />
+          </label>
+          <label class="field-row">
+            <span class="field-label">Star Citizen folder <em>only if it isn't found automatically</em></span>
+            <input id="game-folder" type="text" autocomplete="off" spellcheck="false" class="field"
+              placeholder="for example D:\Games\StarCitizen" />
+          </label>
+          <p class="hint">
+            In the game: Options &rsaquo; Comms, FOIP, VR &amp; Head Tracking &rsaquo; Game Telemetry = Yes.
+            Use borderless (or Windows' fullscreen-optimised) mode so the overlay can draw over the game.
+          </p>
+        </section>
+
+        <section class="panel" aria-labelledby="h-keys">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-keys"><span class="idx">02</span>Hotkeys</h2>
+          <p class="hint">Select a box and press the keys. Esc cancels. Check your game bindings don't use the same keys.</p>
+          <div id="hotkeys" class="hotkeys"></div>
+          <button id="reset-hotkeys" type="button" class="btn ghost">Reset to defaults</button>
+        </section>
+
+        <section class="panel" aria-labelledby="h-look">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-look"><span class="idx">03</span>Display</h2>
+          <label class="field-row">
+            <span class="field-label">Overlay opacity <span id="opacity-value" class="readout"></span></span>
+            <input id="opacity" type="range" min="0.2" max="1" step="0.05" class="slider" />
+          </label>
+        </section>
+
+        <p class="disclaimer">
+          Unofficial fan tool. Not endorsed by or affiliated with Cloud Imperium Games or Roberts Space Industries.
         </p>
-      </section>
+      </main>
 
-      <section class="space-y-3">
-        <h2 class="section-title">Hotkeys</h2>
-        <p class="text-xs text-slate-500">
-          Click a field and press the keys. Esc cancels. Check that your game bindings don't use the same keys.
-        </p>
-        <div id="hotkeys" class="space-y-3"></div>
-        <button id="reset-hotkeys" type="button" class="btn-secondary">Reset hotkeys to defaults</button>
-      </section>
-
-      <section class="space-y-3">
-        <h2 class="section-title">Look</h2>
-        <label class="block text-sm">
-          <span class="field-label">Overlay opacity <span id="opacity-value" class="num"></span></span>
-          <input id="opacity" type="range" min="0.2" max="1" step="0.05" class="w-full accent-[#39e6ff]" />
-        </label>
-      </section>
-
-      <footer class="flex items-center gap-3 border-t border-slate-800 pt-4">
-        <button id="save" type="button" class="btn-primary">Save</button>
-        <span id="save-status" class="text-sm text-slate-400"></span>
+      <footer class="footer">
+        <span id="save-status" class="save-status" role="status"></span>
+        <button id="save" type="button" class="btn primary">Save</button>
       </footer>
-    </main>
+    </div>
     <script type="module" src="./settings.ts"></script>
   </body>
 </html>

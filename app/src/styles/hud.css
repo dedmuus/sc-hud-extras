@@ -1,5 +1,8 @@
 /* The overlay: a transparent window of thin outlines, corner brackets and glow. */
 
+@import "@fontsource/saira-condensed/400.css";
+@import "@fontsource/saira-condensed/600.css";
+
 :root {
   --hud: #39e6ff;
   --hud-dim: rgba(57, 230, 255, 0.55);
@@ -9,7 +12,7 @@
   --ink: #e9fbff;
   --panel-bg: rgba(4, 14, 22, 0.42);
   --hud-opacity: 1;
-  --label: "Bahnschrift SemiCondensed", "Bahnschrift", "Segoe UI", sans-serif;
+  --label: "Saira Condensed", "Bahnschrift SemiCondensed", sans-serif;
   --mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
 }
 

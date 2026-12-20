@@ -187,6 +187,8 @@ fn open_settings(app: AppHandle) {
 
 fn main() {
     let mock = std::env::args().any(|arg| arg == "--mock");
+    // Opens the settings window at start (handy for development).
+    let open_settings_at_start = std::env::args().any(|arg| arg == "--settings");
 
     tauri::Builder::default()
         .plugin(tauri_plugin_store::Builder::default().build())
@@ -212,6 +214,9 @@ fn main() {
             ui::create_tray(&handle, mock)?;
             for issue in ui::apply_hotkeys(&handle, &settings) {
                 eprintln!("[hotkeys] {}", issue.message);
+            }
+            if open_settings_at_start {
+                ui::open_settings(&handle);
             }
             telemetry::start(handle, mock);
             Ok(())
