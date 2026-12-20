@@ -16,9 +16,10 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 
 ## Status
 
-**Current milestone:** M5 Hauling mode (next up).
+**Current milestone:** M6 Phone companion (next up). M5 partly done, rest waits on Moose.
 
 ### Done
+- M5 core: `hud-core/hauling.rs` (contracts → stops from Game.log delivery objectives + CreateHaulingObjectiveHandler pick-ups linked by cargo id; auto-tick by location / objective progress; route order without distances; letters and colours; next-stop toast; wrong-destination alert; run profit and aUEC/h; streamer redaction), overlay hauling panel (`overlay/hauling.ts`, left when seated, right on foot, max 4 open stops), settings haulingMode / haulingAuto, hotkey Ctrl+Shift+F5, tray item. Checklist section 11.
 - M4: Game.log reader (`hud-core/gamelog.rs`, app `logwatch.rs`, mock replays `scenario::log_lines()`), session tracker (`session.rs`, in HudCore), session JSON saved in app data `sessions/` when the game closes, recap window (`recap.html`, tray "Session recap…"), all-time playtime from logs (`playtime.rs`), notes/checklists panel (hotkeys Ctrl+Shift+F7 toggle, Ctrl+Shift+F6 tick next, edit in interact mode, store notes.json), manual refinery timers (same store). Checklist section 10.
 - M1: overlay window, interact/hide hotkeys, tray, telemetry connection with passphrase auto-read, quantum panel, on-foot QT latch, arrival banner, settings window.
 - Settings window restyle (frameless, HUD style). Moose likes it: use this style for every window.
@@ -32,13 +33,12 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 - Findings from Moose's logs (read-only): Game.log is in the channel folder (LIVE\Game.log); old logs in LIVE\logbackups (2000+ files since Mar 2025). No refinery lines in any log, so the refinery timer is manual. No death line found; deaths come from telemetry ActorDead.
 
 ### Next step
-M5 Hauling mode, in this order:
-1. hud-core `hauling.rs`: build contracts from LogEvent (ContractAccepted + HaulingStop lines; HaulingStop lines carry missionId 0000…, so link stops to contracts by the GUID inside objectiveId `d_<hash>_<guid>_<n>_<i>` and by time near Contract Accepted). Merge stops by place code, order route (pick-ups before their drop-offs), auto-tick a stop when the player's location path contains the place and the objective completes (ObjectiveCompleted lines / ContractCompleted). Next-stop and wrong-destination hint (quantum destination not the next stop). Run profit and aUEC/hour from the session's contract earnings since hauling started.
-2. Settings: haulingMode (off), haulingAuto (auto on with a hauling contract), hotkey "hauling" Ctrl+Shift+F5, tray item.
-3. Overlay hauling panel (right side) with stop checklist, cargo letters/colours per contract.
-4. Hold plan: needs CargoPlan MIT ship data; check licence, vendor with notices. UEX prices: off by default, internet-permission prompt. Nearest refuel/repair: StarBreaker (MIT) star-map extraction from Data.p4k, read-only into the app's own folder.
-5. Mock scenario hauling lines (scenario::log_lines already has two stops), tests, checklist section 11, commit, report.
-Then M6 phone companion.
+M6 Phone companion: off by default; local web server (only on when turned on) serving a phone page with the same HUD data; pairing by QR code + PIN; game-action buttons on the phone only (TriggerGameAction via the telemetry client, player-pressed, rate-limited); the game stays Local Only.
+
+### Waiting on Moose (asked 2026-12-20)
+- Hold plan grid: which "CargoPlan" ship data (repo/URL)? Needs his OK to download it.
+- Nearest refuel/repair and distance-based route order: need StarBreaker (github.com/diogotr7/StarBreaker) to extract star-map coordinates from Data.p4k, read-only. Needs his OK to download/build it.
+- UEX prices: the UEX API needs a personal access token (create an app at uexcorp.space/api/apps). Build with a token field and internet-permission prompt once he wants it.
 
 ### Milestones left
 - M4 Session and logs: Game.log watcher; session log; recap (with all-time playtime); refinery timer; notes and checklists.
