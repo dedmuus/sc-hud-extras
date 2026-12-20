@@ -50,8 +50,8 @@ pub fn strip_frame(window: &WebviewWindow) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
         GetWindowLongPtrW, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, GWL_STYLE, SWP_FRAMECHANGED,
-        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WS_CAPTION, WS_EX_APPWINDOW,
-        WS_EX_WINDOWEDGE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WS_CAPTION,
+        WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
     };
     let Ok(handle) = window.hwnd() else {
         return;
@@ -67,7 +67,7 @@ pub fn strip_frame(window: &WebviewWindow) {
         let frame = WS_CAPTION.0 | WS_THICKFRAME.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0 | WS_MAXIMIZEBOX.0;
         SetWindowLongPtrW(hwnd, GWL_STYLE, ((style & !frame) | WS_POPUP.0) as isize);
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
-        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, (ex & !(WS_EX_WINDOWEDGE.0 | WS_EX_APPWINDOW.0)) as isize);
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, overlay_ex_style(ex) as isize);
         let _ = SetWindowPos(
             hwnd,
             None,
@@ -77,6 +77,28 @@ pub fn strip_frame(window: &WebviewWindow) {
             0,
             SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
         );
+    }
+}
+
+/// Whether the overlay lets the mouse through (off only in interact mode).
+static CLICK_THROUGH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// The overlay's extended style: always layered with no frame edges, and click-through unless
+/// in interact mode. Set here rather than left to the window library, which dropped the
+/// layered style in interact mode (showing a white title strip) and didn't always put
+/// click-through back.
+#[cfg(windows)]
+fn overlay_ex_style(ex: u32) -> u32 {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        WS_EX_APPWINDOW, WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME, WS_EX_LAYERED, WS_EX_TRANSPARENT,
+        WS_EX_WINDOWEDGE,
+    };
+    let edges = WS_EX_APPWINDOW.0 | WS_EX_CLIENTEDGE.0 | WS_EX_DLGMODALFRAME.0 | WS_EX_WINDOWEDGE.0;
+    let ex = (ex & !edges) | WS_EX_LAYERED.0;
+    if CLICK_THROUGH.load(std::sync::atomic::Ordering::Relaxed) {
+        ex | WS_EX_TRANSPARENT.0
+    } else {
+        ex & !WS_EX_TRANSPARENT.0
     }
 }
 
@@ -93,7 +115,7 @@ unsafe extern "system" fn frame_guard(
     _data: usize,
 ) -> windows::Win32::Foundation::LRESULT {
     use windows::Win32::UI::WindowsAndMessaging::{
-        GWL_STYLE, STYLESTRUCT, WM_STYLECHANGING, WS_CAPTION, WS_MAXIMIZEBOX, WS_MINIMIZEBOX,
+        GWL_EXSTYLE, GWL_STYLE, STYLESTRUCT, WM_STYLECHANGING, WS_CAPTION, WS_MAXIMIZEBOX, WS_MINIMIZEBOX,
         WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
     };
     if msg == WM_STYLECHANGING && wparam.0 as i32 == GWL_STYLE.0 {
@@ -101,6 +123,10 @@ unsafe extern "system" fn frame_guard(
         let change = unsafe { &mut *(lparam.0 as *mut STYLESTRUCT) };
         let frame = WS_CAPTION.0 | WS_THICKFRAME.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0 | WS_MAXIMIZEBOX.0;
         change.styleNew = (change.styleNew & !frame) | WS_POPUP.0;
+    } else if msg == WM_STYLECHANGING && wparam.0 as i32 == GWL_EXSTYLE.0 {
+        // SAFETY: as above.
+        let change = unsafe { &mut *(lparam.0 as *mut STYLESTRUCT) };
+        change.styleNew = overlay_ex_style(change.styleNew);
     }
     // SAFETY: hands the message on to the window's own procedure.
     unsafe { windows::Win32::UI::Shell::DefSubclassProc(hwnd, msg, wparam, lparam) }
@@ -168,10 +194,12 @@ pub fn set_interact(app: &AppHandle, on: bool) {
     if on {
         ui.hidden = false;
         ui.previous_foreground = foreground_window();
+        CLICK_THROUGH.store(false, std::sync::atomic::Ordering::Relaxed);
         let _ = window.set_ignore_cursor_events(false);
         let _ = window.set_focus();
         strip_frame(&window);
     } else {
+        CLICK_THROUGH.store(true, std::sync::atomic::Ordering::Relaxed);
         let _ = window.set_ignore_cursor_events(true);
         strip_frame(&window);
         restore_foreground(ui.previous_foreground);
