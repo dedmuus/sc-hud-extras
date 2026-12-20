@@ -354,3 +354,37 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** after a recap, a file `session-<number>.json` is in `%APPDATA%\<app id>\sessions`. Sessions under a minute aren't saved.
 - [ ] pass [ ] fail
   Notes:
+
+## 11. Hauling mode
+
+### 11.1 Turn it on (quickest)
+- **Steps:** press Ctrl+Shift+F5 (or tray > Hauling mode) with no contract.
+- **Expected:** nothing shows until a cargo contract is accepted (in interact mode the empty panel shows "Next stop" so it can be placed). Settings > Panels has "Hauling mode" and "Hauling mode by itself" (shows whenever a cargo contract is accepted).
+- [ ] pass [ ] fail
+  Notes:
+
+### 11.2 Contracts become stops (VERIFY)
+- **Setup:** accept two or three hauling contracts (ideally sharing a pick-up place).
+- **Expected:** the Hauling panel (left side when seated, right side on foot) shows "Next stop", then each stop with lettered, coloured lines "Load 16 SCU Medical Supplies" / "Drop 8 SCU Pressurized Ice". The legend lists each contract with its letter and SCU delivered/total. The contract card hides while the hauling panel shows.
+- **VERIFY:** pick-up places appear. They come from the game's `CreateHaulingObjectiveHandler` lines, linked to the delivery by the cargo id inside both objective ids. If pick-ups are missing, the stop list still shows the drop-offs.
+- **VERIFY:** place names in Game.log ("NB Int. Spaceport") match closely enough to the telemetry location names to tick pick-ups when you arrive.
+- [ ] pass [ ] fail
+  Notes:
+
+### 11.3 Auto-ticking and next stop
+- **Steps:** fly to the pick-up, load, fly to a drop-off and deliver part, then all.
+- **Expected:** pick-ups tick when you arrive at that place; drop-off amounts count down as the game's objective updates ("Deliver 8/16 SCU…"), and tick when complete. A green "Next stop: …" pop-up appears when the next stop changes. Finished contracts leave the list; "N done" counts finished stops.
+- [ ] pass [ ] fail
+  Notes:
+
+### 11.4 Wrong destination
+- **Steps:** with stops open, set a quantum route to a place that isn't any open stop.
+- **Expected:** orange alert "Heading to X · next stop is Y". Routing to any open stop clears it.
+- [ ] pass [ ] fail
+  Notes:
+
+### 11.5 Run profit
+- **Expected:** the panel header shows the money made since the first cargo contract of the run (contract payouts minus fuel/repair/fines), and aUEC per hour after five minutes.
+- **VERIFY:** matches what you earned (same matching as the session recap, section 10.3).
+- [ ] pass [ ] fail
+  Notes:

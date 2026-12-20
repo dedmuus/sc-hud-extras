@@ -56,6 +56,18 @@
         <div class="contract-progress" id="contract-progress"></div>
       </section>
 
+      <!-- Hauling mode: every accepted cargo contract as one list of stops. -->
+      <section class="panel hauling" data-panel="hauling" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <header class="contract-head">
+          <span class="tag">Hauling</span>
+          <span class="haul-profit" id="haul-profit"></span>
+        </header>
+        <div class="haul-next"><span class="haul-next-label">Next stop</span><span class="haul-next-place" id="haul-next"></span></div>
+        <ol class="haul-stops" id="haul-stops"></ol>
+        <div class="haul-legend" id="haul-legend"></div>
+      </section>
+
       <!-- Notes and checklists: left side, own toggle, every context. -->
       <section class="panel notes" data-panel="notes" hidden>
         <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>

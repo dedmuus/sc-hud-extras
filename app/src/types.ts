@@ -112,6 +112,7 @@ export interface HudSnapshot {
   perf: PerfView | null;
   title: TitleView | null;
   gameTimeMs: number;
+  hauling: HaulingView | null;
 }
 
 export interface LinkInfo {
@@ -137,6 +138,8 @@ export interface HudPayload {
   showPerf: boolean;
   showArrivalTitle: boolean;
   showNotes: boolean;
+  haulingMode: boolean;
+  haulingAuto: boolean;
 }
 
 export type VitalsMode = "off" | "low" | "always";
@@ -161,6 +164,8 @@ export interface Settings {
   showPerf: boolean;
   showArrivalTitle: boolean;
   showNotes: boolean;
+  haulingMode: boolean;
+  haulingAuto: boolean;
 }
 
 export interface HotkeyAction {
@@ -227,4 +232,29 @@ export interface RecapPayload {
   recap: Recap | null;
   playtime: Playtime | null;
   streamer: boolean;
+}
+
+export interface StopAction {
+  letter: string;
+  color: string;
+  pickup: boolean;
+  commodity: string;
+  amount: number;
+  scu: boolean;
+  done: boolean;
+}
+
+export interface Stop {
+  place: string;
+  actions: StopAction[];
+  done: boolean;
+}
+
+export interface HaulingView {
+  contracts: { letter: string; color: string; title: string; scu: number; delivered: number }[];
+  stops: Stop[];
+  next: string | null;
+  profit: number;
+  perHour: number | null;
+  runMs: number;
 }

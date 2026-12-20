@@ -36,7 +36,13 @@ export const DEFAULTS: PanelPositions = {
   vitals: { x: 3, y: 40 },
   contract: { x: 3, y: 56 },
   notes: { x: 3, y: 70 },
+  hauling: { x: 3, y: 34 }, // seated: the on-foot vitals spot is free
   timers: { x: 74, y: 78 },
+};
+
+/** Defaults that differ by layout group. On foot the quantum panel's place is free. */
+export const GROUP_DEFAULTS: Partial<Record<LayoutGroup, PanelPositions>> = {
+  foot: { hauling: { x: 74, y: 34 } },
 };
 
 /** Brief top-middle items: allowed in the middle of the top edge, so exempt from the centre rule. */
@@ -108,7 +114,7 @@ export class Layouts {
 
   /** The position of a panel in a group. */
   get(group: LayoutGroup, panel: string): Pos {
-    return this.saved[group]?.[panel] ?? this.base[panel] ?? DEFAULTS[panel] ?? { x: 40, y: 40 };
+    return this.saved[group]?.[panel] ?? GROUP_DEFAULTS[group]?.[panel] ?? this.base[panel] ?? DEFAULTS[panel] ?? { x: 40, y: 40 };
   }
 
   set(group: LayoutGroup, panel: string, pos: Pos): void {

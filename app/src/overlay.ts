@@ -5,6 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import { BRIEF_PANELS, GROUP_LABELS, Layouts, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
 import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, type SettingsPayload } from "./types";
 import { Notes } from "./overlay/notes";
+import { renderHauling } from "./overlay/hauling";
 import { renderContract, renderLocation, renderPerf, renderTitle, renderVitals } from "./overlay/panels";
 
 const POLL_MS = 100;
@@ -156,12 +157,16 @@ function render(payload: HudPayload) {
   show("toasts", toasts.length > 0);
 
   show("hint", payload.fullscreenHint);
+  const haulingOn = payload.haulingMode || (payload.haulingAuto && snap.hauling != null);
+  const haulingShown = haulingOn && renderHauling(snap.hauling, alertOnly);
+  show("hauling", haulingShown);
   show("notes", payload.showNotes && (!alertOnly || interact));
   show("timers", notes.renderTimers(Date.now()) || interact);
 
   const onFoot = snap.context === "on_foot" || snap.context === "eva";
   show("vitals", renderVitals(snap.vitals, onFoot ? payload.vitalsMode : "off", alertOnly));
-  show("contract", payload.showContract && renderContract(snap.contract, snap.gameTimeMs, alertOnly));
+  // While the hauling list shows, it covers the contracts; a deadline still raises an alert.
+  show("contract", !haulingShown && payload.showContract && renderContract(snap.contract, snap.gameTimeMs, alertOnly));
   show("location", payload.showLocation && !alertOnly && renderLocation(snap.place, payload.streamer));
   show("perf", payload.showPerf && !alertOnly && renderPerf(snap.perf));
   show("title", payload.showArrivalTitle && !alertOnly && renderTitle(snap.title, panels.get("title")!));
@@ -228,6 +233,8 @@ function fillSample(name: string) {
     setText("qt-eta", "1:23");
     setText("qt-arrive", formatClock(new Date(Date.now() + 83_000)));
     setText("qt-dist", "16.6 Gm");
+  } else if (name === "hauling") {
+    setText("haul-next", "Next stop");
   } else if (name === "latch") {
     setText("latch-dest", "Destination");
     setText("latch-eta", "2:41");

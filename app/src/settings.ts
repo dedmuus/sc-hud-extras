@@ -150,6 +150,8 @@ const TOGGLES: [string, keyof Settings][] = [
   ["show-location", "showLocation"],
   ["show-perf", "showPerf"],
   ["show-title", "showArrivalTitle"],
+  ["hauling-mode", "haulingMode"],
+  ["hauling-auto", "haulingAuto"],
 ];
 
 function renderToggles() {
@@ -280,6 +282,8 @@ async function main() {
   await listen<Settings>("settings-changed", (e) => {
     draft.alertOnly = e.payload.alertOnly;
     draft.streamerMode = e.payload.streamerMode;
+    draft.haulingMode = e.payload.haulingMode;
+    draft.showNotes = e.payload.showNotes;
     renderToggles();
   });
   await validate();

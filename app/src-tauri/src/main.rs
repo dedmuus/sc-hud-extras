@@ -44,6 +44,8 @@ struct HudPayload {
     show_perf: bool,
     show_arrival_title: bool,
     show_notes: bool,
+    hauling_mode: bool,
+    hauling_auto: bool,
 }
 
 #[tauri::command]
@@ -85,6 +87,8 @@ fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
         show_perf: settings.show_perf,
         show_arrival_title: settings.show_arrival_title,
         show_notes: settings.show_notes,
+        hauling_mode: settings.hauling_mode,
+        hauling_auto: settings.hauling_auto,
     }
 }
 
