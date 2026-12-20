@@ -118,6 +118,7 @@ Sources and licences are in `github-scan-2026-12-20.md`. Only these items were c
 - **Panel frames change colour as things get worse:** the normal theme colour, then orange, then red (idea: citizen-telemetry, idea only). This applies to every alert panel (ranges at 40%, rental, refinery, contract deadline and so on).
 
 **Recap**
+- **Total playtime across all sessions** (Moose, 2026-12-20): every session's length is added up in the local session log, and the recap shows the all-time total. No weekly breakdown. This is for a later milestone, not milestone 1.
 - **Earnings split by type:** trading, contracts, upkeep (fuel, repairs, fines, rentals) and refinery. Wallet changes come from telemetry, and `Game.log` says what each change was for (theseuscz-cmyk/sc-telemetry, MIT).
 
 **Piloting (not only hauling mode)**
