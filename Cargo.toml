@@ -25,7 +25,6 @@ sc-telemetry-client = { path = "crates/sc-telemetry-client" }
 sc-telemetry-mock = { path = "crates/sc-telemetry-mock" }
 sc-field-catalog = { path = "crates/sc-field-catalog" }
 hud-core = { path = "crates/hud-core" }
-gamedata = { path = "crates/gamedata" }
 
 bytes = "1"
 http = "1"

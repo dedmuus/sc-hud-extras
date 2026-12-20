@@ -18,7 +18,7 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-autostart = "2"
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 hud-core.workspace = true
-gamedata.workspace = true
+gamedata = { path = "../../crates/gamedata" }
 sc-telemetry-client.workspace = true
 sc-telemetry-mock.workspace = true
 serde.workspace = true

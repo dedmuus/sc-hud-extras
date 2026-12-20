@@ -218,10 +218,8 @@ fn grid_entity_rack(value: &serde_json::Value, sizes: &HashMap<String, Rack>) ->
 /// Every `entityClassName` in a ship's default loadout, nested loadouts included.
 fn loadout_classes(value: &serde_json::Value, out: &mut Vec<String>) {
     visit(value, &mut |v| {
-        if let Some(name) = v.get("entityClassName").and_then(|n| n.as_str()) {
-            if !name.is_empty() {
-                out.push(name.to_owned());
-            }
+        if let Some(name) = v.get("entityClassName").and_then(|n| n.as_str()).filter(|n| !n.is_empty()) {
+            out.push(name.to_owned());
         }
     });
 }
