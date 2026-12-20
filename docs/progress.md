@@ -27,10 +27,16 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 - M3: vitals strip (off/low/always), range warnings (`hud-core/panels.rs` RangeTracker + `rates.rs`), helmet-off warning, contract card with deadline steps, location line, performance strip (debug info), arrival title (top middle, brief), memory warning (watch.rs working set). Frontend panels in `app/src/overlay/panels.ts`.
 
 ### Half-done
-- Nothing.
+- M4 core (committed): `hud-core/src/gamelog.rs` (Game.log line parser for contract accepted/complete/failed, EndMission, objectives, hauling pick/drop stops, quantum arrival, Transaction Complete, Awarded aUEC; `LogTail` read-only follower that notices a new log) and `hud-core/src/session.rs` (`SessionTracker`: earnings split contracts/trading/refinery/upkeep/other by matching wallet changes to log lines within 20 s, deaths, downs, jumps, contract counts, time per activity; `peek()` / `finish()` give a `Recap`). `EventTracker::take_fresh()` added for it. Not yet wired into HudCore or the app.
+- Findings from Moose's logs (read-only): Game.log is in the channel folder (LIVE\Game.log); old logs in LIVE\logbackups (2000+ files since Mar 2025). No refinery lines in any log, so the refinery timer must be manual entry. No death line found; deaths come from telemetry ActorDead.
 
 ### Next step
-- M4: Game.log watcher (read-only tail). Find the log next to the game's channel folder (same lookup as passphrase.rs), then parse contract accepted/completed, payouts, deaths, jumps. Mark every log line format VERIFY in the checklist.
+1. HudCore: own a SessionTracker; in absorb() call session.frame(now, session::activity(context, ops-mode), balance) and session.toasts(&events.take_fresh(), now); add `log_line(&LogLine)` that feeds session.log and keeps accepted contracts for M5.
+2. App: `logwatch.rs` thread, poll LogTail every 1 s on <channel root>\Game.log (expose a public channel-root finder from passphrase.rs); in mock, feed fake log lines from a new `scenario::log_lines()` (contract accepted ~10 s, Contract Complete ~124 s, Transaction).
+3. playtime.rs: total of first-to-last timestamp per file in logbackups + Game.log ("since <first date>").
+4. Session save as JSON under app data `sessions/`; recap window (recap.html, same frameless HUD style) opened when the game exits and from the tray; the wallet shows only there.
+5. Notes/checklists panel (own toggle hotkey, tick-next hotkey, edit in interact mode, plugin-store notes.json) and manual refinery timers (absolute end time, persisted).
+6. Checklist section 10, progress, commit, M4 report. Then M5, M6.
 
 ### Milestones left
 - M4 Session and logs: Game.log watcher; session log; recap (with all-time playtime); refinery timer; notes and checklists.

@@ -48,6 +48,8 @@ pub struct EventTracker {
     uec: i64,
     toasts: Vec<Toast>,
     next_id: u64,
+    /// Toasts raised since the last [`EventTracker::take_fresh`], for the session log.
+    fresh: Vec<Toast>,
 }
 
 impl EventTracker {
@@ -142,17 +144,24 @@ impl EventTracker {
 
     fn push(&mut self, now_ms: i64, kind: ToastKind, level: Level, text: String, amount: Option<i64>) {
         self.next_id += 1;
-        self.toasts.push(Toast {
+        let toast = Toast {
             id: self.next_id,
             kind,
             level,
             text,
             amount,
             until_ms: now_ms + TOAST_MS,
-        });
+        };
+        self.fresh.push(toast.clone());
+        self.toasts.push(toast);
         if self.toasts.len() > MAX_TOASTS {
             self.toasts.remove(0);
         }
+    }
+
+    /// Toasts raised since the last call.
+    pub fn take_fresh(&mut self) -> Vec<Toast> {
+        std::mem::take(&mut self.fresh)
     }
 
     /// Toasts still showing, oldest first.

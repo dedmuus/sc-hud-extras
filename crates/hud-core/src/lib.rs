@@ -6,11 +6,13 @@
 pub mod alerts;
 pub mod context;
 pub mod events;
+pub mod gamelog;
 pub mod panels;
 pub mod passphrase;
 pub mod quantum;
 pub mod rates;
 pub mod scenario;
+pub mod session;
 pub mod theme;
 
 use sc_field_catalog::{field, format, Surface};
