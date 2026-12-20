@@ -8,6 +8,7 @@ pub mod context;
 pub mod events;
 pub mod gamelog;
 pub mod hauling;
+pub mod holdplan;
 pub mod panels;
 pub mod playtime;
 pub mod passphrase;

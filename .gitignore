@@ -17,3 +17,6 @@ starcitizen-sdk-sc-5.0.4/assets/
 *.local
 .vscode/
 .idea/
+
+# Third-party tools downloaded for local data extraction
+tools/
