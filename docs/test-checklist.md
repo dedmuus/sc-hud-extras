@@ -551,3 +551,9 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** panels are where you left them. A fresh install starts with the fps line top right, quantum and alerts on the right, contract lower left.
 - [ ] pass [ ] fail
   Notes:
+
+### 16.10 Settings opens from the interact bar
+- **Steps:** Numpad 0, click Settings.
+- **Expected:** the full Settings window shows in front of the overlay and the game.
+- [x] pass [ ] fail
+  Notes: 2026-12-20, Moose in game: "It shows up." (Was blank before the async-command fix.)
