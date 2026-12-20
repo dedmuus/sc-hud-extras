@@ -154,6 +154,16 @@ An option in Settings > Display, off by default, with a rebindable hotkey and a 
 
 Other projects give data and ideas only. Our code, our UI in our HUD style, fitted into our flow (context switching, centre kept clear, alert colours, hotkeys, streamer mode). Ship cargo grids and star map positions come from the player's own game files (read-only), not from other projects' data releases: sc-cargoplan's ship data is CIG material licensed to that project only, and its positions come from scunpacked-data, which has no licence.
 
+### Review: features that started from other projects' ideas (2026-12-20)
+No code or art was copied from any of them. Each one is written from scratch and fits our own flow:
+- **Hold plan** (idea: sc-cargoplan, BCA). Ours is a small top-down grid inside our hauling panel, not a separate window. Grid sizes are read from the player's own game files. One contract per stack, and the last delivery goes deepest. No reading contracts off the screen.
+- **Hauling stops** (idea: NexusApp, BCA). Ours is one HUD panel with a letter and colour per contract, plus our own extras: next-stop pop-up, wrong-destination alert, profit per hour, turning itself on and off, nearest-first route from map distances, and a one-line minimal version.
+- **Cinematic title** (idea: star-big-title). Ours is drawn in our HUD style and joined with the quantum arrival into one "Arrival banner" setting (Simple or Cinematic). It also carries our "Location confirmed" and "Check your position" states. Moose likes it as it is: keep it.
+- **Notes and refinery timers** (idea: citizen-assistant, NexusApp). Ours are checklists you can tick with a hotkey, plus manual timers in HUD panels.
+- **Phone second screen** (idea: BCA). Ours shows HUD rings and live cards, and it is the only place with game action buttons.
+- **Trade prices** (idea: ArkanisOverlay, UEX). Ours shows only the 3 best trades at the terminal you're standing at, and it is off until you allow internet use.
+- **Hide from capture** is just a Windows window flag; there's no design to copy.
+
 ## Colour follows the ship (confirmed 2026-12-20)
 
 The HUD colour changes automatically to match the ship you sit in. Telemetry gives the ship's manufacturer and exact model (`vehicle.state.manufacturer`, `class_name`), so this works with no extra data source.
