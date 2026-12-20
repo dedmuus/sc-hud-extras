@@ -96,8 +96,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Steps:** stay on foot until the timer reaches zero.
 - **Expected:** "Arrived at <place>" at the top centre, then "Location confirmed" within a few seconds.
 - **VERIFY:** if it says "Should have arrived. Check your position" 30 s after zero although you did arrive, the destination name and the location name don't match. Note both names exactly.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20, Moose: "The arrival banner, it showed."
 
 ### 2.5 Sitting back down
 - **Steps:** leave the seat mid-jump, then sit back down before arrival.
