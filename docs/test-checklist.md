@@ -292,8 +292,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Steps:** on foot, get hungry (or hurt). Then set it to Always, then Off.
 - **Expected:** "Only when low" shows just the low rows (orange), "Always" shows all five, "Off" shows nothing. Never shown while seated.
 - **VERIFY:** the game's hunger/thirst values are 0–100 like the panel assumes ("low" is 25% or less, health 60% or less).
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20: hidden on foot with nothing low (hunger 76, thirst 44); "Always" shows the rows. Moose: "Yep, that shows."
 
 ### 9.6 Fuel range warning (VERIFY)
 - **Setup:** Settings > Panels > Range warnings at 40%.
