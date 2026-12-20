@@ -16,24 +16,28 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 
 ## Status
 
-**Current milestone:** M2 Core behaviour (next up).
+**Current milestone:** M3 Panels from telemetry (next up).
 
 ### Done
 - M1: overlay window, interact/hide hotkeys, tray, telemetry connection with passphrase auto-read, quantum panel, on-foot QT latch, arrival banner, settings window.
 - Settings window restyle (frameless, HUD style). Moose likes it: use this style for every window.
+- M2: per-context layouts (`app/src/overlay/layout.ts`, centre-third rule + sideways nudge), ship colours (`hud-core/theme.rs` + per-ship picks), alerts (`alerts.rs`, levels info/good/caution/danger) and alert-only mode, toasts (`events.rs`), streamer mode (`HudSnapshot::redact`) + hide from capture, single instance, autostart, show/hide with StarCitizen.exe and the exclusive-fullscreen hint (`app/src-tauri/src/watch.rs`). Frontend tests: `npm test` in `app/` (vitest).
+- Visual check without the app: copy `app/dist` and add a stub `window.__TAURI_INTERNALS__` (see the scratch `stub.js` approach) and open it in the browser pane. Don't screenshot Moose's desktop.
 
 ### Half-done
 - Nothing.
 
 ### Next step
-- M2: context-based layouts (per-context saved positions).
+- M3: start with the on-foot vitals strip (Off / Only when low / Always) and range warnings (<=40%).
 
 ### Milestones left
-- M2 Core behaviour: context layouts; colour follows ship; alert framework + alert-only mode; event toasts; streamer mode (+ hide from capture); single instance; autostart + show/hide with StarCitizen.exe; exclusive-fullscreen hint.
 - M3 Panels: vitals strip; range warnings; helmet-off warning; contract card; location line; performance strip; cinematic arrival title; memory-leak warning.
 - M4 Session and logs: Game.log watcher; session log; recap (with all-time playtime); refinery timer; notes and checklists.
 - M5 Hauling mode (see plan).
 - M6 Phone companion (see plan).
+
+### Layout rule (Moose)
+- Persistent panels on the left/right edges; the centre third stays clear. Top-middle allowed for brief items (arrival banner, cinematic title: leave the title at top middle). See plan.md.
 
 ### Open decisions for Moose
 - Licence for our own code before going public.

@@ -31,6 +31,28 @@ export interface Banner {
   confirmed: boolean;
 }
 
+export type Level = "info" | "good" | "caution" | "danger";
+
+export interface Alert {
+  id: string;
+  level: Level;
+  text: string;
+}
+
+export interface Toast {
+  id: number;
+  kind: string;
+  level: Level;
+  text: string;
+  amount: number | null;
+}
+
+export interface Ship {
+  name: string;
+  className: string;
+  manufacturer: string;
+}
+
 export interface HudSnapshot {
   context: Context;
   operatorMode: string | null;
@@ -38,6 +60,9 @@ export interface HudSnapshot {
   quantum: QuantumView | null;
   distanceText: string | null;
   banner: Banner | null;
+  alerts: Alert[];
+  toasts: Toast[];
+  ship: Ship | null;
   gameTimeMs: number;
 }
 
@@ -53,6 +78,11 @@ export interface HudPayload {
   link: LinkInfo;
   interact: boolean;
   hidden: boolean;
+  color: string;
+  alertOnly: boolean;
+  streamer: boolean;
+  gameRunning: boolean;
+  fullscreenHint: boolean;
 }
 
 export interface Settings {
@@ -60,6 +90,13 @@ export interface Settings {
   manualPassphrase: string;
   gameFolder: string;
   opacity: number;
+  followShipColor: boolean;
+  shipColors: Record<string, string>;
+  alertOnly: boolean;
+  streamerMode: boolean;
+  hideFromCapture: boolean;
+  autostart: boolean;
+  followGame: boolean;
 }
 
 export interface HotkeyAction {

@@ -11,6 +11,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 2. **VERIFY: the quantum destination name matches the location name you get after arriving.** The on-foot arrival is confirmed by comparing them. See 2.4.
 3. **VERIFY: the vehicle data disappears when you leave the seat, and the ETA is in seconds of game time.** The on-foot timer depends on it. See 2.3.
 4. **VERIFY: the passphrase is read from your game profile.** See 1.2.
+5. **VERIFY: the ship's manufacturer comes through telemetry.** Ship colours depend on it. See 5.1.
+6. **VERIFY: exclusive fullscreen is detected.** See 8.3.
 
 ## Before you start
 
@@ -126,5 +128,130 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 3.3 Opacity
 - **Steps:** drag the opacity slider.
 - **Expected:** the overlay fades live; the value is kept after a restart.
+- [ ] pass [ ] fail
+  Notes:
+
+## 4. Layouts per situation and the centre rule
+
+### 4.1 Separate layouts on foot and in the pilot seat
+- **Setup:** on foot, overlay running.
+- **Steps:** Ctrl+Shift+O, move the on-foot timer panel, Ctrl+Shift+O. Sit in the pilot seat, Ctrl+Shift+O: the bar says "Pilot layout". Move the quantum panel, Ctrl+Shift+O. Stand up.
+- **Expected:** each situation keeps its own positions; on foot shows the positions you set on foot.
+- [ ] pass [ ] fail
+  Notes:
+
+### 4.2 Centre stays clear
+- **Steps:** in interact mode, drag the quantum panel into the middle of the screen.
+- **Expected:** a dashed "Keep the centre clear" box shows while dragging, the panel outline turns orange inside it, and on release the panel jumps sideways out of the middle. The arrival banner can still go top middle.
+- [ ] pass [ ] fail
+  Notes:
+
+### 4.3 Mining / salvage / scanning layout
+- **Setup:** a ship with a mining or salvage seat (or the scanning mode).
+- **Steps:** switch to that mode and press Ctrl+Shift+O.
+- **Expected:** the bar says "Mining / salvage / scan layout"; positions set here don't affect the pilot layout.
+- **VERIFY:** the telemetry reports the operator mode (mining, salvage or scanning) for your seat.
+- [ ] pass [ ] fail
+  Notes:
+
+## 5. Colours and alerts
+
+### 5.1 Colour follows the ship (VERIFY)
+- **Setup:** Settings > Display > Colour follows the ship on.
+- **Steps:** sit in ships from two makers (for example a Drake and an RSI ship), then stand up.
+- **Expected:** the overlay takes the maker's colour while seated, and goes back to cyan on foot.
+- **VERIFY:** the telemetry gives the manufacturer or a class name with a maker prefix (Settings > Display > Current ship shows it while seated).
+- [ ] pass [ ] fail
+  Notes:
+
+### 5.2 Your own colour for a ship
+- **Steps:** while seated, Settings > Display: pick a colour, "Use for this ship", Save.
+- **Expected:** the overlay uses your colour in that ship; "Remove" + Save puts the maker colour back.
+- [ ] pass [ ] fail
+  Notes:
+
+### 5.3 Missile alert (VERIFY)
+- **Setup:** in a ship, someone (a friend, or AI in a combat mission) locks and fires a missile.
+- **Expected:** a red "Incoming missile" alert top right while the warning lasts.
+- **VERIFY:** the missile annunciator in telemetry goes to a major state when a missile is incoming.
+- [ ] pass [ ] fail
+  Notes:
+
+### 5.4 Alert-only mode
+- **Steps:** press Ctrl+Shift+F9 during a quantum jump. Press it again.
+- **Expected:** the quantum panel and info pop-ups disappear; alerts, the 1-minute warning and orange/red pop-ups still show. Second press brings everything back. The tray item does the same.
+- [ ] pass [ ] fail
+  Notes:
+
+## 6. Event pop-ups (right side)
+
+### 6.1 Money (quickest)
+- **Steps:** buy or sell something, or finish a contract.
+- **Expected:** "+N aUEC" (green) or "-N aUEC" on the right, gone after 6 s.
+- [ ] pass [ ] fail
+  Notes:
+
+### 6.2 Armistice and jurisdiction
+- **Steps:** fly out of a station's armistice zone, then into another planet's space.
+- **Expected:** "Left armistice zone" (orange), later "Entered <name> jurisdiction"; "Entered armistice zone" (green) on return.
+- **VERIFY:** the jurisdiction name changes when you cross into another one.
+- [ ] pass [ ] fail
+  Notes:
+
+### 6.3 Downed, died, respawned
+- **Expected:** red "Downed" and "You died", then "Respawned".
+- [ ] pass [ ] fail
+  Notes:
+
+### 6.4 CrimeStat (optional)
+- **Expected:** red "CrimeStat N" when it rises, green when it drops or clears.
+- [ ] pass [ ] fail
+  Notes:
+
+### 6.5 Quantum arrival pop-up
+- **Expected:** green "Arrived at <place>" pop-up at the end of a jump, alongside the top banner.
+- [ ] pass [ ] fail
+  Notes:
+
+## 7. Streamer mode and screen capture
+
+### 7.1 Streamer mode
+- **Steps:** press Ctrl+Shift+F8, then plot a jump and earn some money.
+- **Expected:** destinations show "Hidden", the arrival banner says only "Arrived", no money pop-ups, jurisdiction pop-ups don't name the place.
+- [ ] pass [ ] fail
+  Notes:
+
+### 7.2 Hide from screen capture
+- **Steps:** Settings > Modes > Hide from screen capture, Save. Take a screenshot with Win+Shift+S, or record with OBS (display or game capture).
+- **Expected:** you see the overlay on screen, but the screenshot or recording doesn't show it.
+- [ ] pass [ ] fail
+  Notes:
+
+## 8. Startup and the game
+
+### 8.1 One copy only
+- **Steps:** with the overlay running, start it again (`npm run app` in a second window).
+- **Expected:** no second overlay; the settings window of the running one opens.
+- [ ] pass [ ] fail
+  Notes:
+
+### 8.2 Show only while Star Citizen runs
+- **Setup:** Settings > Startup > Show only while Star Citizen runs (on by default). Start the overlay before the game.
+- **Expected:** nothing on screen and Startup says "Star Citizen isn't running"; the overlay appears within a few seconds of the game starting, and hides when it closes.
+- [ ] pass [ ] fail
+  Notes:
+
+### 8.3 Exclusive fullscreen hint (VERIFY)
+- **Setup:** Window Mode = Fullscreen.
+- **Steps:** play for a moment, then Alt+Tab out and open Settings.
+- **Expected:** Settings > Connection shows the orange "exclusive fullscreen" note, and the overlay shows the same note on the left when you can see it.
+- **VERIFY:** Windows reports the game's fullscreen as exclusive Direct3D. With Windows' fullscreen optimisations the game may count as borderless (and the overlay works), so no note is right then.
+- [ ] pass [ ] fail
+  Notes:
+
+### 8.4 Start with Windows
+- **Steps:** Settings > Startup > Start with Windows, Save. Sign out and back in.
+- **Expected:** the tray icon is there after signing in. Untick + Save removes it again.
+- **Note:** this works with the installed app (`npm run release`), not with `npm run app`.
 - [ ] pass [ ] fail
   Notes:

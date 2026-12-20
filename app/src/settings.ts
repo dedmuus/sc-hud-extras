@@ -1,6 +1,7 @@
 // The settings window: hotkeys, passphrase fallback, game folder, opacity.
 
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { linkText, type HotkeyAction, type HotkeyIssue, type HudPayload, type Settings, type SettingsPayload } from "./types";
 
@@ -138,9 +139,65 @@ async function refreshProfile() {
   }
 }
 
+const TOGGLES: [string, keyof Settings][] = [
+  ["follow-ship", "followShipColor"],
+  ["alert-only", "alertOnly"],
+  ["streamer", "streamerMode"],
+  ["hide-capture", "hideFromCapture"],
+  ["autostart", "autostart"],
+  ["follow-game", "followGame"],
+];
+
+function renderToggles() {
+  for (const [id, key] of TOGGLES) $<HTMLInputElement>(id).checked = draft[key] as boolean;
+}
+
+let currentShip: { key: string; name: string } | null = null;
+
+function renderShipColors() {
+  const list = $("ship-color-list");
+  list.replaceChildren(
+    ...Object.entries(draft.shipColors).map(([ship, color]) => {
+      const li = document.createElement("li");
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.style.background = color;
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = ship;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", `Remove the colour for ${ship}`);
+      remove.addEventListener("click", () => {
+        delete draft.shipColors[ship];
+        renderShipColors();
+        $("save-status").textContent = "Save to apply.";
+      });
+      li.append(chip, name, remove);
+      return li;
+    }),
+  );
+}
+
 async function refreshLink() {
   try {
     const payload = await invoke<HudPayload>("get_hud");
+    const ship = payload.hud.ship;
+    const key = ship ? ship.className || ship.name : null;
+    if (key !== (currentShip?.key ?? null)) {
+      currentShip = ship && key ? { key, name: ship.name } : null;
+      $("ship-name").textContent = currentShip ? `${currentShip.name} (${currentShip.key})` : "None (sit in a ship)";
+      $<HTMLInputElement>("ship-color").disabled = !currentShip;
+      $<HTMLButtonElement>("ship-color-set").disabled = !currentShip;
+      if (currentShip) $<HTMLInputElement>("ship-color").value = draft.shipColors[key!] ?? payload.color;
+    }
+    $("fullscreen-hint").hidden = !payload.fullscreenHint;
+    $("game-status").textContent = payload.link.mock
+      ? "Mock mode: the game check is off."
+      : payload.gameRunning
+        ? "Star Citizen is running."
+        : "Star Citizen isn't running.";
     $("link-status").textContent = linkText(payload.link);
     const dot = $("link-dot");
     dot.classList.toggle("ok", payload.link.status === "connected");
@@ -183,6 +240,26 @@ async function main() {
   });
 
   renderHotkeys();
+  renderToggles();
+  renderShipColors();
+  for (const [id, key] of TOGGLES) {
+    $<HTMLInputElement>(id).addEventListener("change", (e) => {
+      (draft[key] as boolean) = (e.target as HTMLInputElement).checked;
+      $("save-status").textContent = "Save to apply.";
+    });
+  }
+  $("ship-color-set").addEventListener("click", () => {
+    if (!currentShip) return;
+    draft.shipColors[currentShip.key] = $<HTMLInputElement>("ship-color").value;
+    renderShipColors();
+    $("save-status").textContent = "Save to apply.";
+  });
+  // Hotkeys and the tray can flip modes while this window is open.
+  await listen<Settings>("settings-changed", (e) => {
+    draft.alertOnly = e.payload.alertOnly;
+    draft.streamerMode = e.payload.streamerMode;
+    renderToggles();
+  });
   await validate();
 
   $("reset-hotkeys").addEventListener("click", () => {

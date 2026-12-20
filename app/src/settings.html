@@ -36,6 +36,9 @@
             <span id="link-status">…</span>
           </div>
           <p class="hint" id="profile-status">Checking the game profile…</p>
+          <p class="hint warn-text" id="fullscreen-hint" hidden>
+            The game seems to run in exclusive fullscreen, which hides the overlay. Set Graphics &rsaquo; Window Mode to Borderless.
+          </p>
 
           <label class="field-row">
             <span class="field-label">Passphrase <em>only if it isn't found automatically</em></span>
@@ -64,10 +67,60 @@
         <section class="panel" aria-labelledby="h-look">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-look"><span class="idx">03</span>Display</h2>
+          <label class="toggle">
+            <input type="checkbox" id="follow-ship" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Colour follows the ship</strong> Tint the overlay in the ship maker's colour while seated. Cyan on foot. Warnings stay orange and red.</span>
+          </label>
+          <div class="ship-colors">
+            <div class="ship-current">
+              <span class="field-label">Current ship</span>
+              <span id="ship-name" class="readout">None</span>
+              <input type="color" id="ship-color" class="swatch" aria-label="Colour for this ship" disabled />
+              <button type="button" id="ship-color-set" class="btn ghost" disabled>Use for this ship</button>
+            </div>
+            <ul id="ship-color-list" class="ship-list"></ul>
+          </div>
           <label class="field-row">
             <span class="field-label">Overlay opacity <span id="opacity-value" class="readout"></span></span>
             <input id="opacity" type="range" min="0.2" max="1" step="0.05" class="slider" />
           </label>
+        </section>
+
+        <section class="panel" aria-labelledby="h-modes">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-modes"><span class="idx">04</span>Modes</h2>
+          <label class="toggle">
+            <input type="checkbox" id="alert-only" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Alert-only mode</strong> Hide everything except warnings, alerts and urgent pop-ups.</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="streamer" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Streamer mode</strong> Hide your location, destinations, money changes and names.</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="hide-capture" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Hide from screen capture</strong> Keep the overlay out of screenshots, recordings and streams. You still see it.</span>
+          </label>
+        </section>
+
+        <section class="panel" aria-labelledby="h-start">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-start"><span class="idx">05</span>Startup</h2>
+          <label class="toggle">
+            <input type="checkbox" id="autostart" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Start with Windows</strong> Runs in the tray, out of the way until the game starts.</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="follow-game" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Show only while Star Citizen runs</strong> The overlay appears when StarCitizen.exe starts and hides when it closes.</span>
+          </label>
+          <p class="hint" id="game-status"></p>
         </section>
 
         <p class="disclaimer">

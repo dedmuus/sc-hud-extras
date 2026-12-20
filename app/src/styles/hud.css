@@ -5,8 +5,8 @@
 
 :root {
   --hud: #39e6ff;
-  --hud-dim: rgba(57, 230, 255, 0.55);
-  --hud-faint: rgba(57, 230, 255, 0.18);
+  --hud-dim: color-mix(in srgb, var(--hud) 55%, transparent);
+  --hud-faint: color-mix(in srgb, var(--hud) 18%, transparent);
   --warn: #ffb03a;
   --bad: #ff4d4d;
   --ink: #e9fbff;
@@ -49,9 +49,9 @@ body {
   background: var(--panel-bg);
   border: 1px solid var(--hud-faint);
   box-shadow:
-    0 0 12px rgba(57, 230, 255, 0.12),
-    inset 0 0 18px rgba(57, 230, 255, 0.06);
-  text-shadow: 0 0 6px rgba(57, 230, 255, 0.45);
+    0 0 12px color-mix(in srgb, var(--hud) 12%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--hud) 6%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--hud) 45%, transparent);
   transition:
     opacity 250ms ease,
     border-color 250ms ease;
@@ -137,7 +137,7 @@ body {
 .qt .row.eta .num {
   font-size: 30px;
   color: var(--hud);
-  text-shadow: 0 0 10px rgba(57, 230, 255, 0.7);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--hud) 70%, transparent);
 }
 
 .qt .row .num {
@@ -349,4 +349,152 @@ body.interact .panel.dragging {
 
 .interact-bar button:hover {
   background: var(--hud-faint);
+}
+
+/* ---------- Alert levels: caution (orange) and danger (red) frames ---------- */
+
+.panel.lvl-caution,
+.panel.lvl-danger {
+  --lvl: var(--warn);
+  border-color: color-mix(in srgb, var(--lvl) 60%, transparent);
+}
+.panel.lvl-danger {
+  --lvl: var(--bad);
+}
+.panel.lvl-caution .c,
+.panel.lvl-danger .c {
+  border-color: var(--lvl);
+  filter: drop-shadow(0 0 3px var(--lvl));
+}
+
+/* ---------- Alerts ---------- */
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 230px;
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--warn);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--warn) 50%, transparent);
+}
+.alert::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+.alert.danger {
+  color: var(--bad);
+  animation: blink 0.9s steps(2, jump-none) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- Toasts (right side) ---------- */
+
+.toasts {
+  /* Anchored at its right edge, so pop-ups grow towards the middle, never off screen. */
+  transform: translateX(-100%);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 220px;
+  min-height: 30px;
+}
+.toasts > .c {
+  display: none;
+}
+
+.toast {
+  position: relative;
+  padding: 5px 12px 5px 14px;
+  background: var(--panel-bg);
+  border: 1px solid var(--hud-faint);
+  border-right: 2px solid var(--tone, var(--hud));
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  animation: toast-in 260ms ease-out;
+}
+.toast.good {
+  --tone: #4dffa6;
+}
+.toast.caution {
+  --tone: var(--warn);
+}
+.toast.danger {
+  --tone: var(--bad);
+  color: #ffd6d6;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* ---------- Hints ---------- */
+
+.hint-panel {
+  max-width: 300px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 50%, transparent);
+}
+.hint-panel .c {
+  border-color: var(--warn);
+}
+
+/* Interact mode: a panel dropped in the middle of the screen. */
+body.interact .panel.in-centre {
+  outline-color: var(--warn);
+}
+.centre-zone {
+  position: fixed;
+  left: 33.33%;
+  top: 33.33%;
+  width: 33.34%;
+  height: 33.34%;
+  border: 1px dashed color-mix(in srgb, var(--warn) 45%, transparent);
+  pointer-events: none;
+  display: none;
+}
+body.interact .centre-zone.show {
+  display: grid;
+  place-items: center;
+  color: var(--warn);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hud,
+.panel,
+.panel .c {
+  transition:
+    opacity 400ms ease,
+    border-color 600ms ease,
+    color 600ms ease;
 }

@@ -1,0 +1,131 @@
+// Panel positions, saved per situation (on foot, pilot, crew, turret, mining/salvage/scan),
+// because the game's own HUD moves between them. Positions are % of the screen, so they
+// survive a change of resolution or monitor.
+
+import { load, type Store } from "@tauri-apps/plugin-store";
+import type { Context } from "../types";
+
+export type Pos = { x: number; y: number };
+export type PanelPositions = Record<string, Pos>;
+export type LayoutGroup = "foot" | "pilot" | "crew" | "turret" | "ops";
+
+export const GROUP_LABELS: Record<LayoutGroup, string> = {
+  foot: "On foot",
+  pilot: "Pilot",
+  crew: "Crew",
+  turret: "Turret",
+  ops: "Mining / salvage / scan",
+};
+
+const OPS_MODES = new Set(["mining", "salvage", "scanning"]);
+const STORE_FILE = "layout.json";
+const STORE_KEY = "layouts";
+const OLD_KEY = "panels";
+
+/** Default positions. Panels anchored at their centre (banner, toasts) say so in CSS. */
+export const DEFAULTS: PanelPositions = {
+  banner: { x: 50, y: 9 },
+  quantum: { x: 74, y: 34 },
+  latch: { x: 3, y: 12 },
+  toasts: { x: 98, y: 60 }, // anchored at its right edge
+  alerts: { x: 74, y: 22 },
+  hint: { x: 3, y: 22 },
+};
+
+/** Brief top-middle items: allowed in the middle of the top edge, so exempt from the centre rule. */
+export const BRIEF_PANELS: ReadonlySet<string> = new Set(["banner"]);
+
+/** The centre third of the screen, in %, kept clear of persistent panels. */
+export const CENTRE = { left: 100 / 3, right: 200 / 3, top: 100 / 3, bottom: 200 / 3 };
+
+export type Rect = { left: number; top: number; right: number; bottom: number };
+
+/** Whether a panel's rectangle (in % of the screen) reaches into the centre zone. */
+export function inCentre(r: Rect): boolean {
+  return r.right > CENTRE.left && r.left < CENTRE.right && r.bottom > CENTRE.top && r.top < CENTRE.bottom;
+}
+
+/**
+ * Moves a panel's anchor (top-left, in %) out of the centre zone, sideways: persistent panels
+ * belong on the left and right. Up or down only when neither side has room.
+ */
+export function nudgeOut(pos: Pos, r: Rect): Pos {
+  if (!inCentre(r)) return pos;
+  const moves = [
+    { x: pos.x - (r.right - CENTRE.left), y: pos.y },
+    { x: pos.x + (CENTRE.right - r.left), y: pos.y },
+    { x: pos.x, y: pos.y - (r.bottom - CENTRE.top) },
+    { x: pos.x, y: pos.y + (CENTRE.bottom - r.top) },
+  ];
+  const cost = (p: Pos) => Math.abs(p.x - pos.x) + Math.abs(p.y - pos.y);
+  const width = r.right - r.left;
+  const height = r.bottom - r.top;
+  const fits = (p: Pos) => p.x >= 0 && p.y >= 0 && p.x + width <= 100 && p.y + height <= 100;
+  const sideways = moves.slice(0, 2).filter(fits);
+  const options = sideways.length ? sideways : moves.filter(fits);
+  return (options.length ? options : moves).reduce((a, b) => (cost(b) < cost(a) ? b : a));
+}
+
+/** Which saved layout a situation uses. */
+export function groupFor(context: Context, operatorMode: string | null): LayoutGroup {
+  if (operatorMode && OPS_MODES.has(operatorMode)) return "ops";
+  switch (context) {
+    case "pilot":
+      return "pilot";
+    case "crew":
+    case "seated":
+      return "crew";
+    case "turret":
+      return "turret";
+    default:
+      return "foot";
+  }
+}
+
+export class Layouts {
+  private store: Store | null = null;
+  private saved: Partial<Record<LayoutGroup, PanelPositions>> = {};
+  private base: PanelPositions = { ...DEFAULTS };
+
+  async load(): Promise<void> {
+    try {
+      this.store = await load(STORE_FILE);
+      this.saved = (await this.store.get<Partial<Record<LayoutGroup, PanelPositions>>>(STORE_KEY)) ?? {};
+      // Milestone 1 saved one layout for everything: keep it as the base for every group.
+      const old = await this.store.get<PanelPositions>(OLD_KEY);
+      if (old) this.base = { ...DEFAULTS, ...old };
+    } catch (err) {
+      console.error("[layout] could not load", err);
+    }
+  }
+
+  /** The position of a panel in a group. */
+  get(group: LayoutGroup, panel: string): Pos {
+    return this.saved[group]?.[panel] ?? this.base[panel] ?? DEFAULTS[panel] ?? { x: 40, y: 40 };
+  }
+
+  set(group: LayoutGroup, panel: string, pos: Pos): void {
+    this.saved[group] = { ...this.saved[group], [panel]: pos };
+  }
+
+  async save(): Promise<void> {
+    try {
+      await this.store?.set(STORE_KEY, this.saved);
+      await this.store?.save();
+    } catch (err) {
+      console.error("[layout] could not save", err);
+    }
+  }
+
+  /** Forgets every saved position. */
+  async reset(): Promise<void> {
+    this.saved = {};
+    this.base = { ...DEFAULTS };
+    try {
+      await this.store?.delete(OLD_KEY);
+    } catch {
+      // Nothing to delete.
+    }
+    await this.save();
+  }
+}

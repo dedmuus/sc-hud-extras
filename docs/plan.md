@@ -20,6 +20,13 @@ Star Citizen uses Easy Anti-Cheat, so the overlay stays on the safe side:
 - **Every hotkey can be changed in Settings**, with conflict warnings and a reset to defaults. The defaults are chosen to avoid common Star Citizen bindings.
 - **Built for the public:** it will go on GitHub eventually, so there's a first-run setup, clear settings, and no personal paths or data in the code. **For now it's local only, with no GitHub repo yet.**
 
+## Screen layout rule (Moose, 2026-12-20)
+
+- Persistent information panels (quantum, on-foot timer, alerts, later vitals, contract, location, performance, hauling) sit on the left and right edges. The centre third of the screen, horizontally and vertically, stays clear in every context layout.
+- Dragging a persistent panel into the centre shows a warning outline in interact mode, and on release it is nudged sideways out of the centre.
+- Brief items are allowed at the top middle: the arrival banner and the cinematic arrival title stay where they are. Toasts sit on the right side.
+- Each context (on foot, pilot, crew, turret, mining/salvage/scan) has its own saved positions, as screen percentages.
+
 ## Decisions
 
 - **Main target: an overlay on top of the game.** Transparent, always on top, and **never clickable** (mouse clicks pass through to the game). Display only.

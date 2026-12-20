@@ -15,6 +15,24 @@
         <div class="banner-sub" id="banner-sub"></div>
       </section>
 
+      <!-- Alerts: right side, above the quantum panel. -->
+      <section class="panel alerts lvl-caution" data-panel="alerts" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <div id="alert-list"></div>
+      </section>
+
+      <!-- Event toasts: right side, middle. -->
+      <section class="panel toasts" data-panel="toasts" id="toast-list" hidden>
+        <i class="c tl"></i>
+      </section>
+
+      <!-- Shown while the game seems to run in exclusive fullscreen. -->
+      <section class="panel hint-panel" data-panel="hint" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        Star Citizen seems to run in exclusive fullscreen, which hides this overlay.
+        Set Graphics &rsaquo; Window Mode to Borderless.
+      </section>
+
       <!-- Quantum travel while seated. -->
       <section class="panel qt" data-panel="quantum" hidden>
         <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
@@ -47,6 +65,8 @@
         <div class="latch-note" id="latch-note" hidden>1 min to arrival &middot; return to seat</div>
       </section>
     </div>
+
+    <div class="centre-zone" id="centre-zone">Keep the centre clear</div>
 
     <div class="interact-bar" id="interact-bar" hidden>
       <span class="tag">Interact</span>

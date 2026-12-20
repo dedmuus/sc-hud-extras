@@ -16,14 +16,14 @@ const MANUFACTURERS: &[(&[&str], &str)] = &[
     (&["anvil", "anvl"], "#7fb2ff"),
     (&["argo", "argo"], "#ffcc4d"),
     (&["aopoa", "xian", "xnaa"], "#8cffb4"),
-    (&["banu", "banu"], "#e8a96a"),
+    (&["banu", "banu"], "#c9b8a0"),
     (&["consolidated", "cnou"], "#ffd166"),
     (&["crusader", "crus"], "#79c7ff"),
-    (&["drake", "drak"], "#ff9a3c"),
+    (&["drake", "drak"], "#d9c46a"),
     (&["esperia", "espr"], "#d9b3ff"),
     (&["gatac", "gama"], "#b0ffd6"),
     (&["greycat", "grin"], "#c6d36a"),
-    (&["kruger", "krig"], "#ffb38a"),
+    (&["kruger", "krig"], "#f0a0c8"),
     (&["misc", "musashi"], "#9fe7d2"),
     (&["mirai", "mrai"], "#ff8fb1"),
     (&["origin", "orig"], "#f2f2f2"),
@@ -122,7 +122,7 @@ mod tests {
 
     #[test]
     fn manufacturer_by_name_or_class_prefix() {
-        assert_eq!(manufacturer_color(&ship("Cutlass Black", "DRAK_Cutlass_Black", "Drake Interplanetary")), Some("#ff9a3c"));
+        assert_eq!(manufacturer_color(&ship("Cutlass Black", "DRAK_Cutlass_Black", "Drake Interplanetary")), Some("#d9c46a"));
         assert_eq!(manufacturer_color(&ship("Aurora", "RSI_Aurora_MR", "")), Some("#5ad1ff"));
         assert_eq!(manufacturer_color(&ship("Thing", "XYZ_Thing", "Nobody")), None);
     }
@@ -131,12 +131,12 @@ mod tests {
     fn override_wins_then_manufacturer_then_default() {
         let drake = ship("Cutlass Black", "DRAK_Cutlass_Black", "Drake Interplanetary");
         let mut overrides = HashMap::new();
-        assert_eq!(color_for(Some(&drake), true, &overrides), "#ff9a3c");
+        assert_eq!(color_for(Some(&drake), true, &overrides), "#d9c46a");
         overrides.insert("DRAK_Cutlass_Black".into(), "#00ff00".into());
         assert_eq!(color_for(Some(&drake), true, &overrides), "#00ff00");
         assert_eq!(color_for(Some(&drake), false, &overrides), DEFAULT_COLOR);
         assert_eq!(color_for(None, true, &overrides), DEFAULT_COLOR);
         overrides.insert("DRAK_Cutlass_Black".into(), "green".into());
-        assert_eq!(color_for(Some(&drake), true, &overrides), "#ff9a3c");
+        assert_eq!(color_for(Some(&drake), true, &overrides), "#d9c46a");
     }
 }

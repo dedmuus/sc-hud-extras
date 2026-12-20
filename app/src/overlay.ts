@@ -2,26 +2,18 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { load, type Store } from "@tauri-apps/plugin-store";
-import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Settings, type SettingsPayload } from "./types";
+import { BRIEF_PANELS, GROUP_LABELS, Layouts, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
+import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, type SettingsPayload } from "./types";
 
 const POLL_MS = 100;
-const LAYOUT_KEY = "panels";
-
-/** Default positions in % of the screen. The banner is anchored at its top centre. */
-const DEFAULT_LAYOUT: Record<string, { x: number; y: number }> = {
-  banner: { x: 50, y: 9 },
-  quantum: { x: 74, y: 34 },
-  latch: { x: 3, y: 12 },
-};
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const hud = $("hud");
 const panels = new Map<string, HTMLElement>();
 document.querySelectorAll<HTMLElement>("[data-panel]").forEach((el) => panels.set(el.dataset.panel!, el));
 
-let layout: Record<string, { x: number; y: number }> = { ...DEFAULT_LAYOUT };
-let store: Store | null = null;
+const layouts = new Layouts();
+let group: LayoutGroup = "foot";
 let interact = false;
 
 // ---------- Formatting ----------
@@ -51,22 +43,53 @@ function show(name: string, visible: boolean) {
   el.hidden = !visible;
 }
 
+function setLevel(el: HTMLElement, level: Level | null) {
+  el.classList.toggle("lvl-caution", level === "caution");
+  el.classList.toggle("lvl-danger", level === "danger");
+}
+
+const URGENT: ReadonlySet<Level> = new Set(["caution", "danger"]);
+
 // ---------- Drawing ----------
 
 let lastBannerSeq = -1;
 
 function render(payload: HudPayload) {
-  const { hud: snap, link } = payload;
+  const { hud: snap, link, alertOnly } = payload;
 
+  if (hud.style.getPropertyValue("--hud") !== payload.color) hud.style.setProperty("--hud", payload.color);
   hud.classList.toggle("faded", HIDDEN_CONTEXTS.has(snap.context) && !interact);
   hud.classList.toggle("hidden", payload.hidden && !interact);
+
+  const nextGroup = groupFor(snap.context, snap.operatorMode);
+  if (nextGroup !== group) {
+    group = nextGroup;
+    applyLayout();
+  }
+
+  // Alerts.
+  const alertList = $("alert-list");
+  const alertKey = snap.alerts.map((a) => `${a.level}:${a.text}`).join("|");
+  if (alertList.dataset.key !== alertKey) {
+    alertList.dataset.key = alertKey;
+    alertList.replaceChildren(
+      ...snap.alerts.map((a) => {
+        const row = document.createElement("div");
+        row.className = `alert ${a.level}`;
+        row.textContent = a.text;
+        return row;
+      }),
+    );
+  }
+  setLevel(panels.get("alerts")!, snap.alerts[0]?.level ?? "caution");
+  show("alerts", snap.alerts.length > 0);
 
   // Quantum panel (seated) and on-foot timer (latched).
   const q = snap.quantum;
   const live = q?.source === "live" ? q : null;
   const latch = q?.source === "latch" ? q : null;
 
-  show("quantum", live != null);
+  show("quantum", live != null && !alertOnly);
   if (live) {
     setText("qt-phase", live.phase === "aligning" ? "Aligning" : "Traveling");
     setText("qt-dest", live.destination);
@@ -84,10 +107,11 @@ function render(payload: HudPayload) {
     }
   }
 
-  show("latch", latch != null);
+  const headsUp = latch?.headsUp === true;
+  show("latch", latch != null && (!alertOnly || headsUp));
   const latchEl = panels.get("latch")!;
-  latchEl.classList.toggle("heads-up", latch?.headsUp === true);
-  $("latch-note").hidden = !(latch?.headsUp === true);
+  latchEl.classList.toggle("heads-up", headsUp);
+  $("latch-note").hidden = !headsUp;
   if (latch) {
     setText("latch-dest", latch.destination);
     setText("latch-eta", formatEta(latch.etaSeconds));
@@ -96,9 +120,9 @@ function render(payload: HudPayload) {
   // Arrival banner.
   const banner = snap.banner;
   const bannerEl = panels.get("banner")!;
-  show("banner", banner != null);
+  const warn = banner?.kind === "check_position";
+  show("banner", banner != null && (!alertOnly || warn));
   if (banner) {
-    const warn = banner.kind === "check_position";
     bannerEl.classList.toggle("warn", warn);
     setText("banner-label", warn ? `${banner.place}` : "Arrived at");
     setText("banner-text", warn ? banner.text : banner.place);
@@ -111,9 +135,29 @@ function render(payload: HudPayload) {
     }
   }
 
+  // Toasts, newest at the bottom.
+  const toasts = snap.toasts.filter((t) => !alertOnly || URGENT.has(t.level));
+  const list = $("toast-list");
+  const shown = new Set(toasts.map((t) => String(t.id)));
+  for (const el of [...list.querySelectorAll<HTMLElement>(".toast")]) {
+    if (!shown.has(el.dataset.id!)) el.remove();
+  }
+  for (const t of toasts) {
+    if (list.querySelector(`[data-id="${t.id}"]`)) continue;
+    const el = document.createElement("div");
+    el.className = `toast ${t.level}`;
+    el.dataset.id = String(t.id);
+    el.textContent = t.text;
+    list.appendChild(el);
+  }
+  show("toasts", toasts.length > 0);
+
+  show("hint", payload.fullscreenHint);
+
   if (interact) {
     const status = $("link-status");
-    status.textContent = linkText(link);
+    const mode = [alertOnly ? "Alert-only" : "", payload.streamer ? "Streamer mode" : ""].filter(Boolean).join(" · ");
+    status.textContent = `${GROUP_LABELS[group]} layout · ${linkText(link)}${mode ? ` · ${mode}` : ""}`;
     status.classList.toggle("bad", link.status !== "connected");
   }
 }
@@ -135,30 +179,21 @@ async function poll() {
 
 function applyLayout() {
   for (const [name, el] of panels) {
-    const pos = layout[name] ?? DEFAULT_LAYOUT[name];
+    const pos = layouts.get(group, name);
     el.style.left = `${pos.x}%`;
     el.style.top = `${pos.y}%`;
   }
 }
 
-async function loadLayout() {
-  try {
-    store = await load("layout.json");
-    const saved = await store.get<Record<string, { x: number; y: number }>>(LAYOUT_KEY);
-    if (saved) layout = { ...DEFAULT_LAYOUT, ...saved };
-  } catch (err) {
-    console.error("[overlay] could not load layout", err);
-  }
-  applyLayout();
-}
-
-async function saveLayout() {
-  try {
-    await store?.set(LAYOUT_KEY, layout);
-    await store?.save();
-  } catch (err) {
-    console.error("[overlay] could not save layout", err);
-  }
+/** A panel's box in % of the screen. */
+function rectOf(el: HTMLElement): Rect {
+  const r = el.getBoundingClientRect();
+  return {
+    left: (r.left / window.innerWidth) * 100,
+    right: (r.right / window.innerWidth) * 100,
+    top: (r.top / window.innerHeight) * 100,
+    bottom: (r.bottom / window.innerHeight) * 100,
+  };
 }
 
 function setInteract(on: boolean) {
@@ -187,31 +222,63 @@ function fillSample(name: string) {
     setText("banner-label", "Arrived at");
     setText("banner-text", "Destination");
     setText("banner-sub", "");
+  } else if (name === "alerts") {
+    const list = $("alert-list");
+    if (!list.childElementCount) {
+      const row = document.createElement("div");
+      row.className = "alert caution";
+      row.textContent = "Alerts";
+      list.replaceChildren(row);
+      list.dataset.key = "sample";
+    }
+  } else if (name === "toasts") {
+    const list = $("toast-list");
+    if (!list.querySelector(".toast")) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.dataset.id = "sample";
+      el.textContent = "Event pop-ups";
+      list.appendChild(el);
+    }
   }
 }
 
 function enableDragging() {
+  const zone = $("centre-zone");
   for (const [name, el] of panels) {
     el.addEventListener("pointerdown", (down) => {
       if (!interact || down.button !== 0) return;
       down.preventDefault();
       el.setPointerCapture(down.pointerId);
       el.classList.add("dragging");
-      const start = layout[name] ?? DEFAULT_LAYOUT[name];
+      const brief = BRIEF_PANELS.has(name);
+      if (!brief) zone.classList.add("show");
+      const start = layouts.get(group, name);
       const startX = down.clientX;
       const startY = down.clientY;
       const move = (ev: PointerEvent) => {
         const x = start.x + ((ev.clientX - startX) / window.innerWidth) * 100;
         const y = start.y + ((ev.clientY - startY) / window.innerHeight) * 100;
-        layout[name] = { x: clamp(x, 0, 99), y: clamp(y, 0, 99) };
+        layouts.set(group, name, { x: clamp(x, 0, 99), y: clamp(y, 0, 99) });
         applyLayout();
+        if (!brief) el.classList.toggle("in-centre", inCentre(rectOf(el)));
       };
       const up = () => {
-        el.classList.remove("dragging");
+        el.classList.remove("dragging", "in-centre");
+        zone.classList.remove("show");
         el.removeEventListener("pointermove", move);
         el.removeEventListener("pointerup", up);
         el.removeEventListener("pointercancel", up);
-        void saveLayout();
+        // Persistent panels keep the middle of the screen clear: nudge them out of it.
+        if (!brief) {
+          const pos = layouts.get(group, name);
+          const out = nudgeOut(pos, rectOf(el));
+          if (out !== pos) {
+            layouts.set(group, name, { x: clamp(out.x, 0, 99), y: clamp(out.y, 0, 99) });
+            applyLayout();
+          }
+        }
+        void layouts.save();
       };
       el.addEventListener("pointermove", move);
       el.addEventListener("pointerup", up);
@@ -232,7 +299,8 @@ function applySettings(settings: Settings) {
 // ---------- Start ----------
 
 async function main() {
-  await loadLayout();
+  await layouts.load();
+  applyLayout();
   enableDragging();
 
   try {
@@ -243,10 +311,9 @@ async function main() {
 
   await listen<boolean>("interact-mode", (e) => setInteract(e.payload));
   await listen<Settings>("settings-changed", (e) => applySettings(e.payload));
-  await listen("layout-reset", () => {
-    layout = { ...DEFAULT_LAYOUT };
+  await listen("layout-reset", async () => {
+    await layouts.reset();
     applyLayout();
-    void saveLayout();
   });
 
   $("done").addEventListener("click", () => void invoke("set_interact", { on: false }));
