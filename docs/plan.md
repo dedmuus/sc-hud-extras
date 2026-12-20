@@ -9,6 +9,7 @@ Star Citizen uses Easy Anti-Cheat, so the overlay stays on the safe side:
 - **The overlay is its own separate topmost window.**
 - **Never:** DLL injection, DirectX or other graphics hooks, reading or writing the game process's memory, simulating input into the game, or changing game files.
 - If a feature would need any of these, stop and flag it instead of building it.
+- **Exception approved by Moose (2026-12-20):** a Windows low-level keyboard hook (`WH_KEYBOARD_LL`), because Star Citizen blocks normal app hotkeys while it has focus. It only compares key presses with our own hotkey combos and passes every key on unchanged. It never blocks, sends or injects keys and never touches the game process. It's a setting ("Hotkeys work inside the game", on by default) and falls back to normal hotkeys when it's off.
 
 ## Updates from Moose, 2026-12-20 (before building)
 

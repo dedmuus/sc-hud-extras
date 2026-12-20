@@ -82,6 +82,8 @@ pub struct Settings {
     pub alert_only: bool,
     /// Every panel shrinks to its most useful values.
     pub minimal: bool,
+    /// Watch the keyboard so hotkeys work while the game has focus (Moose approved, 2026-12-20).
+    pub keyboard_hook: bool,
     /// The phone companion's web server on the home network.
     pub companion: bool,
     pub companion_port: u16,
@@ -131,6 +133,7 @@ impl Default for Settings {
             ship_colors: BTreeMap::new(),
             alert_only: false,
             minimal: false,
+            keyboard_hook: true,
             companion: false,
             companion_port: 8787,
             streamer_mode: false,

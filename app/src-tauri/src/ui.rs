@@ -38,9 +38,46 @@ pub fn create_overlay(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         window.set_size(PhysicalSize::new(size.width, size.height))?;
     }
     window.set_ignore_cursor_events(true)?;
+    strip_frame(&window);
     window.show()?;
     Ok(window)
 }
+
+/// Makes the overlay a plain popup with no title bar, buttons or border. Without this Windows
+/// can draw an old-style frame around the whole screen when the overlay gets focus.
+#[cfg(windows)]
+pub fn strip_frame(window: &WebviewWindow) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetWindowLongPtrW, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, GWL_STYLE, SWP_FRAMECHANGED,
+        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WS_CAPTION, WS_EX_APPWINDOW,
+        WS_EX_WINDOWEDGE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+    };
+    let Ok(handle) = window.hwnd() else {
+        return;
+    };
+    let hwnd = HWND(handle.0);
+    // SAFETY: our own live overlay window; only its frame style bits change.
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
+        let frame = WS_CAPTION.0 | WS_THICKFRAME.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0 | WS_MAXIMIZEBOX.0;
+        SetWindowLongPtrW(hwnd, GWL_STYLE, ((style & !frame) | WS_POPUP.0) as isize);
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, (ex & !(WS_EX_WINDOWEDGE.0 | WS_EX_APPWINDOW.0)) as isize);
+        let _ = SetWindowPos(
+            hwnd,
+            None,
+            0,
+            0,
+            0,
+            0,
+            SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+        );
+    }
+}
+
+#[cfg(not(windows))]
+pub fn strip_frame(_window: &WebviewWindow) {}
 
 /// Opens the settings window, or brings it forward.
 pub fn open_settings(app: &AppHandle) {
@@ -102,9 +139,11 @@ pub fn set_interact(app: &AppHandle, on: bool) {
         ui.hidden = false;
         ui.previous_foreground = foreground_window();
         let _ = window.set_ignore_cursor_events(false);
+        strip_frame(&window);
         let _ = window.set_focus();
     } else {
         let _ = window.set_ignore_cursor_events(true);
+        strip_frame(&window);
         restore_foreground(ui.previous_foreground);
         ui.previous_foreground = 0;
     }
@@ -217,6 +256,9 @@ fn restore_foreground(_handle: isize) {}
 pub fn apply_hotkeys(app: &AppHandle, settings: &Settings) -> Vec<settings::HotkeyIssue> {
     let shortcuts = app.global_shortcut();
     let _ = shortcuts.unregister_all();
+    // The keyboard hook works while the game has focus; normal hotkeys don't.
+    let hook = settings.keyboard_hook && crate::keyhook::start(app, run_hotkey);
+    let mut combos = Vec::new();
     let mut failed = Vec::new();
     for action in HOTKEY_ACTIONS {
         let text = settings.hotkeys.get(action.id).map_or("", String::as_str);
@@ -224,22 +266,30 @@ pub fn apply_hotkeys(app: &AppHandle, settings: &Settings) -> Vec<settings::Hotk
             continue;
         };
         let id = action.id;
-        let result = shortcuts.on_shortcut(shortcut, move |app, _, event| {
-            if event.state != ShortcutState::Pressed {
-                return;
-            }
-            match id {
-                "interact" => toggle_interact(app),
-                "hideAll" => toggle_hidden(app),
-                "alertOnly" => toggle_setting(app, |s| s.alert_only = !s.alert_only),
-                "minimal" => toggle_setting(app, |s| s.minimal = !s.minimal),
-                "notes" => toggle_setting(app, |s| s.show_notes = !s.show_notes),
-                "hauling" => toggle_setting(app, |s| s.hauling_mode = !s.hauling_mode),
-                "tickNote" => {
-                    let _ = app.emit_to(OVERLAY, "notes-tick", ());
+        if hook {
+            if let Some(vk) = crate::keyhook::vk_for(&shortcut.key.to_string()) {
+                use tauri_plugin_global_shortcut::Modifiers;
+                let m = shortcut.mods;
+                let mut mods = 0;
+                if m.contains(Modifiers::CONTROL) {
+                    mods |= crate::keyhook::CTRL;
                 }
-                "streamer" => toggle_setting(app, |s| s.streamer_mode = !s.streamer_mode),
-                _ => {}
+                if m.contains(Modifiers::SHIFT) {
+                    mods |= crate::keyhook::SHIFT;
+                }
+                if m.contains(Modifiers::ALT) {
+                    mods |= crate::keyhook::ALT;
+                }
+                if m.contains(Modifiers::SUPER) {
+                    mods |= crate::keyhook::WIN;
+                }
+                combos.push(crate::keyhook::Combo { mods, vk, id });
+                continue;
+            }
+        }
+        let result = shortcuts.on_shortcut(shortcut, move |app, _, event| {
+            if event.state == ShortcutState::Pressed {
+                run_hotkey(app, id);
             }
         });
         if let Err(e) = result {
@@ -250,11 +300,30 @@ pub fn apply_hotkeys(app: &AppHandle, settings: &Settings) -> Vec<settings::Hotk
             });
         }
     }
+    crate::keyhook::set_combos(combos);
     failed
+}
+
+/// Runs a hotkey's action.
+pub fn run_hotkey(app: &AppHandle, id: &str) {
+    match id {
+        "interact" => toggle_interact(app),
+        "hideAll" => toggle_hidden(app),
+        "alertOnly" => toggle_setting(app, |s| s.alert_only = !s.alert_only),
+        "minimal" => toggle_setting(app, |s| s.minimal = !s.minimal),
+        "notes" => toggle_setting(app, |s| s.show_notes = !s.show_notes),
+        "hauling" => toggle_setting(app, |s| s.hauling_mode = !s.hauling_mode),
+        "tickNote" => {
+            let _ = app.emit_to(OVERLAY, "notes-tick", ());
+        }
+        "streamer" => toggle_setting(app, |s| s.streamer_mode = !s.streamer_mode),
+        _ => {}
+    }
 }
 
 /// Stops all hotkeys, so the settings window can record a key that is bound now.
 pub fn suspend_hotkeys(app: &AppHandle) {
+    crate::keyhook::set_combos(Vec::new());
     let _ = app.global_shortcut().unregister_all();
 }
 

@@ -495,3 +495,17 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** a new PIN keeps paired phones working; "Unpair all phones" sends the phone back to the PIN screen; turning it off stops the server (the phone shows it lost the PC app). The overlay itself never shows action buttons.
 - [ ] pass [ ] fail
   Notes:
+
+## 16. Hotkeys inside the game and the overlay frame
+
+### 16.1 Hotkeys while the game has focus
+- **Steps:** in game (game window in front), press Ctrl+Shift+O, then Ctrl+Shift+O again.
+- **Expected:** interact mode turns on (mouse freed, "Interact" bar), then off with focus back on the game. Other hotkeys (F4 minimal, F9 alert-only) also work in game. Turning off Settings › Hotkeys › "Hotkeys work inside the game" makes them work only outside the game.
+- [ ] pass [ ] fail
+  Notes:
+
+### 16.2 No window frame
+- **Steps:** enter interact mode.
+- **Expected:** no title bar, close/minimise buttons or border around the screen; only the HUD and the interact bar.
+- [ ] pass [ ] fail
+  Notes:

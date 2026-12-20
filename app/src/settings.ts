@@ -146,6 +146,7 @@ const TOGGLES: [string, keyof Settings][] = [
   ["follow-ship", "followShipColor"],
   ["alert-only", "alertOnly"],
   ["minimal", "minimal"],
+  ["keyboard-hook", "keyboardHook"],
   ["companion", "companion"],
   ["streamer", "streamerMode"],
   ["hide-capture", "hideFromCapture"],

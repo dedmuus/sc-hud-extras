@@ -13,6 +13,7 @@ mod telemetry;
 mod ui;
 mod logwatch;
 mod companion;
+mod keyhook;
 mod mapdata;
 mod prices;
 mod watch;

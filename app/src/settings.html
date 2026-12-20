@@ -60,6 +60,11 @@
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-keys"><span class="idx">02</span>Hotkeys</h2>
           <p class="hint">Select a box and press the keys. Esc cancels. Check your game bindings don't use the same keys.</p>
+          <label class="toggle">
+            <input type="checkbox" id="keyboard-hook" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Hotkeys work inside the game</strong> Star Citizen blocks normal hotkeys while it's in front. This watches the keyboard for these combos only, like Discord push-to-talk. Keys are never blocked or sent, and the game isn't touched.</span>
+          </label>
           <div id="hotkeys" class="hotkeys"></div>
           <button id="reset-hotkeys" type="button" class="btn ghost">Reset to defaults</button>
         </section>

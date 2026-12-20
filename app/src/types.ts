@@ -163,6 +163,7 @@ export interface Settings {
   minimal: boolean;
   companion: boolean;
   companionPort: number;
+  keyboardHook: boolean;
   streamerMode: boolean;
   hideFromCapture: boolean;
   autostart: boolean;
