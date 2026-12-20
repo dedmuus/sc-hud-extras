@@ -6,19 +6,24 @@
 //! | 0–4 | Loading screen |
 //! | 4–12 | On foot at Port Tressler |
 //! | 12 | Sits in the pilot seat |
+//! | 16 | Leaves the armistice zone (toast) |
 //! | 16–22 | Quantum drive aligning to Everus Harbor |
 //! | 22–40 | Quantum travel, ETA counting down from 95 s |
+//! | 30–33 | Missile warning on the ship's annunciator (red alert) |
 //! | 40 | Leaves the seat mid-jump (vehicle data stops) |
 //! | 70–75 | Pause menu open |
 //! | ≈117 | Planned arrival |
-//! | 120 | Location changes to Everus Harbor |
+//! | 120 | Location changes to Everus Harbor: Hurston jurisdiction, armistice (toasts) |
+//! | 125 | Contract paid: +12,500 aUEC (toast) |
+//! | 128 / 130 / 132 | Downed, died, respawned (toasts) |
 //! | 135 | End (the mock repeats the last frame) |
 
 use sc_telemetry_proto::v1::{
     game_event::GameEventType, ActorCrewRole, ActorFrame, ActorLocation, ActorLocomotionState,
     ActorOperatorMode, ActorState, ActorVitals, EventsFrame, FrameHeader, GameEvent, GameFrame,
     GameState, Gauge, LocationName, QuantumTravelState, TelemetryStreamResponse, VehicleFrame,
-    VehicleQuantumTravel, VehicleState, VehicleType,
+    vehicle_annunciator::AnnunciatorState, VehicleAnnunciator, VehicleQuantumTravel, VehicleState,
+    VehicleType,
 };
 
 /// Time between frames.
@@ -94,6 +99,12 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
         event(GameEventType::ActorEnterSeat)
     } else if index == 40_000 / FRAME_MS {
         event(GameEventType::ActorLeaveSeat)
+    } else if index == 128_000 / FRAME_MS {
+        event(GameEventType::ActorDowned)
+    } else if index == 130_000 / FRAME_MS {
+        event(GameEventType::ActorDead)
+    } else if index == 132_000 / FRAME_MS {
+        event(GameEventType::ActorRespawn)
     } else {
         None
     };
@@ -134,10 +145,15 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
             operator_mode,
             location: Some(ActorLocation {
                 hierarchy,
-                jurisdiction: None,
+                jurisdiction: Some(if at_destination {
+                    place("hurston-dynamics", "Hurston Dynamics")
+                } else {
+                    place("microtech-corp", "microTech")
+                }),
                 armistice_zone: !in_quantum,
             }),
             player_name: "MockPilot".to_owned(),
+            uec_balance: if t >= 125.0 { 62_500 } else { 50_000 },
             ..ActorState::default()
         }),
         environment: None,
@@ -173,9 +189,17 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
         };
         VehicleFrame {
             state: Some(VehicleState {
-                name: "Mock Hauler".to_owned(),
-                class_name: "MOCK_Hauler".to_owned(),
-                manufacturer: "Mock Industries".to_owned(),
+                name: "Mock Cutlass".to_owned(),
+                class_name: "DRAK_Mock_Cutlass".to_owned(),
+                manufacturer: "Drake Interplanetary".to_owned(),
+                annunciators: Some(VehicleAnnunciator {
+                    misl: if (30.0..33.0).contains(&t) {
+                        AnnunciatorState::MajorFlashing as i32
+                    } else {
+                        AnnunciatorState::Nominal as i32
+                    },
+                    ..VehicleAnnunciator::default()
+                }),
                 r#type: VehicleType::Spaceship as i32,
                 health: Some(1.0),
                 quantum_travel: Some(quantum),
@@ -214,9 +238,20 @@ mod tests {
         let mut saw = Vec::new();
         let mut contexts = Vec::new();
         let mut banners = Vec::new();
+        let mut toasts = Vec::new();
+        let mut missile = false;
         for frame in quantum_seat_leave() {
             core.absorb(&frame, 0);
             let snap = core.snapshot();
+            missile |= snap
+                .alerts
+                .iter()
+                .any(|a| a.id == crate::alerts::AlertId::IncomingMissile);
+            for toast in &snap.toasts {
+                if !toasts.contains(&toast.kind) {
+                    toasts.push(toast.kind);
+                }
+            }
             if contexts.last() != Some(&snap.context) {
                 contexts.push(snap.context);
             }
@@ -256,6 +291,21 @@ mod tests {
         assert_eq!(
             banners,
             vec![(BannerKind::Arrived, false), (BannerKind::Arrived, true)]
+        );
+        assert!(missile);
+        use crate::events::ToastKind as T;
+        assert_eq!(
+            toasts,
+            vec![
+                T::ArmisticeLeft,
+                T::QuantumArrival,
+                T::ArmisticeEntered,
+                T::Jurisdiction,
+                T::Money,
+                T::Downed,
+                T::Died,
+                T::Respawned,
+            ]
         );
     }
 }
