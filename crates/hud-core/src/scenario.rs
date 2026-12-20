@@ -4,15 +4,18 @@
 //! | Time (s) | What happens |
 //! |---|---|
 //! | 0–4 | Loading screen |
+//! | 4– | Tracking a contract that ends at 125 s (deadline alert from 65 s); debug info on |
 //! | 4–12 | On foot at Port Tressler |
 //! | 12 | Sits in the pilot seat |
 //! | 16 | Leaves the armistice zone (toast) |
 //! | 16–22 | Quantum drive aligning to Everus Harbor |
 //! | 22–40 | Quantum travel, ETA counting down from 95 s |
+//! | 12–40 | Hydrogen fuel falls from 45% (range warning under 40%); quantum fuel falls during travel |
 //! | 30–33 | Missile warning on the ship's annunciator (red alert) |
 //! | 40 | Leaves the seat mid-jump (vehicle data stops) |
 //! | 70–75 | Pause menu open |
 //! | ≈117 | Planned arrival |
+//! | 100–108 | Unbreathable air, blood oxygen falling (helmet warning) |
 //! | 120 | Location changes to Everus Harbor: Hurston jurisdiction, armistice (toasts) |
 //! | 125 | Contract paid: +12,500 aUEC (toast) |
 //! | 128 / 130 / 132 | Downed, died, respawned (toasts) |
@@ -22,7 +25,9 @@ use sc_telemetry_proto::v1::{
     game_event::GameEventType, ActorCrewRole, ActorFrame, ActorLocation, ActorLocomotionState,
     ActorOperatorMode, ActorState, ActorVitals, EventsFrame, FrameHeader, GameEvent, GameFrame,
     GameState, Gauge, LocationName, QuantumTravelState, TelemetryStreamResponse, VehicleFrame,
-    vehicle_annunciator::AnnunciatorState, VehicleAnnunciator, VehicleQuantumTravel, VehicleState,
+    vehicle_annunciator::AnnunciatorState, ActorContract, ActorEnvironment, ContractDetails,
+    ContractObjective, GameDebugInfo, NetworkStats, ServerPerformance, VehicleAnnunciator,
+    VehicleFlight, VehicleFlightInstruments, VehicleQuantumTravel, VehicleState,
     VehicleType,
 };
 
@@ -117,6 +122,15 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
         Some(ActorOperatorMode::Flight as i32)
     };
 
+    let airless = (100.0..108.0).contains(&t);
+    let oxygen = if airless {
+        100.0 - 3.0 * (t - 100.0) as f32
+    } else if (108.0..115.0).contains(&t) {
+        (76.0 + 4.0 * (t - 108.0) as f32).min(100.0)
+    } else {
+        100.0
+    };
+    let contract_done = t >= 125.0;
     let actor = ActorFrame {
         vitals: Some(ActorVitals {
             health: Some(Gauge {
@@ -124,8 +138,20 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
                 max: 100.0,
             }),
             oxygen: Some(Gauge {
-                current: 100.0,
+                current: oxygen,
                 max: 100.0,
+            }),
+            hunger: Some(Gauge {
+                current: 22.0,
+                max: 100.0,
+            }),
+            thirst: Some(Gauge {
+                current: 70.0,
+                max: 100.0,
+            }),
+            body_temperature: Some(Gauge {
+                current: 36.9,
+                max: 45.0,
             }),
             heart_rate: 72.0,
             ..ActorVitals::default()
@@ -154,9 +180,31 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
             }),
             player_name: "MockPilot".to_owned(),
             uec_balance: if t >= 125.0 { 62_500 } else { 50_000 },
+            tracked_contract: Some(ActorContract {
+                revision: if contract_done { 2 } else { 1 },
+                details: Some(ContractDetails {
+                    contract_id: "mock-delivery".to_owned(),
+                    title: "Mock delivery: medical supplies".to_owned(),
+                    giver_name: "Mock Logistics".to_owned(),
+                    current_objective: Some(ContractObjective {
+                        text: if contract_done {
+                            "Contract complete".to_owned()
+                        } else {
+                            "Deliver 2 boxes to Everus Harbor".to_owned()
+                        },
+                    }),
+                    objectives_completed: u32::from(contract_done),
+                    objectives_total: 1,
+                    ends_at_unix_ms: Some(START_MS + 125_000),
+                }),
+            }),
             ..ActorState::default()
         }),
-        environment: None,
+        environment: Some(ActorEnvironment {
+            breathable_atmosphere: !airless,
+            external_temperature: if airless { -40.0 } else { 21.0 },
+            ambient_radiation_rate: 0.0,
+        }),
     };
 
     let vehicle = seated.then(|| {
@@ -202,6 +250,19 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
                 }),
                 r#type: VehicleType::Spaceship as i32,
                 health: Some(1.0),
+                flight: Some(VehicleFlight {
+                    instruments: Some(VehicleFlightInstruments {
+                        speed: if t < 16.0 { 120.0 } else { 0.0 },
+                        hydrogen_fuel: (0.45 - 0.003 * (t - 12.0)) as f32,
+                        quantum_fuel: Some(if t < TRAVEL_START_S {
+                            0.42
+                        } else {
+                            (0.42 - 0.004 * (t - TRAVEL_START_S)) as f32
+                        }),
+                        ..VehicleFlightInstruments::default()
+                    }),
+                    ..VehicleFlight::default()
+                }),
                 quantum_travel: Some(quantum),
                 ..VehicleState::default()
             }),
@@ -214,7 +275,27 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
             state: GameState::InGame as i32,
             menu_open: (70.0..75.0).contains(&t),
             game_mode: "mock".to_owned(),
-            debug: None,
+            debug: Some(GameDebugInfo {
+                fps: 58.0 + (t.sin() * 4.0) as f32,
+                frame_time_ms: 17.2,
+                main_thread_ms: 12.0,
+                render_thread_ms: 9.0,
+                gpu_ms: Some(11.5),
+                vram: None,
+                network: Some(NetworkStats {
+                    ping_ms: 42.0,
+                    packet_loss_percent: 0.0,
+                    bits_per_second_in: 0,
+                    bits_per_second_out: 0,
+                }),
+                server: Some(ServerPerformance {
+                    fps: 30.0,
+                    ..ServerPerformance::default()
+                }),
+                universe_time_unix_ms: START_MS + index * FRAME_MS,
+                shard_id: Some("mock-eu-001".to_owned()),
+                shard_name: Some("MOCK-EU-001".to_owned()),
+            }),
         }),
         actor: Some(actor),
         vehicle,
@@ -240,9 +321,21 @@ mod tests {
         let mut banners = Vec::new();
         let mut toasts = Vec::new();
         let mut missile = false;
+        let mut alert_ids = Vec::new();
+        let mut titles = Vec::new();
         for frame in quantum_seat_leave() {
             core.absorb(&frame, 0);
             let snap = core.snapshot();
+            for a in &snap.alerts {
+                if !alert_ids.contains(&a.id) {
+                    alert_ids.push(a.id);
+                }
+            }
+            if let Some(t) = &snap.title {
+                if titles.last() != Some(&t.place) {
+                    titles.push(t.place.clone());
+                }
+            }
             missile |= snap
                 .alerts
                 .iter()
@@ -293,6 +386,11 @@ mod tests {
             vec![(BannerKind::Arrived, false), (BannerKind::Arrived, true)]
         );
         assert!(missile);
+        use crate::alerts::AlertId as A;
+        for id in [A::FuelLow, A::QuantumFuelLow, A::HelmetOff, A::ContractDeadline, A::QuantumArrivalSoon] {
+            assert!(alert_ids.contains(&id), "missing {id:?} in {alert_ids:?}");
+        }
+        assert_eq!(titles, vec!["Port Tressler".to_owned(), "Everus Harbor".to_owned()]);
         use crate::events::ToastKind as T;
         assert_eq!(
             toasts,

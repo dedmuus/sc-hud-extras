@@ -22,6 +22,32 @@ pub enum Level {
 pub enum AlertId {
     QuantumArrivalSoon,
     IncomingMissile,
+    HelmetOff,
+    OxygenLow,
+    FuelLow,
+    QuantumFuelLow,
+    ContractDeadline,
+    MemoryHigh,
+}
+
+/// Star Citizen's memory use is high: a long session may be leaking. From the process's
+/// working set (an OS statistic), compared with the PC's total memory.
+#[must_use]
+#[allow(clippy::cast_precision_loss)]
+pub fn memory(used_bytes: u64, total_bytes: u64, warn_percent: f32) -> Option<Alert> {
+    if total_bytes == 0 || warn_percent <= 0.0 {
+        return None;
+    }
+    let share = used_bytes as f64 / total_bytes as f64 * 100.0;
+    (share >= f64::from(warn_percent)).then(|| Alert {
+        id: AlertId::MemoryHigh,
+        level: Level::Caution,
+        text: format!(
+            "Star Citizen uses {:.1} GB of {:.0} GB · restart when you can",
+            used_bytes as f64 / 1.0e9,
+            total_bytes as f64 / 1.0e9
+        ),
+    })
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -84,6 +110,14 @@ mod tests {
         let alerts = collect(Some(&frame), None);
         assert_eq!(alerts.len(), 1);
         assert_eq!(alerts[0].level, Level::Danger);
+    }
+
+    #[test]
+    fn memory_warning_at_the_share() {
+        assert!(memory(20_000_000_000, 32_000_000_000, 75.0).is_none());
+        let alert = memory(25_000_000_000, 32_000_000_000, 75.0).unwrap();
+        assert_eq!(alert.text, "Star Citizen uses 25.0 GB of 32 GB · restart when you can");
+        assert!(memory(25_000_000_000, 32_000_000_000, 0.0).is_none());
     }
 
     #[test]

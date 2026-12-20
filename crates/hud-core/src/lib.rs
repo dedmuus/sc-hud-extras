@@ -6,8 +6,10 @@
 pub mod alerts;
 pub mod context;
 pub mod events;
+pub mod panels;
 pub mod passphrase;
 pub mod quantum;
+pub mod rates;
 pub mod scenario;
 pub mod theme;
 
@@ -18,6 +20,10 @@ use serde::Serialize;
 use alerts::Alert;
 use context::{Context, OperatorMode};
 use events::{EventTracker, Toast};
+use panels::{
+    ContractTracker, ContractView, LocationView, PerfView, RangeTracker, RangeView, TitleTracker,
+    TitleView, VitalsView,
+};
 use theme::Ship;
 use quantum::{Banner, QtInput, QuantumTracker, QuantumView};
 
@@ -39,6 +45,13 @@ pub struct HudSnapshot {
     pub toasts: Vec<Toast>,
     /// The vehicle the player controls.
     pub ship: Option<Ship>,
+    pub vitals: Option<VitalsView>,
+    pub contract: Option<ContractView>,
+    pub place: Option<LocationView>,
+    /// Only while the game's debug-info telemetry option is on.
+    pub perf: Option<PerfView>,
+    pub title: Option<TitleView>,
+    pub ranges: RangeView,
     /// Game time of the newest frame, in ms since the Unix epoch.
     pub game_time_ms: i64,
 }
@@ -55,6 +68,13 @@ pub struct HudCore {
     alerts_frame: Option<TelemetryStreamResponse>,
     ship: Option<Ship>,
     last_banner: u64,
+    vitals: Option<VitalsView>,
+    contract: ContractTracker,
+    place: Option<LocationView>,
+    perf: Option<PerfView>,
+    title: TitleTracker,
+    ranges: RangeTracker,
+    range_warn_percent: f32,
 }
 
 impl Default for HudCore {
@@ -69,6 +89,13 @@ impl Default for HudCore {
             alerts_frame: None,
             ship: None,
             last_banner: 0,
+            vitals: None,
+            contract: ContractTracker::default(),
+            place: None,
+            perf: None,
+            title: TitleTracker::default(),
+            ranges: RangeTracker::default(),
+            range_warn_percent: 40.0,
         }
     }
 }
@@ -94,6 +121,14 @@ impl HudCore {
         self.quantum.update(&input);
         self.events.update(frame, self.quantum.now_ms());
         self.ship = Ship::from_frame(frame);
+        let now = self.quantum.now_ms();
+        self.vitals = VitalsView::from_frame(frame);
+        self.contract.update(frame);
+        self.place = LocationView::from_frame(frame);
+        self.perf = PerfView::from_frame(frame);
+        self.ranges.update(frame, now);
+        let traveling = matches!(self.quantum.view(), Some(q) if q.phase == quantum::QtPhase::Traveling);
+        self.title.update(&self.location, traveling, now);
         if let Some(banner) = self.quantum.banner() {
             if banner.seq != self.last_banner {
                 self.last_banner = banner.seq;
@@ -121,16 +156,43 @@ impl HudCore {
         self.ship = None;
         self.alerts_frame = None;
         self.events.reset_baseline();
+        self.vitals = None;
+        self.perf = None;
+        self.title.reset();
+    }
+
+    /// Range warnings show at or below this percentage (fuel, quantum fuel, oxygen).
+    pub fn set_range_warn_percent(&mut self, percent: f32) {
+        self.range_warn_percent = percent.clamp(5.0, 90.0);
     }
 
     #[must_use]
     pub fn snapshot(&self) -> HudSnapshot {
         let quantum = self.quantum.view();
-        let alerts = alerts::collect(self.alerts_frame.as_ref(), quantum.as_ref());
+        let mut alerts = alerts::collect(self.alerts_frame.as_ref(), quantum.as_ref());
+        alerts.extend(self.ranges.alerts(self.range_warn_percent));
+        let contract = self.contract.view();
+        if let Some(ends) = contract.as_ref().and_then(|c| c.ends_at_ms) {
+            let left = ends - self.quantum.now_ms();
+            if (0..=60_000).contains(&left) {
+                alerts.push(Alert {
+                    id: alerts::AlertId::ContractDeadline,
+                    level: alerts::Level::Danger,
+                    text: format!("Contract ends in {}", panels::duration(left as f64 / 1000.0)),
+                });
+            }
+        }
+        alerts.sort_by_key(|a| std::cmp::Reverse(a.level));
         HudSnapshot {
             alerts,
             toasts: self.events.toasts().to_vec(),
             ship: self.ship.clone(),
+            vitals: self.vitals.clone(),
+            contract,
+            place: self.place.clone(),
+            perf: self.perf.clone(),
+            title: self.title.view().cloned(),
+            ranges: self.ranges.view().clone(),
             context: self.context,
             operator_mode: self.operator_mode,
             location: self.location.clone(),
@@ -161,6 +223,18 @@ impl HudSnapshot {
             };
         }
         self.toasts.retain(|t| t.kind != events::ToastKind::Money);
+        self.title = None;
+        if let Some(place) = self.place.as_mut() {
+            place.path.clear();
+            place.jurisdiction = None;
+        }
+        if let Some(perf) = self.perf.as_mut() {
+            perf.shard = None;
+        }
+        if let Some(contract) = self.contract.as_mut() {
+            contract.objective = None;
+            contract.giver.clear();
+        }
         for toast in &mut self.toasts {
             match toast.kind {
                 events::ToastKind::Jurisdiction => toast.text = "Entered a new jurisdiction".into(),
