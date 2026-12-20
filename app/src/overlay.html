@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SC HUD Overlay</title>
+    <link rel="stylesheet" href="./styles/hud.css" />
+  </head>
+  <body>
+    <div id="hud" class="hud">
+      <!-- Arrival banner: top centre, below the game's compass. -->
+      <section class="panel banner" data-panel="banner" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <div class="banner-label" id="banner-label">Arrived</div>
+        <div class="banner-text" id="banner-text">Destination</div>
+        <div class="banner-sub" id="banner-sub"></div>
+      </section>
+
+      <!-- Quantum travel while seated. -->
+      <section class="panel qt" data-panel="quantum" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <header class="qt-head">
+          <span class="tag">QT</span>
+          <span class="phase" id="qt-phase">Traveling</span>
+        </header>
+        <div class="dest" id="qt-dest">Destination</div>
+        <div class="row eta">
+          <span class="lbl">ETA</span><span class="num" id="qt-eta">--:--</span>
+        </div>
+        <div class="row">
+          <span class="lbl">Arrive</span><span class="num" id="qt-arrive">--:--:--</span>
+        </div>
+        <div class="row" id="qt-dist-row">
+          <span class="lbl">Dist</span><span class="num" id="qt-dist">---</span>
+        </div>
+        <div class="bar" id="qt-bar" hidden><i id="qt-bar-fill"></i></div>
+      </section>
+
+      <!-- On-foot timer after leaving the seat mid-jump. -->
+      <section class="panel latch" data-panel="latch" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <div class="latch-line">
+          <span class="tag">QT</span>
+          <span class="arrow">&rarr;</span>
+          <span class="latch-dest" id="latch-dest">Destination</span>
+          <span class="num" id="latch-eta">0:00</span>
+        </div>
+        <div class="latch-note" id="latch-note" hidden>1 min to arrival &middot; return to seat</div>
+      </section>
+    </div>
+
+    <div class="interact-bar" id="interact-bar" hidden>
+      <span class="tag">Interact</span>
+      <span>Drag panels to move them. Press <kbd id="interact-key">Ctrl+Shift+O</kbd> to return to the game.</span>
+      <span class="link" id="link-status"></span>
+      <button type="button" id="open-settings">Settings</button>
+      <button type="button" id="done">Done</button>
+    </div>
+
+    <script type="module" src="./overlay.ts"></script>
+  </body>
+</html>

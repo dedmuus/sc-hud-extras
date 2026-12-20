@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@layer components {
+  body {
+    font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  }
+
+  .section-title {
+    @apply text-xs tracking-[0.2em] text-[#39e6ff] uppercase;
+  }
+
+  .field-label {
+    @apply mb-1 block text-slate-300;
+  }
+
+  .field {
+    @apply w-full border border-slate-700 bg-[#0b1a24] px-3 py-2 text-slate-100 outline-none focus:border-[#39e6ff];
+  }
+
+  .field.capturing {
+    @apply border-[#39e6ff] text-[#39e6ff];
+  }
+
+  .num,
+  .hotkey {
+    font-family: "Cascadia Mono", Consolas, monospace;
+  }
+
+  .issue-error {
+    @apply mt-1 text-xs text-red-400;
+  }
+
+  .issue-warning {
+    @apply mt-1 text-xs text-amber-300;
+  }
+
+  .btn-primary {
+    @apply border border-[#39e6ff] px-4 py-1.5 text-sm tracking-widest text-[#39e6ff] uppercase hover:bg-[#39e6ff]/10 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-secondary {
+    @apply border border-slate-600 px-3 py-1 text-xs tracking-wider text-slate-300 uppercase hover:border-slate-400;
+  }
+}

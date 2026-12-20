@@ -6,7 +6,7 @@ members = [
     "crates/sc-telemetry-mock",
     "crates/sc-field-catalog",
     "crates/hud-core",
-    # "app/src-tauri",
+    "app/src-tauri",
 ]
 
 # Inherited by the vendored SDK crates. The values match the SDK 5.0.4 workspace.

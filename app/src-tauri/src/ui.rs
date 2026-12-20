@@ -1,0 +1,210 @@
+//! The overlay and settings windows, the tray icon and the global hotkeys.
+//!
+//! The overlay is a separate, transparent, topmost window that ignores the mouse. It never
+//! touches the game process: interact mode only switches mouse handling and window focus.
+
+use tauri::{
+    menu::{MenuBuilder, MenuItemBuilder},
+    tray::TrayIconBuilder,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder,
+};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+
+use crate::settings::{self, Settings, HOTKEY_ACTIONS};
+use crate::state::{lock, AppState};
+
+pub const OVERLAY: &str = "overlay";
+pub const SETTINGS: &str = "settings";
+
+/// Creates the overlay over the whole primary monitor.
+pub fn create_overlay(app: &AppHandle) -> tauri::Result<WebviewWindow> {
+    let window = WebviewWindowBuilder::new(app, OVERLAY, WebviewUrl::App("overlay.html".into()))
+        .title("SC HUD Overlay")
+        .transparent(true)
+        .decorations(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .shadow(false)
+        .focused(false)
+        .visible(false)
+        .build()?;
+    if let Some(monitor) = window.primary_monitor()?.or(window.current_monitor()?) {
+        let pos = monitor.position();
+        let size = monitor.size();
+        window.set_position(PhysicalPosition::new(pos.x, pos.y))?;
+        window.set_size(PhysicalSize::new(size.width, size.height))?;
+    }
+    window.set_ignore_cursor_events(true)?;
+    window.show()?;
+    Ok(window)
+}
+
+/// Opens the settings window, or brings it forward.
+pub fn open_settings(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window(SETTINGS) {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+        return;
+    }
+    let built = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("settings.html".into()))
+        .title("SC HUD Overlay Settings")
+        .inner_size(620.0, 760.0)
+        .min_inner_size(480.0, 520.0)
+        .center()
+        .build();
+    if let Err(e) = built {
+        eprintln!("[settings] could not open the window: {e}");
+    }
+}
+
+/// Turns interact mode on or off. On: the overlay takes the mouse and focus. Off: it ignores
+/// the mouse again and gives focus back to the window that had it (normally the game).
+pub fn set_interact(app: &AppHandle, on: bool) {
+    let state = app.state::<AppState>();
+    let Some(window) = app.get_webview_window(OVERLAY) else {
+        return;
+    };
+    let mut ui = lock(&state.ui);
+    if ui.interact == on {
+        return;
+    }
+    ui.interact = on;
+    if on {
+        ui.hidden = false;
+        ui.previous_foreground = foreground_window();
+        let _ = window.set_ignore_cursor_events(false);
+        let _ = window.set_focus();
+    } else {
+        let _ = window.set_ignore_cursor_events(true);
+        restore_foreground(ui.previous_foreground);
+        ui.previous_foreground = 0;
+    }
+    drop(ui);
+    let _ = app.emit("interact-mode", on);
+}
+
+pub fn toggle_interact(app: &AppHandle) {
+    let on = lock(&app.state::<AppState>().ui).interact;
+    set_interact(app, !on);
+}
+
+/// Hides or shows everything on the overlay.
+pub fn toggle_hidden(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let hidden = {
+        let mut ui = lock(&state.ui);
+        ui.hidden = !ui.hidden;
+        ui.hidden
+    };
+    if hidden {
+        set_interact(app, false);
+    }
+    let _ = app.emit("overlay-hidden", hidden);
+}
+
+#[cfg(windows)]
+fn foreground_window() -> isize {
+    use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+    // SAFETY: no arguments; returns a handle or null.
+    unsafe { GetForegroundWindow().0 as isize }
+}
+
+#[cfg(windows)]
+fn restore_foreground(handle: isize) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{IsWindow, SetForegroundWindow};
+    if handle == 0 {
+        return;
+    }
+    let hwnd = HWND(handle as *mut core::ffi::c_void);
+    // SAFETY: IsWindow checks the handle is still a window before it gets focus.
+    unsafe {
+        if IsWindow(Some(hwnd)).as_bool() {
+            let _ = SetForegroundWindow(hwnd);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn foreground_window() -> isize {
+    0
+}
+
+#[cfg(not(windows))]
+fn restore_foreground(_handle: isize) {}
+
+/// Registers the hotkeys from settings, replacing any registered before.
+/// Returns the hotkeys that couldn't be registered (usually taken by another app).
+pub fn apply_hotkeys(app: &AppHandle, settings: &Settings) -> Vec<settings::HotkeyIssue> {
+    let shortcuts = app.global_shortcut();
+    let _ = shortcuts.unregister_all();
+    let mut failed = Vec::new();
+    for action in HOTKEY_ACTIONS {
+        let text = settings.hotkeys.get(action.id).map_or("", String::as_str);
+        let Some(shortcut) = settings::parse(text) else {
+            continue;
+        };
+        let id = action.id;
+        let result = shortcuts.on_shortcut(shortcut, move |app, _, event| {
+            if event.state != ShortcutState::Pressed {
+                return;
+            }
+            match id {
+                "interact" => toggle_interact(app),
+                "hideAll" => toggle_hidden(app),
+                _ => {}
+            }
+        });
+        if let Err(e) = result {
+            failed.push(settings::HotkeyIssue {
+                id: id.to_owned(),
+                level: "error",
+                message: format!("Couldn't register {text}: another app may use it ({e})."),
+            });
+        }
+    }
+    failed
+}
+
+/// Stops all hotkeys, so the settings window can record a key that is bound now.
+pub fn suspend_hotkeys(app: &AppHandle) {
+    let _ = app.global_shortcut().unregister_all();
+}
+
+/// The tray icon and its menu.
+pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
+    let settings = MenuItemBuilder::with_id("settings", "Settings…").build(app)?;
+    let interact = MenuItemBuilder::with_id("interact", "Interact mode").build(app)?;
+    let hide = MenuItemBuilder::with_id("hide", "Hide / show overlay").build(app)?;
+    let reset = MenuItemBuilder::with_id("reset_layout", "Reset panel positions").build(app)?;
+    let reconnect_label = if mock { "Replay mock scenario" } else { "Reconnect to game" };
+    let reconnect = MenuItemBuilder::with_id("reconnect", reconnect_label).build(app)?;
+    let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
+    let menu = MenuBuilder::new(app)
+        .items(&[&settings, &interact, &hide, &reset, &reconnect])
+        .separator()
+        .item(&quit)
+        .build()?;
+    let mut tray = TrayIconBuilder::with_id("main")
+        .tooltip("SC HUD Overlay (unofficial)")
+        .menu(&menu)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "settings" => open_settings(app),
+            "interact" => toggle_interact(app),
+            "hide" => toggle_hidden(app),
+            "reset_layout" => {
+                let _ = app.emit("layout-reset", ());
+            }
+            "reconnect" => app.state::<AppState>().reconnect.notify_one(),
+            "quit" => app.exit(0),
+            _ => {}
+        });
+    if let Some(icon) = app.default_window_icon() {
+        tray = tray.icon(icon.clone());
+    }
+    tray.build(app)?;
+    Ok(())
+}

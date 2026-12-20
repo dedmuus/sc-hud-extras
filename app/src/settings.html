@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SC HUD Overlay Settings</title>
+    <link rel="stylesheet" href="./styles/settings.css" />
+  </head>
+  <body class="bg-[#071119] text-slate-100">
+    <main class="mx-auto max-w-xl space-y-8 p-6">
+      <header>
+        <h1 class="text-xl tracking-wide text-[#39e6ff]">SC HUD Overlay</h1>
+        <p class="mt-1 text-xs text-slate-400">
+          Unofficial fan tool. Not endorsed by or affiliated with Cloud Imperium Games or Roberts Space Industries.
+        </p>
+      </header>
+
+      <section class="space-y-3">
+        <h2 class="section-title">Connection</h2>
+        <p id="link-status" class="text-sm text-slate-300">…</p>
+        <p id="profile-status" class="text-sm text-slate-400">Checking the game profile…</p>
+        <label class="block text-sm">
+          <span class="field-label">Passphrase (only if it isn't found automatically)</span>
+          <input id="passphrase" type="password" autocomplete="off" spellcheck="false" class="field"
+            placeholder="Paste from Options > Comms, FOIP, VR & Head Tracking" />
+        </label>
+        <label class="block text-sm">
+          <span class="field-label">Star Citizen folder (only if it isn't found automatically)</span>
+          <input id="game-folder" type="text" autocomplete="off" spellcheck="false" class="field"
+            placeholder="for example D:\Games\StarCitizen" />
+        </label>
+        <p class="text-xs text-slate-500">
+          In the game: Options > Comms, FOIP, VR &amp; Head Tracking > Game Telemetry = Yes. Run the game in
+          borderless windowed mode, or the overlay can't draw over it.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="section-title">Hotkeys</h2>
+        <p class="text-xs text-slate-500">
+          Click a field and press the keys. Esc cancels. Check that your game bindings don't use the same keys.
+        </p>
+        <div id="hotkeys" class="space-y-3"></div>
+        <button id="reset-hotkeys" type="button" class="btn-secondary">Reset hotkeys to defaults</button>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="section-title">Look</h2>
+        <label class="block text-sm">
+          <span class="field-label">Overlay opacity <span id="opacity-value" class="num"></span></span>
+          <input id="opacity" type="range" min="0.2" max="1" step="0.05" class="w-full accent-[#39e6ff]" />
+        </label>
+      </section>
+
+      <footer class="flex items-center gap-3 border-t border-slate-800 pt-4">
+        <button id="save" type="button" class="btn-primary">Save</button>
+        <span id="save-status" class="text-sm text-slate-400"></span>
+      </footer>
+    </main>
+    <script type="module" src="./settings.ts"></script>
+  </body>
+</html>

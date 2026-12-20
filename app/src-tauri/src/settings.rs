@@ -1,0 +1,240 @@
+//! Settings saved with tauri-plugin-store in `settings.json` (the user's app data folder).
+
+use std::collections::BTreeMap;
+use std::str::FromStr;
+
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Runtime};
+use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut};
+use tauri_plugin_store::StoreExt;
+
+const STORE_FILE: &str = "settings.json";
+const STORE_KEY: &str = "settings";
+
+/// A hotkey action: its id, label and default binding.
+pub struct HotkeyAction {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub default: &'static str,
+}
+
+/// Every action that has a hotkey. Defaults use Ctrl+Shift, which Star Citizen's default
+/// bindings rarely use, but check them against your own game bindings.
+pub const HOTKEY_ACTIONS: &[HotkeyAction] = &[
+    HotkeyAction {
+        id: "interact",
+        label: "Interact mode (free the mouse onto the overlay, press again to return it)",
+        default: "Ctrl+Shift+O",
+    },
+    HotkeyAction {
+        id: "hideAll",
+        label: "Hide or show the whole overlay",
+        default: "Ctrl+Shift+F10",
+    },
+];
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Settings {
+    /// Action id to shortcut text, for example `"Ctrl+Shift+O"`.
+    pub hotkeys: BTreeMap<String, String>,
+    /// Used when the game profile has no passphrase. Stored in plain text in app data.
+    pub manual_passphrase: String,
+    /// The Star Citizen folder, used when the game isn't running and isn't in the default place.
+    pub game_folder: String,
+    /// Overall overlay opacity, 0.2..=1.
+    pub opacity: f64,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            hotkeys: default_hotkeys(),
+            manual_passphrase: String::new(),
+            game_folder: String::new(),
+            opacity: 1.0,
+        }
+    }
+}
+
+#[must_use]
+pub fn default_hotkeys() -> BTreeMap<String, String> {
+    HOTKEY_ACTIONS
+        .iter()
+        .map(|a| (a.id.to_owned(), a.default.to_owned()))
+        .collect()
+}
+
+impl Settings {
+    /// Fills in missing hotkeys and clamps values.
+    fn normalized(mut self) -> Self {
+        for action in HOTKEY_ACTIONS {
+            self.hotkeys
+                .entry(action.id.to_owned())
+                .or_insert_with(|| action.default.to_owned());
+        }
+        self.hotkeys
+            .retain(|id, _| HOTKEY_ACTIONS.iter().any(|a| a.id == id));
+        self.opacity = if self.opacity.is_finite() {
+            self.opacity.clamp(0.2, 1.0)
+        } else {
+            1.0
+        };
+        self
+    }
+}
+
+pub fn load<R: Runtime>(app: &AppHandle<R>) -> Settings {
+    let stored = app
+        .store(STORE_FILE)
+        .ok()
+        .and_then(|store| store.get(STORE_KEY))
+        .and_then(|value| serde_json::from_value::<Settings>(value).ok())
+        .unwrap_or_default();
+    stored.normalized()
+}
+
+pub fn save<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> Result<(), String> {
+    let store = app.store(STORE_FILE).map_err(|e| e.to_string())?;
+    let value = serde_json::to_value(settings).map_err(|e| e.to_string())?;
+    store.set(STORE_KEY, value);
+    store.save().map_err(|e| e.to_string())
+}
+
+/// A problem with a hotkey, shown next to it in the settings window.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct HotkeyIssue {
+    pub id: String,
+    /// `"error"` blocks saving; `"warning"` doesn't.
+    pub level: &'static str,
+    pub message: String,
+}
+
+/// Parses a shortcut such as `"Ctrl+Shift+O"`.
+pub fn parse(text: &str) -> Option<Shortcut> {
+    Shortcut::from_str(text.trim()).ok()
+}
+
+/// Checks every hotkey: valid, not used twice, not taken by Windows, has a modifier.
+#[must_use]
+pub fn check_hotkeys(hotkeys: &BTreeMap<String, String>) -> Vec<HotkeyIssue> {
+    let mut issues = Vec::new();
+    let mut seen: Vec<(String, Shortcut)> = Vec::new();
+    for action in HOTKEY_ACTIONS {
+        let id = action.id.to_owned();
+        let text = hotkeys.get(action.id).map_or("", String::as_str);
+        if text.trim().is_empty() {
+            issues.push(HotkeyIssue {
+                id,
+                level: "error",
+                message: "Set a shortcut.".into(),
+            });
+            continue;
+        }
+        let Some(shortcut) = parse(text) else {
+            issues.push(HotkeyIssue {
+                id,
+                level: "error",
+                message: format!("\"{text}\" isn't a shortcut this app understands."),
+            });
+            continue;
+        };
+        if let Some((other, _)) = seen.iter().find(|(_, s)| s.id() == shortcut.id()) {
+            let label = HOTKEY_ACTIONS
+                .iter()
+                .find(|a| a.id == other)
+                .map_or(other.as_str(), |a| a.label);
+            issues.push(HotkeyIssue {
+                id: id.clone(),
+                level: "error",
+                message: format!("Already used by: {label}."),
+            });
+        }
+        if is_reserved(&shortcut) {
+            issues.push(HotkeyIssue {
+                id: id.clone(),
+                level: "error",
+                message: "Windows uses this shortcut.".into(),
+            });
+        } else if shortcut.mods.contains(Modifiers::SUPER) {
+            issues.push(HotkeyIssue {
+                id: id.clone(),
+                level: "warning",
+                message: "Windows key shortcuts are often taken by Windows.".into(),
+            });
+        }
+        if (shortcut.mods - Modifiers::SHIFT).is_empty() {
+            issues.push(HotkeyIssue {
+                id: id.clone(),
+                level: "warning",
+                message: "No Ctrl or Alt: the game will stop receiving this key.".into(),
+            });
+        }
+        seen.push((id, shortcut));
+    }
+    issues
+}
+
+fn is_reserved(shortcut: &Shortcut) -> bool {
+    let alt = Modifiers::ALT;
+    let ctrl_alt = Modifiers::CONTROL | Modifiers::ALT;
+    [
+        (alt, Code::Tab),
+        (alt, Code::F4),
+        (alt | Modifiers::SHIFT, Code::Tab),
+        (ctrl_alt, Code::Delete),
+        (Modifiers::CONTROL | Modifiers::SHIFT, Code::Escape),
+        (Modifiers::CONTROL, Code::Escape),
+    ]
+    .iter()
+    .any(|(mods, key)| shortcut.mods == *mods && shortcut.key == *key)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn keys(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
+        pairs
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+            .collect()
+    }
+
+    #[test]
+    fn the_defaults_parse_and_have_no_issues() {
+        assert!(check_hotkeys(&default_hotkeys()).is_empty());
+    }
+
+    #[test]
+    fn duplicates_and_reserved_and_invalid_are_errors() {
+        let issues = check_hotkeys(&keys(&[("interact", "Ctrl+Shift+O"), ("hideAll", "ctrl+shift+o")]));
+        assert!(issues
+            .iter()
+            .any(|i| i.id == "hideAll" && i.level == "error" && i.message.contains("Already used")));
+
+        let issues = check_hotkeys(&keys(&[("interact", "Alt+F4"), ("hideAll", "Ctrl+Nope")]));
+        assert!(issues.iter().any(|i| i.id == "interact" && i.level == "error"));
+        assert!(issues.iter().any(|i| i.id == "hideAll" && i.level == "error"));
+    }
+
+    #[test]
+    fn a_bare_key_is_a_warning() {
+        let issues = check_hotkeys(&keys(&[("interact", "F9"), ("hideAll", "Ctrl+Shift+F10")]));
+        assert_eq!(issues.len(), 1);
+        assert_eq!(issues[0].level, "warning");
+    }
+
+    #[test]
+    fn stored_settings_are_normalized() {
+        let s = Settings {
+            hotkeys: keys(&[("unknown", "Ctrl+K")]),
+            opacity: 5.0,
+            ..Settings::default()
+        }
+        .normalized();
+        assert_eq!(s.hotkeys, default_hotkeys());
+        assert!((s.opacity - 1.0).abs() < f64::EPSILON);
+    }
+}

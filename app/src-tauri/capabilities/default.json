@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Overlay and settings windows: events, commands and the layout store.",
+  "windows": ["overlay", "settings"],
+  "permissions": [
+    "core:default",
+    "store:default"
+  ]
+}

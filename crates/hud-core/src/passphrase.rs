@@ -70,25 +70,45 @@ enum Lookup {
     Invalid,
 }
 
-/// Looks for the passphrase: in the running game's install first, else the default installs.
-/// Reads the files each time, so a changed passphrase is picked up on the next connect.
-pub fn lookup() -> Result<Found, Miss> {
-    let roots = roots();
+/// Looks for the passphrase: in the running game's install first, else the folder set in
+/// settings (`game_folder`), else the default installs. Only reads files.
+/// Reads them each time, so a changed passphrase is picked up on the next connect.
+pub fn lookup(game_folder: Option<&Path>) -> Result<Found, Miss> {
+    let roots = roots(game_folder);
     if roots.is_empty() {
         return Err(Miss::NoGame);
     }
     lookup_in(&roots)
 }
 
-fn roots() -> Vec<PathBuf> {
-    match running_exe().as_deref().and_then(channel_root) {
-        Some(root) => vec![root],
-        None => DEFAULT_ROOTS
-            .iter()
-            .map(PathBuf::from)
-            .filter(|root| root.is_dir())
-            .collect(),
+fn roots(game_folder: Option<&Path>) -> Vec<PathBuf> {
+    if let Some(root) = running_exe().as_deref().and_then(channel_root) {
+        return vec![root];
     }
+    if let Some(folder) = game_folder.filter(|f| f.is_dir()) {
+        let roots = folder_roots(folder);
+        if !roots.is_empty() {
+            return roots;
+        }
+    }
+    DEFAULT_ROOTS
+        .iter()
+        .map(PathBuf::from)
+        .filter(|root| root.is_dir())
+        .collect()
+}
+
+/// A folder the player picked: a channel folder (it has `USER`), or the `StarCitizen` folder
+/// above the channels.
+fn folder_roots(folder: &Path) -> Vec<PathBuf> {
+    if child(folder, "USER").is_some() {
+        return vec![folder.to_path_buf()];
+    }
+    ["LIVE", "PTU", "EPTU", "TECH-PREVIEW"]
+        .iter()
+        .filter_map(|name| child(folder, name))
+        .filter(|root| root.is_dir())
+        .collect()
 }
 
 /// The channel folder is two levels above `Bin64\StarCitizen.exe`.
@@ -309,6 +329,18 @@ mod tests {
             lookup_in(std::slice::from_ref(&scratch.0)).map(|f| f.channel),
             Err(Miss::NoPassphrase)
         );
+    }
+
+    #[test]
+    fn a_picked_folder_may_be_the_install_or_a_channel() {
+        let scratch = Scratch::new("folder");
+        let row = attributes("<Attr name=\"Other\" value=\"x\"/>");
+        scratch.profile(&["LIVE", "USER", "Client", "0", "Profiles", "default"], &row);
+        scratch.profile(&["PTU", "USER", "Client", "0", "Profiles", "default"], &row);
+        let mut roots = folder_roots(&scratch.0);
+        roots.sort();
+        assert_eq!(roots, vec![scratch.0.join("LIVE"), scratch.0.join("PTU")]);
+        assert_eq!(folder_roots(&scratch.0.join("LIVE")), vec![scratch.0.join("LIVE")]);
     }
 
     #[test]
