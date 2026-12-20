@@ -287,8 +287,10 @@ async fn profile_passphrase_status(
     })
 }
 
+// Async: on Windows, building a window inside a synchronous command deadlocks WebView2 and
+// leaves a blank window.
 #[tauri::command]
-fn open_settings(app: AppHandle) {
+async fn open_settings(app: AppHandle) {
     ui::open_settings(&app);
 }
 
@@ -321,7 +323,7 @@ fn get_recap(app: AppHandle, state: tauri::State<'_, AppState>) -> RecapPayload 
 }
 
 #[tauri::command]
-fn open_recap(app: AppHandle) {
+async fn open_recap(app: AppHandle) {
     ui::open_recap(&app);
 }
 

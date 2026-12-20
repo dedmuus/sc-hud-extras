@@ -1,5 +1,5 @@
 //! Watches the game from the outside, every two seconds: is StarCitizen.exe running and how
-//! much memory it uses (process list and its working-set statistic), and does Windows report an exclusive-fullscreen Direct3D app (a shell query). Nothing
+//! much memory it uses (process list and its working-set statistic). Nothing
 //! here opens or reads the game process.
 
 use std::time::Duration;
@@ -48,16 +48,16 @@ fn run(app: &AppHandle) {
         let memory = game.map(|p| (p.memory(), system.total_memory()));
         let state = app.state::<AppState>();
         let follow = lock(&state.settings).follow_game && !state.mock;
-        let fullscreen = running && exclusive_fullscreen();
         let (changed, closed) = {
             let mut ui = lock(&state.ui);
-            let before = (ui.game_running, ui.fullscreen_hint);
+            let before = ui.game_running;
             let closed = ui.game_running && !running;
             ui.game_running = running;
             ui.game_memory = memory;
-            // The hint stays until the game closes: while it holds, the overlay can't be seen.
-            ui.fullscreen_hint = running && (ui.fullscreen_hint || fullscreen);
-            (before != (ui.game_running, ui.fullscreen_hint), closed)
+            // No fullscreen warning: Windows reports "Direct3D fullscreen" for the game even when
+            // the overlay shows fine over it, so the check gave false alarms.
+            ui.fullscreen_hint = false;
+            (before != ui.game_running, closed)
         };
         if closed {
             crate::logwatch::end_session(app);
@@ -74,17 +74,4 @@ fn run(app: &AppHandle) {
         }
         std::thread::sleep(INTERVAL);
     }
-}
-
-/// Windows reports a Direct3D app in exclusive fullscreen mode.
-#[cfg(windows)]
-fn exclusive_fullscreen() -> bool {
-    use windows::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_RUNNING_D3D_FULL_SCREEN};
-    // SAFETY: no arguments; returns the current notification state.
-    unsafe { SHQueryUserNotificationState() }.is_ok_and(|s| s == QUNS_RUNNING_D3D_FULL_SCREEN)
-}
-
-#[cfg(not(windows))]
-fn exclusive_fullscreen() -> bool {
-    false
 }
