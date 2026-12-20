@@ -89,8 +89,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Steps:** during the jump, leave the seat and walk around.
 - **Expected:** a small timer top left: "QT → <destination> m:ss", counting down from the remaining ETA. At 1:00 it turns amber with "1 min to arrival · return to seat".
 - **VERIFY:** the timer appears at all (the vehicle data must stop when you stand up), and it reaches zero when the game says you've arrived.
-- [ ] pass [x] fail
-  Notes: 2026-12-20: the timer was there (recording shows "Nyx I 3:00" top left, telemetry latched) but too small to notice. Made bigger, full size in minimal mode, moved to the right side. Retest.
+- [x] pass [ ] fail
+  Notes: 2026-12-20 retest: bigger timer seen, pulses orange at 1 min. The separate "return to seat" alert duplicated it, so it is hidden while the timer shows.
 
 ### 2.4 Arrival banner on foot (VERIFY)
 - **Steps:** stay on foot until the timer reaches zero.

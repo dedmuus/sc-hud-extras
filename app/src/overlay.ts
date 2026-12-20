@@ -82,14 +82,16 @@ function render(payload: HudPayload) {
     if (!interact || !pickedLayout) editGroup(liveGroup);
   }
 
-  // Alerts.
+  // Alerts. The "return to seat" heads-up is skipped while the on-foot timer shows it.
+  const latchShown = snap.quantum?.source === "latch" && !layouts.isOff(group, "latch");
+  const alerts = snap.alerts.filter((a) => !(latchShown && a.id === "quantum_arrival_soon"));
   const alertList = $("alert-list");
   const alertText = (a: (typeof snap.alerts)[number]) => (minimal && a.short ? a.short : a.text);
-  const alertKey = snap.alerts.map((a) => `${a.level}:${alertText(a)}`).join("|");
+  const alertKey = alerts.map((a) => `${a.level}:${alertText(a)}`).join("|");
   if (alertList.dataset.key !== alertKey) {
     alertList.dataset.key = alertKey;
     alertList.replaceChildren(
-      ...snap.alerts.map((a) => {
+      ...alerts.map((a) => {
         const row = document.createElement("div");
         row.className = `alert ${a.level}`;
         row.textContent = alertText(a);
@@ -97,8 +99,8 @@ function render(payload: HudPayload) {
       }),
     );
   }
-  setLevel(panels.get("alerts")!, snap.alerts[0]?.level ?? "caution");
-  show("alerts", snap.alerts.length > 0);
+  setLevel(panels.get("alerts")!, alerts[0]?.level ?? "caution");
+  show("alerts", alerts.length > 0);
 
   // Quantum panel (seated) and on-foot timer (latched).
   const q = snap.quantum;
