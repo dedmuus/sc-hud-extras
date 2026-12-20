@@ -139,6 +139,8 @@ pub fn strip_frame(_window: &WebviewWindow) {}
 pub fn open_settings(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(SETTINGS) {
         let _ = window.unminimize();
+        // Above the overlay (which is topmost) and the game.
+        let _ = window.set_always_on_top(true);
         let _ = window.show();
         let _ = window.set_focus();
         return;
@@ -150,6 +152,8 @@ pub fn open_settings(app: &AppHandle) {
         // Our own title bar, so the whole window shares the HUD style.
         .decorations(false)
         .background_color(tauri::window::Color(5, 11, 16, 255))
+        // The overlay is topmost and covers the screen, so this must be too or it opens behind.
+        .always_on_top(true)
         .center()
         .build();
     if let Err(e) = built {
@@ -161,6 +165,8 @@ pub fn open_settings(app: &AppHandle) {
 pub fn open_recap(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(RECAP) {
         let _ = window.unminimize();
+        // Above the overlay (which is topmost) and the game.
+        let _ = window.set_always_on_top(true);
         let _ = window.show();
         let _ = window.set_focus();
         let _ = window.eval("window.location.reload()");
@@ -172,6 +178,8 @@ pub fn open_recap(app: &AppHandle) {
         .min_inner_size(460.0, 480.0)
         .decorations(false)
         .background_color(tauri::window::Color(5, 11, 16, 255))
+        // The overlay is topmost and covers the screen, so this must be too or it opens behind.
+        .always_on_top(true)
         .center()
         .build();
     if let Err(e) = built {
