@@ -103,7 +103,11 @@ pub struct Settings {
     pub show_location: bool,
     /// Performance strip, when the game's debug-info telemetry option is on.
     pub show_perf: bool,
-    pub show_arrival_title: bool,
+    /// One banner per arrival (quantum arrival or a new place).
+    #[serde(alias = "showArrivalTitle")]
+    pub arrival_banner: bool,
+    /// "simple" (a plain "Arrived at" banner) or "cinematic" (a large title with planet · system).
+    pub arrival_style: String,
 }
 
 impl Default for Settings {
@@ -131,7 +135,8 @@ impl Default for Settings {
             show_contract: true,
             show_location: true,
             show_perf: true,
-            show_arrival_title: true,
+            arrival_banner: true,
+            arrival_style: "cinematic".into(),
         }
     }
 }
@@ -156,6 +161,9 @@ impl Settings {
             .retain(|id, _| HOTKEY_ACTIONS.iter().any(|a| a.id == id));
         self.ship_colors
             .retain(|ship, color| !ship.trim().is_empty() && hud_core::theme::is_hex_color(color));
+        if !matches!(self.arrival_style.as_str(), "simple" | "cinematic") {
+            self.arrival_style = "cinematic".into();
+        }
         if !matches!(self.vitals_mode.as_str(), "off" | "low" | "always") {
             self.vitals_mode = "low".into();
         }

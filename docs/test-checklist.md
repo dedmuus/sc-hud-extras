@@ -271,9 +271,11 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - [ ] pass [ ] fail
   Notes:
 
-### 9.3 Arrival title
-- **Steps:** walk or fly from one named place to another (for example leave a station and land at an outpost).
-- **Expected:** about 2 s after the place changes, a large place name with "planet · system" under it fades in at the top middle and goes after ~6 s. Nothing during quantum travel; no repeat for the same place.
+### 9.3 Arrival banner style
+- **Setup:** Settings > Panels: "Arrival banner" on, style **Cinematic** (default).
+- **Steps:** walk or fly from one named place to another (for example leave a station and land at an outpost). Then finish a quantum jump.
+- **Expected:** about 2 s after the place changes, a large place name with "planet · system" under it fades in at the top middle and goes after ~6 s. After the jump: the same large style with "Location confirmed" (or "Check your position" in orange). Only one banner per arrival, never the small one and the large one together. Nothing during quantum travel; no repeat for the same place.
+- **Then:** switch the style to **Simple** and repeat: the small "Arrived at <place>" banner shows instead, never the large title. Switch "Arrival banner" off: no banner at all.
 - **VERIFY:** the location hierarchy changes at sensible moments (not flickering at zone edges).
 - [ ] pass [ ] fail
   Notes:

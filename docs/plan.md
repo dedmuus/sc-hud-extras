@@ -99,7 +99,7 @@ Everything below is in, except contract capture, which Moose left out. See `refe
 - **Auto-ticking stop checklist:** a stop is ticked when your location matches it, then a pop-up shows the next stop.
 - **Wrong-destination hint:** appears when the quantum target isn't the next stop.
 - **Run profit and aUEC per hour.**
-- **Arrival title:** a cinematic location name when you reach a new place (from star-big-title).
+- **Arrival banner (one setting, Moose 2026-12-20):** Settings > Panels has "Arrival banner" on/off (default on) and a style: **Simple** (a plain "Arrived at <place>" banner) or **Cinematic** (a large place name with planet · system; default). Only one banner shows per arrival; the chosen style replaces the other. It covers quantum arrival (including the on-foot arrival and its "Location confirmed" / "Check your position" follow-ups) and reaching a new place; the new-place title is skipped for a minute after a quantum arrival at the same place. Minimal mode shrinks the Simple style; Cinematic stays as it is.
 
 **From other sources:**
 - **All accepted contracts** read from `Game.log` (as NexusApp and BCA do), merged into pickup and drop-off stops for each location.
@@ -146,7 +146,7 @@ Sources and licences are in `github-scan-2026-12-20.md`. Only these items were c
 An option in Settings > Display, off by default, with a rebindable hotkey and a tray toggle. Every panel shrinks to its most useful value(s), one compact line where possible, with smaller fonts and padding and no decorative frames or corner brackets; only the alert colour edge stays.
 - Quantum: "→ Baijini · 2:41". Contract: "4:12 · 2/5". Hauling: next stop only, "B: Drop 8 SCU · Area18".
 - Ranges: "FUEL 12m". Location: place plus armistice/CrimeStat marks only. Performance: "fps · ping".
-- Toasts and the arrival banner get shorter and smaller; the cinematic arrival title stays as it is.
+- Toasts and the Simple arrival banner get shorter and smaller; the Cinematic style stays as it is.
 - Alerts still turn orange/red. Panel positions are shared with normal mode.
 
 ## Own design, not clones (Moose, 2026-12-20)

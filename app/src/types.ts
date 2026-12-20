@@ -138,7 +138,8 @@ export interface HudPayload {
   showContract: boolean;
   showLocation: boolean;
   showPerf: boolean;
-  showArrivalTitle: boolean;
+  arrivalBanner: boolean;
+  arrivalStyle: "simple" | "cinematic";
   showNotes: boolean;
   haulingMode: boolean;
   haulingAuto: boolean;
@@ -166,7 +167,8 @@ export interface Settings {
   showContract: boolean;
   showLocation: boolean;
   showPerf: boolean;
-  showArrivalTitle: boolean;
+  arrivalBanner: boolean;
+  arrivalStyle: "simple" | "cinematic";
   showNotes: boolean;
   haulingMode: boolean;
   haulingAuto: boolean;

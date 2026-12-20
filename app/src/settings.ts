@@ -150,7 +150,7 @@ const TOGGLES: [string, keyof Settings][] = [
   ["show-contract", "showContract"],
   ["show-location", "showLocation"],
   ["show-perf", "showPerf"],
-  ["show-title", "showArrivalTitle"],
+  ["arrival-banner", "arrivalBanner"],
   ["hauling-mode", "haulingMode"],
   ["hauling-auto", "haulingAuto"],
 ];
@@ -159,6 +159,9 @@ function renderToggles() {
   for (const [id, key] of TOGGLES) $<HTMLInputElement>(id).checked = draft[key] as boolean;
   document.querySelectorAll<HTMLInputElement>('input[name="vitals"]').forEach((r) => {
     r.checked = r.value === draft.vitalsMode;
+  });
+  document.querySelectorAll<HTMLInputElement>('input[name="arrival-style"]').forEach((r) => {
+    r.checked = r.value === draft.arrivalStyle;
   });
   $<HTMLInputElement>("range-warn").value = String(draft.rangeWarnPercent);
   $<HTMLInputElement>("memory-warn").value = String(draft.memoryWarnPercent);
@@ -267,6 +270,12 @@ async function main() {
       $("save-status").textContent = "Save to apply.";
     }
   });
+  document.querySelectorAll<HTMLInputElement>('input[name="arrival-style"]').forEach((r) =>
+    r.addEventListener("change", () => {
+      draft.arrivalStyle = r.value as Settings["arrivalStyle"];
+      $("save-status").textContent = "Save to apply.";
+    }),
+  );
   $("uex-allow").addEventListener("click", () => {
     draft.uexPrices = true;
     uex.checked = true;

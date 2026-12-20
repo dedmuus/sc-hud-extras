@@ -8,7 +8,8 @@ import { Notes } from "./overlay/notes";
 import { renderHauling } from "./overlay/hauling";
 import { renderTrade } from "./overlay/trade";
 import { renderHold } from "./overlay/hold";
-import { renderContract, renderLocation, renderPerf, renderTitle, renderVitals } from "./overlay/panels";
+import { renderContract, renderLocation, renderPerf, renderVitals } from "./overlay/panels";
+import { arrival } from "./overlay/arrival";
 
 const POLL_MS = 100;
 
@@ -58,7 +59,8 @@ const URGENT: ReadonlySet<Level> = new Set(["caution", "danger"]);
 
 // ---------- Drawing ----------
 
-let lastBannerSeq = -1;
+let lastArrivalKey = "";
+let recentArrival: { place: string; at: number } | null = null;
 
 function render(payload: HudPayload) {
   const { hud: snap, link, alertOnly } = payload;
@@ -123,22 +125,35 @@ function render(payload: HudPayload) {
     setText("latch-eta", formatEta(latch.etaSeconds));
   }
 
-  // Arrival banner.
-  const banner = snap.banner;
+  // Arrival: one banner per arrival, Simple or Cinematic.
+  if (snap.banner) recentArrival = { place: snap.banner.place, at: Date.now() };
+  if (recentArrival && Date.now() - recentArrival.at > 60_000) recentArrival = null;
+  const shownArrival = payload.arrivalBanner
+    ? arrival(snap.banner, snap.title, payload.arrivalStyle, alertOnly, recentArrival?.place ?? null)
+    : null;
+  const simple = shownArrival?.style === "simple" ? shownArrival : null;
+  const cinematic = shownArrival?.style === "cinematic" ? shownArrival : null;
   const bannerEl = panels.get("banner")!;
-  const warn = banner?.kind === "check_position";
-  show("banner", banner != null && (!alertOnly || warn));
-  if (banner) {
-    bannerEl.classList.toggle("warn", warn);
-    setText("banner-label", warn ? `${banner.place}` : "Arrived at");
-    setText("banner-text", warn ? banner.text : banner.place);
-    setText("banner-sub", warn ? "" : banner.confirmed ? "Location confirmed" : "");
-    if (banner.seq !== lastBannerSeq) {
-      lastBannerSeq = banner.seq;
-      bannerEl.classList.remove("enter");
-      void bannerEl.offsetWidth; // restart the animation
-      bannerEl.classList.add("enter");
-    }
+  const titleEl = panels.get("title")!;
+  show("banner", simple != null);
+  show("title", cinematic != null);
+  if (simple) {
+    bannerEl.classList.toggle("warn", simple.warn);
+    setText("banner-label", simple.label);
+    setText("banner-text", simple.text);
+    setText("banner-sub", simple.sub);
+  }
+  if (cinematic) {
+    titleEl.classList.toggle("warn", cinematic.warn);
+    setText("title-place", cinematic.text);
+    setText("title-sub", cinematic.sub);
+  }
+  if (shownArrival && shownArrival.key !== lastArrivalKey) {
+    lastArrivalKey = shownArrival.key;
+    const el = simple ? bannerEl : titleEl;
+    el.classList.remove("enter");
+    void el.offsetWidth; // restart the animation
+    el.classList.add("enter");
   }
 
   // Toasts, newest at the bottom.
@@ -178,7 +193,6 @@ function render(payload: HudPayload) {
   show("contract", !haulingShown && !tradeShown && payload.showContract && renderContract(snap.contract, snap.gameTimeMs, alertOnly));
   show("location", payload.showLocation && !alertOnly && renderLocation(snap.place, payload.streamer));
   show("perf", payload.showPerf && !alertOnly && renderPerf(snap.perf));
-  show("title", payload.showArrivalTitle && !alertOnly && renderTitle(snap.title, panels.get("title")!));
 
   unstack();
 

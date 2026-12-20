@@ -150,10 +150,17 @@
             <input id="uex-token" type="password" autocomplete="off" spellcheck="false" class="field" placeholder="Not set" />
           </label>
           <label class="toggle">
-            <input type="checkbox" id="show-title" />
+            <input type="checkbox" id="arrival-banner" />
             <span class="toggle-box" aria-hidden="true"></span>
-            <span><strong>Cinematic arrival title</strong> A large place name at the top for a few seconds when you reach somewhere new. Separate from the quantum arrival banner and from minimal mode.</span>
+            <span><strong>Arrival banner</strong> One banner at the top when a quantum jump ends or you reach a new place, including "Location confirmed" and "Check your position".</span>
           </label>
+          <div class="field-row">
+            <span class="field-label" id="arrival-style-label">Arrival banner style</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="arrival-style-label">
+              <label><input type="radio" name="arrival-style" value="simple" /><span>Simple</span></label>
+              <label><input type="radio" name="arrival-style" value="cinematic" /><span>Cinematic</span></label>
+            </div>
+          </div>
         </section>
 
         <section class="panel" aria-labelledby="h-modes">

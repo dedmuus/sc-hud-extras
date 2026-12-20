@@ -1,7 +1,7 @@
 // Drawing for the information panels. Each function fills its panel and says whether it
 // should show.
 
-import type { ContractView, LocationView, PerfView, TitleView, VitalsMode, VitalsView } from "../types";
+import type { ContractView, LocationView, PerfView, VitalsMode, VitalsView } from "../types";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -127,20 +127,6 @@ export function renderPerf(p: PerfView | null): boolean {
   return true;
 }
 
-let lastTitle = -1;
-
-export function renderTitle(t: TitleView | null, card: HTMLElement): boolean {
-  if (!t) return false;
-  setText($("title-place"), t.place);
-  setText($("title-sub"), t.sub);
-  if (t.seq !== lastTitle) {
-    lastTitle = t.seq;
-    card.classList.remove("enter");
-    void card.offsetWidth;
-    card.classList.add("enter");
-  }
-  return true;
-}
 
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);

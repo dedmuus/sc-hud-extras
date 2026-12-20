@@ -967,3 +967,7 @@ body.interact .edit-row {
   background: color-mix(in srgb, var(--hud) 8%, transparent);
   font: 700 8px/11px var(--mono, monospace); text-align: center; color: #05121a;
 }
+
+/* "Check your position" in the cinematic style. */
+.title-card.warn .title-place,
+.title-card.warn .title-sub { color: #ffb03a; }
