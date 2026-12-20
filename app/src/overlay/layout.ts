@@ -17,6 +17,23 @@ export const GROUP_LABELS: Record<LayoutGroup, string> = {
   ops: "Mining / salvage / scan",
 };
 
+export const GROUP_ORDER: LayoutGroup[] = ["foot", "pilot", "crew", "turret", "ops"];
+
+/** Panels shown in every situation. */
+const COMMON = ["banner", "title", "location", "perf", "alerts", "toasts", "hint", "notes", "timers", "contract"];
+
+/**
+ * The panels each situation can show, so the layout editor shows one situation's panels at a
+ * time instead of every panel stacked together.
+ */
+export const GROUP_PANELS: Record<LayoutGroup, ReadonlySet<string>> = {
+  foot: new Set([...COMMON, "vitals", "trade", "latch", "hauling"]),
+  pilot: new Set([...COMMON, "quantum", "hauling"]),
+  crew: new Set([...COMMON, "quantum", "hauling"]),
+  turret: new Set([...COMMON, "quantum"]),
+  ops: new Set([...COMMON, "quantum"]),
+};
+
 const OPS_MODES = new Set(["mining", "salvage", "scanning"]);
 const STORE_FILE = "layout.json";
 const STORE_KEY = "layouts";

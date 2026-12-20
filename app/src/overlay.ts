@@ -2,7 +2,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { BRIEF_PANELS, GROUP_LABELS, Layouts, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
+import { BRIEF_PANELS, GROUP_LABELS, GROUP_ORDER, GROUP_PANELS, Layouts, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
 import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, type SettingsPayload } from "./types";
 import { Notes } from "./overlay/notes";
 import { renderHauling } from "./overlay/hauling";
@@ -22,6 +22,10 @@ document.querySelectorAll<HTMLElement>("[data-panel]").forEach((el) => panels.se
 const layouts = new Layouts();
 const notes = new Notes();
 let group: LayoutGroup = "foot";
+/** The situation the live game is in; `group` is the one being edited in interact mode. */
+let liveGroup: LayoutGroup = "foot";
+/** The player chose a layout in the switcher, so stop following the game until interact ends. */
+let pickedLayout = false;
 let interact = false;
 
 // ---------- Formatting ----------
@@ -72,10 +76,11 @@ function render(payload: HudPayload) {
   const minimal = payload.minimal && !interact;
   hud.classList.toggle("minimal", minimal);
 
-  const nextGroup = groupFor(snap.context, snap.operatorMode);
-  if (nextGroup !== group) {
-    group = nextGroup;
-    applyLayout();
+  const nowGroup = groupFor(snap.context, snap.operatorMode);
+  if (nowGroup !== liveGroup) {
+    liveGroup = nowGroup;
+    // Follow the game, unless the player picked a layout to edit.
+    if (!interact || !pickedLayout) editGroup(liveGroup);
   }
 
   // Alerts.
@@ -204,7 +209,7 @@ function render(payload: HudPayload) {
   if (interact) {
     const status = $("link-status");
     const mode = [alertOnly ? "Alert-only" : "", payload.streamer ? "Streamer mode" : ""].filter(Boolean).join(" · ");
-    status.textContent = `${GROUP_LABELS[group]} layout · ${linkText(link)}${mode ? ` · ${mode}` : ""}`;
+    status.textContent = `${linkText(link)}${mode ? ` · ${mode}` : ""}`;
     status.classList.toggle("bad", link.status !== "connected");
   }
 }
@@ -280,6 +285,8 @@ function renderMinimal(payload: HudPayload, minimal: boolean) {
 
 function applyLayout() {
   for (const [name, el] of panels) {
+    // While editing, only the chosen situation's panels show.
+    el.classList.toggle("off-profile", interact && !GROUP_PANELS[group].has(name));
     const pos = layouts.get(group, name);
     el.style.left = `${pos.x}%`;
     el.style.top = `${pos.y}%`;
@@ -297,8 +304,39 @@ function rectOf(el: HTMLElement): Rect {
   };
 }
 
+/** Picks which situation's layout interact mode edits. */
+function editGroup(next: LayoutGroup) {
+  group = next;
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#profiles button")) {
+    const g = b.dataset.group as LayoutGroup;
+    b.classList.toggle("active", g === group);
+    b.classList.toggle("live", g === liveGroup);
+  }
+  setText("profile-name", GROUP_LABELS[group]);
+  applyLayout();
+}
+
+function buildProfiles() {
+  const box = $("profiles");
+  for (const g of GROUP_ORDER) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.group = g;
+    b.textContent = GROUP_LABELS[g];
+    b.title = "Edit this layout";
+    b.addEventListener("click", () => {
+      pickedLayout = true;
+      editGroup(g);
+    });
+    box.appendChild(b);
+  }
+}
+
 function setInteract(on: boolean) {
   interact = on;
+  // Open on the situation you're in now; back to it when done.
+  pickedLayout = false;
+  editGroup(liveGroup);
   document.body.classList.toggle("interact", on);
   if (!on && document.activeElement instanceof HTMLElement) document.activeElement.blur();
   $("interact-bar").hidden = !on;
@@ -426,6 +464,7 @@ async function main() {
     applyLayout();
   });
 
+  buildProfiles();
   $("done").addEventListener("click", () => void invoke("set_interact", { on: false }));
   // In interact mode the overlay has the keyboard. The keyboard hook normally handles the
   // interact key; if it's off, a bare key like Numpad0 still closes interact mode from here.

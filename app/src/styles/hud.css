@@ -303,6 +303,34 @@ body.interact .panel[hidden] {
   pointer-events: auto;
 }
 
+body.interact .off-profile {
+  display: none !important;
+}
+
+.interact-bar .profile strong {
+  color: var(--hud);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.interact-bar .profiles {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.interact-bar .profiles button.active {
+  border-color: var(--hud);
+  color: var(--hud);
+  background: color-mix(in srgb, var(--hud) 16%, transparent);
+}
+
+/* A dot on the situation you're in right now. */
+.interact-bar .profiles button.live::after {
+  content: " \2022";
+  color: var(--hud);
+}
+
 body.interact .panel.dragging {
   cursor: grabbing;
 }

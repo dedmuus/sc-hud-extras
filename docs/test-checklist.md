@@ -527,3 +527,9 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** no token field anywhere; best trades appear. Settings shows no UEX error.
 - [ ] pass [ ] fail
   Notes:
+
+### 16.6 Layout profiles in interact mode
+- **Steps:** sit in the pilot seat, press Numpad 0. Click On foot, then Turret, then Pilot. Drag a panel in Pilot. Press Numpad 0, stand up, press Numpad 0 again.
+- **Expected:** interact mode opens on "Editing PILOT layout" (the dot marks where you are). Each profile shows only its own panels, not all of them stacked. The dragged panel stays put when you're piloting. On foot, interact mode opens on "On foot".
+- [ ] pass [ ] fail
+  Notes:
