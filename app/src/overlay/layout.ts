@@ -60,7 +60,7 @@ const OFF_KEY = "off";
 export const DEFAULTS: PanelPositions = {
   banner: { x: 50, y: 9 },
   quantum: { x: 84.9, y: 33.8 },
-  latch: { x: 3, y: 12 },
+  latch: { x: 84.9, y: 20 }, // on foot: right side, where the seated quantum panel sits
   toasts: { x: 98, y: 60 }, // anchored at its right edge
   alerts: { x: 84.8, y: 51.3 },
   hint: { x: 3, y: 22 },

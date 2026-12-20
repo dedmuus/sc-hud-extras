@@ -81,16 +81,16 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 2.2 Quantum panel while traveling
 - **Steps:** jump.
 - **Expected:** "Traveling", ETA counting down, local arrival clock time, distance. ETA and distance match the game's own HUD.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20, Corsair to Nyx I (4 min jump): panel and ETA matched telemetry. Arrive clock row removed at Moose's request.
 
 ### 2.3 On-foot timer after leaving the seat (VERIFY)
 - **Setup:** a jump of at least 2 minutes.
 - **Steps:** during the jump, leave the seat and walk around.
 - **Expected:** a small timer top left: "QT → <destination> m:ss", counting down from the remaining ETA. At 1:00 it turns amber with "1 min to arrival · return to seat".
 - **VERIFY:** the timer appears at all (the vehicle data must stop when you stand up), and it reaches zero when the game says you've arrived.
-- [ ] pass [ ] fail
-  Notes:
+- [ ] pass [x] fail
+  Notes: 2026-12-20: the timer was there (recording shows "Nyx I 3:00" top left, telemetry latched) but too small to notice. Made bigger, full size in minimal mode, moved to the right side. Retest.
 
 ### 2.4 Arrival banner on foot (VERIFY)
 - **Steps:** stay on foot until the timer reaches zero.
@@ -108,8 +108,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 2.6 Arrival banner while seated
 - **Steps:** stay seated for a whole jump.
 - **Expected:** "Arrived at <place>" at the top when the jump ends. Interrupt a jump (if you can): no banner.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20, arrived at Nyx I: "it did show up when I arrived."
 
 ## 3. Settings window
 

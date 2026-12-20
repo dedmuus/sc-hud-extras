@@ -182,8 +182,8 @@ body.interact .hud {
 .latch-line {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 16px;
+  gap: 10px;
+  font-size: 20px;
   white-space: nowrap;
 }
 
@@ -192,7 +192,8 @@ body.interact .hud {
 }
 
 .latch .num {
-  font-size: 18px;
+  font-size: 30px;
+  font-weight: 600;
   color: var(--hud);
   margin-left: 6px;
 }
@@ -1096,7 +1097,7 @@ body.interact .edit-row {
 .hud.minimal .panel { min-width: 0; width: auto; }
 .hud.minimal .toast { font-size: 12px; padding: 2px 8px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
 .hud.minimal .toasts { min-width: 0; }
-.hud.minimal .latch-line { font-size: 13px; }
+/* The on-foot quantum timer stays full size in minimal mode: it's the one thing you must see. */
 .hud.minimal .vital { font-size: 11px; }
 .hud.minimal .notes .contract-head,
 .hud.minimal .notes .edit-row,
