@@ -557,3 +557,10 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** the full Settings window shows in front of the overlay and the game.
 - [x] pass [ ] fail
   Notes: 2026-12-20, Moose in game: "It shows up." (Was blank before the async-command fix.)
+
+### 16.11 How you died
+- **Steps:** die in game (ship destroyed, shot, out of oxygen).
+- **Expected:** after "You died", a red pop-up says how: "Your Drake Corsair was destroyed (collision)", "Killed by NAME (weapon, damage)" if the game log names the killer, "Suffocated", or "Cause not recorded by the game" after 8 s. Streamer mode shows "a player" instead of the name.
+- **Note:** recent game builds write no killer names to Game.log, so a player kill usually shows only through the ship line or as not recorded.
+- [ ] pass [ ] fail
+  Notes:

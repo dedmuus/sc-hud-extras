@@ -212,11 +212,11 @@ mod tests {
     use crate::alerts::Level;
 
     fn money(amount: i64) -> Toast {
-        Toast { id: 0, kind: ToastKind::Money, level: Level::Info, text: String::new(), amount: Some(amount), until_ms: 0 }
+        Toast { id: 0, kind: ToastKind::Money, level: Level::Info, text: String::new(), amount: Some(amount), safe_text: None, until_ms: 0 }
     }
 
     fn kind(kind: ToastKind) -> Toast {
-        Toast { id: 0, kind, level: Level::Info, text: String::new(), amount: None, until_ms: 0 }
+        Toast { id: 0, kind, level: Level::Info, text: String::new(), amount: None, safe_text: None, until_ms: 0 }
     }
 
     #[test]

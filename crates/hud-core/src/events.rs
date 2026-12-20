@@ -25,6 +25,8 @@ pub enum ToastKind {
     Money,
     QuantumArrival,
     NextStop,
+    /// How the player died, from the game log.
+    DeathCause,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -36,6 +38,9 @@ pub struct Toast {
     pub text: String,
     /// Money toasts: the change in aUEC (so streamer mode can hide it).
     pub amount: Option<i64>,
+    /// The text without other players' names, for streamer mode.
+    #[serde(skip)]
+    pub safe_text: Option<String>,
     #[serde(skip)]
     pub until_ms: i64,
 }
@@ -138,6 +143,18 @@ impl EventTracker {
         self.uec = state.uec_balance;
     }
 
+    /// How the player died: stays twice as long, and keeps a name-free text for streamer mode.
+    pub fn notify_death(&mut self, now_ms: i64, text: String, safe_text: String) {
+        self.push(now_ms, ToastKind::DeathCause, Level::Danger, text, None);
+        if let Some(t) = self.toasts.last_mut() {
+            t.safe_text = Some(safe_text.clone());
+            t.until_ms = now_ms + 2 * TOAST_MS;
+        }
+        if let Some(t) = self.fresh.last_mut() {
+            t.safe_text = Some(safe_text);
+        }
+    }
+
     /// Adds a toast from outside the frame diff (for example a quantum arrival).
     pub fn notify(&mut self, now_ms: i64, kind: ToastKind, level: Level, text: String) {
         self.push(now_ms, kind, level, text, None);
@@ -151,6 +168,7 @@ impl EventTracker {
             level,
             text,
             amount,
+            safe_text: None,
             until_ms: now_ms + TOAST_MS,
         };
         self.fresh.push(toast.clone());

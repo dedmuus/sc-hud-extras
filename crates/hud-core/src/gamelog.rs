@@ -36,6 +36,26 @@ pub enum LogEvent {
     Transaction,
     Awarded { amount: i64 },
     CrimeCommitted,
+    /// Who is playing: the handle and the player id the other death lines use.
+    LocalPlayer { name: String, id: String },
+    /// A ship was damaged to a new level (2 = fully destroyed).
+    VehicleDestroyed {
+        class: String,
+        owner: String,
+        reason: String,
+        /// `none` when the game names no one.
+        killer: String,
+        level: u32,
+    },
+    /// The game's own death line (older builds; recent ones may not write it).
+    ActorDeath {
+        victim: String,
+        victim_id: String,
+        killer: String,
+        killer_id: String,
+        weapon: String,
+        damage: String,
+    },
 }
 
 /// One parsed line.
@@ -61,6 +81,31 @@ pub fn parse(line: &str) -> Option<LogLine> {
         hauling(line)?
     } else if line.contains("<Quantum Drive Arrived - Arrived at Final Destination>") {
         LogEvent::QuantumArrived
+    } else if line.contains("<Expect Incoming Connection>") {
+        LogEvent::LocalPlayer {
+            name: between(line, "nickname=\"", "\"")?.to_owned(),
+            id: between(line, "playerGEID=", " ")?.to_owned(),
+        }
+    } else if line.contains("<Vehicle Destroyed>") {
+        let class = between(line, "class '", "'")?.to_owned();
+        let level = between(line, "-> [", "]")?.parse().ok()?;
+        LogEvent::VehicleDestroyed {
+            class,
+            owner: between(line, "owner player [", "]")?.to_owned(),
+            reason: between(line, "reason [", "]")?.to_owned(),
+            killer: between(line, "killer '", "'")?.to_owned(),
+            level,
+        }
+    } else if line.contains("<Actor Death>") {
+        let (_, after) = line.split_once("CActor::Kill: '")?;
+        LogEvent::ActorDeath {
+            victim: after.split('\'').next()?.to_owned(),
+            victim_id: between(after, "[", "]")?.to_owned(),
+            killer: between(after, "killed by '", "'")?.to_owned(),
+            killer_id: between(after.split_once("killed by '")?.1, "[", "]")?.to_owned(),
+            weapon: between(after, "using '", "'")?.to_owned(),
+            damage: between(after, "damage type '", "'")?.to_owned(),
+        }
     } else {
         return None;
     };

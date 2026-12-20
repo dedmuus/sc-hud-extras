@@ -5,6 +5,7 @@
 
 pub mod alerts;
 pub mod context;
+pub mod death;
 pub mod events;
 pub mod gamelog;
 pub mod hauling;
@@ -95,6 +96,7 @@ pub struct HudCore {
     last_next_stop: Option<String>,
     /// Star map from the player's game files, once read.
     starmap: Option<starmap::StarMap>,
+    death: death::DeathTracker,
 }
 
 impl Default for HudCore {
@@ -121,6 +123,7 @@ impl Default for HudCore {
             run_baseline: 0,
             last_next_stop: None,
             starmap: None,
+            death: death::DeathTracker::default(),
         }
     }
 }
@@ -148,6 +151,7 @@ impl HudCore {
         self.ship = Ship::from_frame(frame);
         let now = self.quantum.now_ms();
         self.vitals = VitalsView::from_frame(frame);
+        self.track_death(frame, now);
         self.contract.update(frame);
         self.place = LocationView::from_frame(frame);
         self.perf = PerfView::from_frame(frame);
@@ -207,7 +211,27 @@ impl HudCore {
     }
 
     /// A line from the game log.
+    fn track_death(&mut self, frame: &TelemetryStreamResponse, now: i64) {
+        let ship = self.ship.as_ref().map(|s| (s.class_name.as_str(), s.name.as_str()));
+        let oxygen = self.vitals.as_ref().and_then(|v| v.oxygen).filter(|_| {
+            // Not the frame of death itself, where every gauge may read zero.
+            self.vitals.as_ref().and_then(|v| v.health).is_none_or(|h| h > 0.0)
+        });
+        self.death.frame(ship, oxygen);
+        let died = frame
+            .events
+            .as_ref()
+            .is_some_and(|e| e.events.iter().any(|ev| ev.r#type() == sc_telemetry_proto::v1::game_event::GameEventType::ActorDead));
+        if died {
+            self.death.died(now);
+        }
+        if let Some(cause) = self.death.take_cause(now) {
+            self.events.notify_death(now, cause.text, cause.safe_text);
+        }
+    }
+
     pub fn log_line(&mut self, line: &gamelog::LogLine) {
+        self.death.log(line.time_ms, &line.event);
         self.session.log(line.time_ms, &line.event);
         self.hauling.log(&line.event);
     }
@@ -360,6 +384,11 @@ impl HudSnapshot {
             };
         }
         self.toasts.retain(|t| t.kind != events::ToastKind::Money);
+        for t in &mut self.toasts {
+            if let Some(safe) = t.safe_text.take() {
+                t.text = safe;
+            }
+        }
         self.title = None;
         if let Some(place) = self.place.as_mut() {
             place.path.clear();
