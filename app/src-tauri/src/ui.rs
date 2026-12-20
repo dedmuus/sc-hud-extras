@@ -57,6 +57,10 @@ pub fn strip_frame(window: &WebviewWindow) {
         return;
     };
     let hwnd = HWND(handle.0);
+    // SAFETY: our own live overlay window; the guard is installed once (same id replaces it).
+    unsafe {
+        let _ = windows::Win32::UI::Shell::SetWindowSubclass(hwnd, Some(frame_guard), 1, 0);
+    }
     // SAFETY: our own live overlay window; only its frame style bits change.
     unsafe {
         let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
@@ -74,6 +78,32 @@ pub fn strip_frame(window: &WebviewWindow) {
             SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
         );
     }
+}
+
+/// The window library rewrites the overlay's styles (adding a caption) whenever it changes a
+/// window flag, such as when interact mode frees the mouse. This drops the frame bits from every
+/// style change before Windows applies it, so no frame can ever be drawn.
+#[cfg(windows)]
+unsafe extern "system" fn frame_guard(
+    hwnd: windows::Win32::Foundation::HWND,
+    msg: u32,
+    wparam: windows::Win32::Foundation::WPARAM,
+    lparam: windows::Win32::Foundation::LPARAM,
+    _id: usize,
+    _data: usize,
+) -> windows::Win32::Foundation::LRESULT {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GWL_STYLE, STYLESTRUCT, WM_STYLECHANGING, WS_CAPTION, WS_MAXIMIZEBOX, WS_MINIMIZEBOX,
+        WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+    };
+    if msg == WM_STYLECHANGING && wparam.0 as i32 == GWL_STYLE.0 {
+        // SAFETY: for WM_STYLECHANGING, lparam points to the STYLESTRUCT being applied.
+        let change = unsafe { &mut *(lparam.0 as *mut STYLESTRUCT) };
+        let frame = WS_CAPTION.0 | WS_THICKFRAME.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0 | WS_MAXIMIZEBOX.0;
+        change.styleNew = (change.styleNew & !frame) | WS_POPUP.0;
+    }
+    // SAFETY: hands the message on to the window's own procedure.
+    unsafe { windows::Win32::UI::Shell::DefSubclassProc(hwnd, msg, wparam, lparam) }
 }
 
 #[cfg(not(windows))]

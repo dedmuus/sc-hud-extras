@@ -19,7 +19,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - [ ] Options > Comms, FOIP, VR & Head Tracking: **Game Telemetry = Yes**.
 - [ ] Same page: **Game Telemetry Debug Info = Yes** (needed for the performance strip, later milestone).
 - [ ] Same page: **Game Telemetry Actions = Yes** (only for the phone companion tests, later milestone).
-- [ ] Keybindings: make sure **Ctrl+Shift+O** and **Ctrl+Shift+F10** aren't bound in the game (a global hotkey takes the key away from the game).
+- [ ] Keybindings: the overlay uses **Numpad 0–7**, and the game no longer receives those keys while the overlay runs. Move any game binds off them (Moose's emotes were on Numpad 1–7), or change the overlay keys in Settings.
 - [ ] Display: start in your usual mode (Fullscreen). If 1.1 fails, switch Graphics > Window Mode to **Borderless** and carry on.
 - [ ] Start the overlay: open a new PowerShell, `cd "C:\ai app by me\Star Citizen Telemetry app\app"`, then `npm run app`.
 
@@ -29,8 +29,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 
 ### 1.1 Overlay visible over the game (VERIFY)
 - **Setup:** in game, any location, your usual display mode.
-- **Steps:** press Ctrl+Shift+O.
-- **Expected:** dashed panel outlines and an "Interact" bar appear over the game. Press Ctrl+Shift+O again: they go and the game has the mouse back.
+- **Steps:** press Numpad 0.
+- **Expected:** dashed panel outlines and an "Interact" bar appear over the game. Press Numpad 0 again: they go and the game has the mouse back.
 - **VERIFY:** in Fullscreen the overlay may not show, or the game may minimise. Note which, then switch to Borderless.
 - [ ] pass [ ] fail
   Notes:
@@ -58,13 +58,13 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
   Notes:
 
 ### 1.5 Hide-all hotkey
-- **Steps:** press Ctrl+Shift+F10 twice.
+- **Steps:** press Numpad 1 twice.
 - **Expected:** everything disappears, then comes back.
 - [ ] pass [ ] fail
   Notes:
 
 ### 1.6 Drag and save panel positions
-- **Steps:** Ctrl+Shift+O, drag a panel, Ctrl+Shift+O. Quit (tray > Quit) and start the overlay again.
+- **Steps:** Numpad 0, drag a panel, Numpad 0. Quit (tray > Quit) and start the overlay again.
 - **Expected:** the panel stays where you put it.
 - [ ] pass [ ] fail
   Notes:
@@ -114,8 +114,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ## 3. Settings window
 
 ### 3.1 Change a hotkey
-- **Steps:** Settings > click the Interact box > press Ctrl+Shift+P > Save. Try it in game.
-- **Expected:** the new key works, the old one doesn't. "Reset to defaults" + Save puts Ctrl+Shift+O back.
+- **Steps:** Settings > click the Interact box > press Numpad 9 > Save. Try it in game.
+- **Expected:** the new key works, the old one doesn't. "Reset to defaults" + Save puts Numpad 0 back.
 - [ ] pass [ ] fail
   Notes:
 
@@ -135,7 +135,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 
 ### 4.1 Separate layouts on foot and in the pilot seat
 - **Setup:** on foot, overlay running.
-- **Steps:** Ctrl+Shift+O, move the on-foot timer panel, Ctrl+Shift+O. Sit in the pilot seat, Ctrl+Shift+O: the bar says "Pilot layout". Move the quantum panel, Ctrl+Shift+O. Stand up.
+- **Steps:** Numpad 0, move the on-foot timer panel, Numpad 0. Sit in the pilot seat, Numpad 0: the bar says "Pilot layout". Move the quantum panel, Numpad 0. Stand up.
 - **Expected:** each situation keeps its own positions; on foot shows the positions you set on foot.
 - [ ] pass [ ] fail
   Notes:
@@ -148,7 +148,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 
 ### 4.3 Mining / salvage / scanning layout
 - **Setup:** a ship with a mining or salvage seat (or the scanning mode).
-- **Steps:** switch to that mode and press Ctrl+Shift+O.
+- **Steps:** switch to that mode and press Numpad 0.
 - **Expected:** the bar says "Mining / salvage / scan layout"; positions set here don't affect the pilot layout.
 - **VERIFY:** the telemetry reports the operator mode (mining, salvage or scanning) for your seat.
 - [ ] pass [ ] fail
@@ -178,7 +178,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
   Notes:
 
 ### 5.4 Alert-only mode
-- **Steps:** press Ctrl+Shift+F9 during a quantum jump. Press it again.
+- **Steps:** press Numpad 3 during a quantum jump. Press it again.
 - **Expected:** the quantum panel and info pop-ups disappear; alerts, the 1-minute warning and orange/red pop-ups still show. Second press brings everything back. The tray item does the same.
 - [ ] pass [ ] fail
   Notes:
@@ -216,7 +216,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ## 7. Streamer mode and screen capture
 
 ### 7.1 Streamer mode
-- **Steps:** press Ctrl+Shift+F8, then plot a jump and earn some money.
+- **Steps:** press Numpad 7, then plot a jump and earn some money.
 - **Expected:** destinations show "Hidden", the arrival banner says only "Arrived", no money pop-ups, jurisdiction pop-ups don't name the place.
 - [ ] pass [ ] fail
   Notes:
@@ -326,13 +326,13 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ## 10. Session, Game.log, recap, notes, timers
 
 ### 10.1 Notes and checklists (quickest)
-- **Steps:** press Ctrl+Shift+F7 (or tray > Notes and checklists). Press Ctrl+Shift+O, type "Refuel" in the Notes box and press Enter, add "Buy medpens". Press Ctrl+Shift+O to go back to the game, then press Ctrl+Shift+F6.
-- **Expected:** the Notes panel shows on the left in every context. Ctrl+Shift+F6 ticks "Refuel" (struck through, 1/2). In interact mode a click ticks or unticks, × removes, "Clear ticked" removes ticked items. The notes are still there after restarting the app.
+- **Steps:** press Numpad 5 (or tray > Notes and checklists). Press Numpad 0, type "Refuel" in the Notes box and press Enter, add "Buy medpens". Press Numpad 0 to go back to the game, then press Numpad 6.
+- **Expected:** the Notes panel shows on the left in every context. Numpad 6 ticks "Refuel" (struck through, 1/2). In interact mode a click ticks or unticks, × removes, "Clear ticked" removes ticked items. The notes are still there after restarting the app.
 - [ ] pass [ ] fail
   Notes:
 
 ### 10.2 Refinery timer
-- **Steps:** at a refinery terminal, start a job. Press Ctrl+Shift+O and in Timers type a name and the time the terminal shows (for example "4h 12m", "35m" or "1:20"), then Add.
+- **Steps:** at a refinery terminal, start a job. Press Numpad 0 and in Timers type a name and the time the terminal shows (for example "4h 12m", "35m" or "1:20"), then Add.
 - **Expected:** the countdown shows bottom right and survives an app restart; at zero it shows a pulsing green "Ready". × removes it.
 - **Note:** the game writes nothing about refinery jobs to Game.log or telemetry, so this timer is entered by hand.
 - [ ] pass [ ] fail
@@ -360,7 +360,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ## 11. Hauling mode
 
 ### 11.1 Turn it on (quickest)
-- **Steps:** press Ctrl+Shift+F5 (or tray > Hauling mode) with no contract.
+- **Steps:** press Numpad 4 (or tray > Hauling mode) with no contract.
 - **Expected:** nothing shows until a cargo contract is accepted (in interact mode the empty panel shows "Next stop" so it can be placed). Settings > Panels has "Hauling mode" and "Hauling mode by itself" (shows whenever a cargo contract is accepted).
 - [ ] pass [ ] fail
   Notes:
@@ -450,7 +450,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ## 14. Minimal mode
 
 ### 14.1 Switching it on and off
-- **Steps:** press Ctrl+Shift+F4, then use the tray menu "Minimal mode", then Settings > Display > "Minimal mode".
+- **Steps:** press Numpad 2, then use the tray menu "Minimal mode", then Settings > Display > "Minimal mode".
 - **Expected:** each one switches it; the setting stays after a restart. Interact mode always shows the full panels so you can drag them; positions are the same in both modes.
 - [ ] pass [ ] fail
   Notes:
@@ -499,8 +499,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ## 16. Hotkeys inside the game and the overlay frame
 
 ### 16.1 Hotkeys while the game has focus
-- **Steps:** in game (game window in front), press Ctrl+Shift+O, then Ctrl+Shift+O again.
-- **Expected:** interact mode turns on (mouse freed, "Interact" bar), then off with focus back on the game. Other hotkeys (F4 minimal, F9 alert-only) also work in game. Turning off Settings › Hotkeys › "Hotkeys work inside the game" makes them work only outside the game.
+- **Steps:** in game (game window in front), press Numpad 0, then Numpad 0 again.
+- **Expected:** interact mode turns on (mouse freed, "Interact" bar), then off with focus back on the game, and the game itself does nothing with the key. Works with NumLock on and off. Numpad 2 (minimal) and Numpad 3 (alert-only) also work in game. Turning off Settings › Hotkeys › "Hotkeys work inside the game" makes them work only outside the game.
 - [ ] pass [ ] fail
   Notes:
 

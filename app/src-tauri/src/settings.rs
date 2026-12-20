@@ -16,48 +16,58 @@ pub struct HotkeyAction {
     pub id: &'static str,
     pub label: &'static str,
     pub default: &'static str,
+    /// The default before 2026-12-20, so saved settings still on it move to the new one.
+    pub old_default: &'static str,
 }
 
-/// Every action that has a hotkey. Defaults use Ctrl+Shift, which Star Citizen's default
-/// bindings rarely use, but check them against your own game bindings.
+/// Every action that has a hotkey. Defaults are the numpad keys 0-7 (Moose's choice). With the
+/// keyboard hook on, the game doesn't receive them; check they don't clash with your binds.
 pub const HOTKEY_ACTIONS: &[HotkeyAction] = &[
     HotkeyAction {
         id: "interact",
+        old_default: "Numpad0",
         label: "Interact mode (free the mouse onto the overlay, press again to return it)",
         default: "Ctrl+Shift+O",
     },
     HotkeyAction {
         id: "hideAll",
+        old_default: "Numpad1",
         label: "Hide or show the whole overlay",
         default: "Ctrl+Shift+F10",
     },
     HotkeyAction {
         id: "alertOnly",
+        old_default: "Numpad3",
         label: "Alert-only mode (show only warnings and alerts)",
         default: "Ctrl+Shift+F9",
     },
     HotkeyAction {
         id: "streamer",
+        old_default: "Numpad7",
         label: "Streamer mode (hide location, money and names)",
         default: "Ctrl+Shift+F8",
     },
     HotkeyAction {
         id: "minimal",
+        old_default: "Numpad2",
         label: "Minimal mode (every panel shrinks to its key values)",
         default: "Ctrl+Shift+F4",
     },
     HotkeyAction {
         id: "hauling",
+        old_default: "Numpad4",
         label: "Hauling mode on or off",
         default: "Ctrl+Shift+F5",
     },
     HotkeyAction {
         id: "notes",
+        old_default: "Numpad5",
         label: "Show or hide notes and checklists",
         default: "Ctrl+Shift+F7",
     },
     HotkeyAction {
         id: "tickNote",
+        old_default: "Numpad6",
         label: "Tick the next checklist item",
         default: "Ctrl+Shift+F6",
     },
@@ -169,9 +179,14 @@ impl Settings {
     /// Fills in missing hotkeys and clamps values.
     fn normalized(mut self) -> Self {
         for action in HOTKEY_ACTIONS {
-            self.hotkeys
+            let key = self
+                .hotkeys
                 .entry(action.id.to_owned())
                 .or_insert_with(|| action.default.to_owned());
+            // Moves hotkeys still on the old Ctrl+Shift defaults to the numpad defaults.
+            if key.eq_ignore_ascii_case(action.old_default) {
+                action.default.clone_into(key);
+            }
         }
         self.hotkeys
             .retain(|id, _| HOTKEY_ACTIONS.iter().any(|a| a.id == id));

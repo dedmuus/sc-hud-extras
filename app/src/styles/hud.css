@@ -5,8 +5,6 @@
 
 :root {
   --hud: #39e6ff;
-  --hud-dim: color-mix(in srgb, var(--hud) 55%, transparent);
-  --hud-faint: color-mix(in srgb, var(--hud) 18%, transparent);
   --warn: #ffb03a;
   --bad: #ff4d4d;
   --ink: #e9fbff;
@@ -14,6 +12,13 @@
   --hud-opacity: 1;
   --label: "Saira Condensed", "Bahnschrift SemiCondensed", sans-serif;
   --mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+}
+
+/* Worked out on every element, so they follow the ship colour set on #hud (a variable that
+   uses another is fixed where it is declared, so declaring these on :root kept them cyan). */
+* {
+  --hud-dim: color-mix(in srgb, var(--hud) 55%, transparent);
+  --hud-faint: color-mix(in srgb, var(--hud) 18%, transparent);
 }
 
 html,

@@ -36,8 +36,10 @@ npm run app        # with Star Citizen running
 
 In the game: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes, and run in **borderless windowed** mode (exclusive fullscreen hides overlays). The passphrase is read from the game profile automatically; paste it in Settings only if that fails.
 
-- **Ctrl+Shift+O**: interact mode. The mouse moves onto the overlay so you can drag panels. Press again (or click Done) to return to the game.
-- **Ctrl+Shift+F10**: hide or show the whole overlay.
+- **Numpad 0**: interact mode. The mouse moves onto the overlay so you can drag panels. Press again (or click Done) to return to the game.
+- **Numpad 1**: hide or show the whole overlay.
+- **Numpad 2–7**: minimal mode, alert-only, hauling mode, notes, tick the next note, streamer mode.
+- The hotkeys work while the game is in front (a keyboard hook that only watches these keys; turn it off in Settings). The game doesn't receive these keys while the overlay runs, so move any game binds off them.
 - Tray icon: Settings (hotkeys, passphrase, game folder, opacity), reset panel positions, reconnect, quit.
 
 Checks: `cargo test --workspace` and `cargo clippy --workspace --all-targets` from this folder.
