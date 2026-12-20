@@ -2,6 +2,14 @@
 
 Last updated 2026-12-20. Decisions are Moose's; "Proposed" items are ideas still up for discussion.
 
+## Anti-cheat safety (hard rule, Moose, 2026-12-20)
+
+Star Citizen uses Easy Anti-Cheat, so the overlay stays on the safe side:
+- **Allowed:** the official telemetry API, files on disk read-only (`Game.log`, `attributes.xml`, read-only `Data.p4k` extraction), and OS-level process stats such as working-set size via `sysinfo`.
+- **The overlay is its own separate topmost window.**
+- **Never:** DLL injection, DirectX or other graphics hooks, reading or writing the game process's memory, simulating input into the game, or changing game files.
+- If a feature would need any of these, stop and flag it instead of building it.
+
 ## Updates from Moose, 2026-12-20 (before building)
 
 - **Wallet never shows all the time.** The game doesn't tell us when mobiGlas is open (telemetry only reports the pause menu), so the balance appears only in the **end-of-session recap**. A short "+2,400 aUEC" pop-up when a payment lands is still allowed.
