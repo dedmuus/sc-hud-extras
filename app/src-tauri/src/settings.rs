@@ -25,51 +25,51 @@ pub struct HotkeyAction {
 pub const HOTKEY_ACTIONS: &[HotkeyAction] = &[
     HotkeyAction {
         id: "interact",
-        old_default: "Numpad0",
+        old_default: "Ctrl+Shift+O",
         label: "Interact mode (free the mouse onto the overlay, press again to return it)",
-        default: "Ctrl+Shift+O",
+        default: "Numpad0",
     },
     HotkeyAction {
         id: "hideAll",
-        old_default: "Numpad1",
+        old_default: "Ctrl+Shift+F10",
         label: "Hide or show the whole overlay",
-        default: "Ctrl+Shift+F10",
+        default: "Numpad1",
     },
     HotkeyAction {
         id: "alertOnly",
-        old_default: "Numpad3",
+        old_default: "Ctrl+Shift+F9",
         label: "Alert-only mode (show only warnings and alerts)",
-        default: "Ctrl+Shift+F9",
+        default: "Numpad3",
     },
     HotkeyAction {
         id: "streamer",
-        old_default: "Numpad7",
+        old_default: "Ctrl+Shift+F8",
         label: "Streamer mode (hide location, money and names)",
-        default: "Ctrl+Shift+F8",
+        default: "Numpad7",
     },
     HotkeyAction {
         id: "minimal",
-        old_default: "Numpad2",
+        old_default: "Ctrl+Shift+F4",
         label: "Minimal mode (every panel shrinks to its key values)",
-        default: "Ctrl+Shift+F4",
+        default: "Numpad2",
     },
     HotkeyAction {
         id: "hauling",
-        old_default: "Numpad4",
+        old_default: "Ctrl+Shift+F5",
         label: "Hauling mode on or off",
-        default: "Ctrl+Shift+F5",
+        default: "Numpad4",
     },
     HotkeyAction {
         id: "notes",
-        old_default: "Numpad5",
+        old_default: "Ctrl+Shift+F7",
         label: "Show or hide notes and checklists",
-        default: "Ctrl+Shift+F7",
+        default: "Numpad5",
     },
     HotkeyAction {
         id: "tickNote",
-        old_default: "Numpad6",
+        old_default: "Ctrl+Shift+F6",
         label: "Tick the next checklist item",
-        default: "Ctrl+Shift+F6",
+        default: "Numpad6",
     },
 ];
 
@@ -177,7 +177,7 @@ pub fn default_hotkeys() -> BTreeMap<String, String> {
 
 impl Settings {
     /// Fills in missing hotkeys and clamps values.
-    fn normalized(mut self) -> Self {
+    pub(crate) fn normalized(mut self) -> Self {
         for action in HOTKEY_ACTIONS {
             let key = self
                 .hotkeys
@@ -300,7 +300,8 @@ pub fn check_hotkeys(hotkeys: &BTreeMap<String, String>) -> Vec<HotkeyIssue> {
                 message: "Windows key shortcuts are often taken by Windows.".into(),
             });
         }
-        if (shortcut.mods - Modifiers::SHIFT).is_empty() {
+        // Numpad keys alone are the defaults: the game just doesn't get them while the overlay runs.
+        if (shortcut.mods - Modifiers::SHIFT).is_empty() && !shortcut.key.to_string().starts_with("Numpad") {
             issues.push(HotkeyIssue {
                 id: id.clone(),
                 level: "warning",

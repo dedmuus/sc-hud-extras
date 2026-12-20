@@ -67,6 +67,7 @@ pub fn vk_for(code: &str) -> Option<u32> {
 
 /// The combos the hook watches. An empty list makes it idle (hotkeys off, or recording a key).
 pub fn set_combos(combos: Vec<Combo>) {
+    eprintln!("[hotkeys] hook watches {} keys", combos.len());
     *COMBOS.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = combos;
 }
 
@@ -145,6 +146,7 @@ fn fire(id: &'static str) {
         // Never do work inside the hook (Windows drops hooks that answer slowly), and change
         // windows on the main thread so the window library sees every change in order.
         let target = app.clone();
+        eprintln!("[hotkeys] {id}");
         let _ = app.run_on_main_thread(move || press(&target, id));
     }
 }
@@ -215,6 +217,7 @@ mod imp {
                     eprintln!("[hotkeys] keyboard hook failed: {e}");
                     return;
                 }
+                eprintln!("[hotkeys] keyboard hook installed");
                 let mut msg = MSG::default();
                 // SAFETY: a plain message loop; the hook runs on this thread.
                 while unsafe { GetMessageW(&mut msg, None, 0, 0) }.as_bool() {}
@@ -259,5 +262,26 @@ mod tests {
         assert_eq!(numpad_digit(0x52, false), Some(0x60), "Insert from Numpad 0");
         assert_eq!(numpad_digit(0x4F, false), Some(0x61), "End from Numpad 1");
         assert_eq!(numpad_digit(0x52, true), None, "the real Insert key");
+    }
+}
+
+#[cfg(test)]
+mod parse_check {
+    #[test]
+    fn defaults_are_the_numpad_and_old_ones_move() {
+        use crate::settings::{Settings, HOTKEY_ACTIONS};
+        assert!(HOTKEY_ACTIONS.iter().all(|a| a.default.starts_with("Numpad") && a.old_default.starts_with("Ctrl+Shift")));
+        let mut old = Settings::default();
+        old.hotkeys.insert("interact".into(), "Ctrl+Shift+O".into());
+        old.hotkeys.insert("hideAll".into(), "Alt+H".into());
+        let s = old.normalized();
+        assert_eq!(s.hotkeys["interact"], "Numpad0");
+        assert_eq!(s.hotkeys["hideAll"], "Alt+H", "a key the user chose stays");
+    }
+
+    #[test]
+    fn numpad_parses() {
+        let s = crate::settings::parse("Numpad0").expect("parses");
+        assert_eq!(super::vk_for(&s.key.to_string()), Some(0x60), "{}", s.key);
     }
 }
