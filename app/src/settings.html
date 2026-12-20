@@ -87,9 +87,52 @@
           </label>
         </section>
 
+        <section class="panel" aria-labelledby="h-panels">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-panels"><span class="idx">04</span>Panels</h2>
+          <div class="field-row">
+            <span class="field-label" id="vitals-label">On-foot vitals <em>health, oxygen, food, drink, temperature</em></span>
+            <div class="segmented" role="radiogroup" aria-labelledby="vitals-label">
+              <label><input type="radio" name="vitals" value="off" /><span>Off</span></label>
+              <label><input type="radio" name="vitals" value="low" /><span>Only when low</span></label>
+              <label><input type="radio" name="vitals" value="always" /><span>Always</span></label>
+            </div>
+          </div>
+          <div class="pair">
+            <label class="field-row">
+              <span class="field-label">Range warnings at <em>% fuel, quantum fuel, oxygen</em></span>
+              <input id="range-warn" type="number" min="5" max="90" step="5" class="field" />
+            </label>
+            <label class="field-row">
+              <span class="field-label">Memory warning at <em>% of your PC's RAM, 0 = off</em></span>
+              <input id="memory-warn" type="number" min="0" max="100" step="5" class="field" />
+            </label>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="show-contract" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Contract card</strong> The contract you track, with its deadline counting down.</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="show-location" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Location line</strong> System › planet › place, jurisdiction, armistice, CrimeStat.</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="show-perf" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Performance strip</strong> FPS, ping, server FPS, shard. Needs Game Telemetry Debug Info on in the game.</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="show-title" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Arrival title</strong> A large place name at the top for a few seconds when you reach somewhere new.</span>
+          </label>
+        </section>
+
         <section class="panel" aria-labelledby="h-modes">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-          <h2 class="section-title" id="h-modes"><span class="idx">04</span>Modes</h2>
+          <h2 class="section-title" id="h-modes"><span class="idx">05</span>Modes</h2>
           <label class="toggle">
             <input type="checkbox" id="alert-only" />
             <span class="toggle-box" aria-hidden="true"></span>
@@ -109,7 +152,7 @@
 
         <section class="panel" aria-labelledby="h-start">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-          <h2 class="section-title" id="h-start"><span class="idx">05</span>Startup</h2>
+          <h2 class="section-title" id="h-start"><span class="idx">06</span>Startup</h2>
           <label class="toggle">
             <input type="checkbox" id="autostart" />
             <span class="toggle-box" aria-hidden="true"></span>

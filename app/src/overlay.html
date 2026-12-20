@@ -15,6 +15,47 @@
         <div class="banner-sub" id="banner-sub"></div>
       </section>
 
+      <!-- Arrival title: top middle, large and brief, when reaching a new place. -->
+      <section class="title-card" data-panel="title" hidden>
+        <div class="title-rule"></div>
+        <div class="title-place" id="title-place">Place</div>
+        <div class="title-sub" id="title-sub"></div>
+      </section>
+
+      <!-- Location line: top left. -->
+      <section class="panel loc" data-panel="location" hidden>
+        <i class="c tl"></i><i class="c bl"></i>
+        <span class="loc-path" id="loc-path"></span>
+        <span class="loc-badges" id="loc-badges"></span>
+      </section>
+
+      <!-- Performance strip (game debug info): top left, small. -->
+      <section class="panel perf" data-panel="perf" hidden>
+        <span id="perf-line"></span>
+      </section>
+
+      <!-- On-foot vitals: left side. -->
+      <section class="panel vitals" data-panel="vitals" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <div class="vital" data-vital="health"><span class="lbl">HP</span><span class="meter"><i></i></span><span class="num"></span></div>
+        <div class="vital" data-vital="oxygen"><span class="lbl">O2</span><span class="meter"><i></i></span><span class="num"></span></div>
+        <div class="vital" data-vital="hunger"><span class="lbl">Food</span><span class="meter"><i></i></span><span class="num"></span></div>
+        <div class="vital" data-vital="thirst"><span class="lbl">Drink</span><span class="meter"><i></i></span><span class="num"></span></div>
+        <div class="vital" data-vital="temp"><span class="lbl">Temp</span><span class="meter"></span><span class="num"></span></div>
+      </section>
+
+      <!-- Tracked contract: left side. -->
+      <section class="panel contract" data-panel="contract" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <header class="contract-head">
+          <span class="tag">Contract</span>
+          <span class="num contract-timer" id="contract-timer"></span>
+        </header>
+        <div class="contract-title" id="contract-title"></div>
+        <div class="contract-obj" id="contract-obj"></div>
+        <div class="contract-progress" id="contract-progress"></div>
+      </section>
+
       <!-- Alerts: right side, above the quantum panel. -->
       <section class="panel alerts lvl-caution" data-panel="alerts" hidden>
         <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>

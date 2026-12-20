@@ -146,10 +146,19 @@ const TOGGLES: [string, keyof Settings][] = [
   ["hide-capture", "hideFromCapture"],
   ["autostart", "autostart"],
   ["follow-game", "followGame"],
+  ["show-contract", "showContract"],
+  ["show-location", "showLocation"],
+  ["show-perf", "showPerf"],
+  ["show-title", "showArrivalTitle"],
 ];
 
 function renderToggles() {
   for (const [id, key] of TOGGLES) $<HTMLInputElement>(id).checked = draft[key] as boolean;
+  document.querySelectorAll<HTMLInputElement>('input[name="vitals"]').forEach((r) => {
+    r.checked = r.value === draft.vitalsMode;
+  });
+  $<HTMLInputElement>("range-warn").value = String(draft.rangeWarnPercent);
+  $<HTMLInputElement>("memory-warn").value = String(draft.memoryWarnPercent);
 }
 
 let currentShip: { key: string; name: string } | null = null;
@@ -245,6 +254,19 @@ async function main() {
   for (const [id, key] of TOGGLES) {
     $<HTMLInputElement>(id).addEventListener("change", (e) => {
       (draft[key] as boolean) = (e.target as HTMLInputElement).checked;
+      $("save-status").textContent = "Save to apply.";
+    });
+  }
+  document.querySelectorAll<HTMLInputElement>('input[name="vitals"]').forEach((r) =>
+    r.addEventListener("change", () => {
+      draft.vitalsMode = r.value as Settings["vitalsMode"];
+      $("save-status").textContent = "Save to apply.";
+    }),
+  );
+  for (const [id, key] of [["range-warn", "rangeWarnPercent"], ["memory-warn", "memoryWarnPercent"]] as const) {
+    $<HTMLInputElement>(id).addEventListener("change", (e) => {
+      const value = Number((e.target as HTMLInputElement).value);
+      if (Number.isFinite(value)) draft[key] = value;
       $("save-status").textContent = "Save to apply.";
     });
   }

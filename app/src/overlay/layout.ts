@@ -30,10 +30,15 @@ export const DEFAULTS: PanelPositions = {
   toasts: { x: 98, y: 60 }, // anchored at its right edge
   alerts: { x: 74, y: 22 },
   hint: { x: 3, y: 22 },
+  title: { x: 50, y: 20 },
+  location: { x: 3, y: 5 },
+  perf: { x: 3, y: 1.5 },
+  vitals: { x: 3, y: 40 },
+  contract: { x: 3, y: 56 },
 };
 
 /** Brief top-middle items: allowed in the middle of the top edge, so exempt from the centre rule. */
-export const BRIEF_PANELS: ReadonlySet<string> = new Set(["banner"]);
+export const BRIEF_PANELS: ReadonlySet<string> = new Set(["banner", "title"]);
 
 /** The centre third of the screen, in %, kept clear of persistent panels. */
 export const CENTRE = { left: 100 / 3, right: 200 / 3, top: 100 / 3, bottom: 200 / 3 };

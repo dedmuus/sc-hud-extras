@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { BRIEF_PANELS, GROUP_LABELS, Layouts, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
 import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, type SettingsPayload } from "./types";
+import { renderContract, renderLocation, renderPerf, renderTitle, renderVitals } from "./overlay/panels";
 
 const POLL_MS = 100;
 
@@ -153,6 +154,13 @@ function render(payload: HudPayload) {
   show("toasts", toasts.length > 0);
 
   show("hint", payload.fullscreenHint);
+
+  const onFoot = snap.context === "on_foot" || snap.context === "eva";
+  show("vitals", renderVitals(snap.vitals, onFoot ? payload.vitalsMode : "off", alertOnly));
+  show("contract", payload.showContract && renderContract(snap.contract, snap.gameTimeMs, alertOnly));
+  show("location", payload.showLocation && !alertOnly && renderLocation(snap.place, payload.streamer));
+  show("perf", payload.showPerf && !alertOnly && renderPerf(snap.perf));
+  show("title", payload.showArrivalTitle && !alertOnly && renderTitle(snap.title, panels.get("title")!));
 
   if (interact) {
     const status = $("link-status");

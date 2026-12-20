@@ -498,3 +498,207 @@ body.interact .centre-zone.show {
     border-color 600ms ease,
     color 600ms ease;
 }
+
+/* ---------- Arrival title (top middle, brief) ---------- */
+
+.title-card {
+  position: absolute;
+  transition: opacity 900ms ease;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.title-card[hidden] {
+  display: block;
+  opacity: 0;
+}
+.title-place {
+  font-size: 46px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-shadow:
+    0 0 14px color-mix(in srgb, var(--hud) 70%, transparent),
+    0 0 2px #000;
+}
+.title-sub {
+  margin-top: 2px;
+  font-size: 14px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--hud);
+}
+.title-rule {
+  height: 1px;
+  margin: 0 auto 8px;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, var(--hud), transparent);
+}
+.title-card.enter .title-place {
+  animation: title-in 1.2s ease-out;
+}
+.title-card.enter .title-rule {
+  animation: rule-in 900ms ease-out;
+}
+.title-card.leaving {
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+@keyframes title-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.7em;
+    filter: blur(4px);
+  }
+}
+@keyframes rule-in {
+  from {
+    width: 0;
+  }
+}
+body.interact .title-card[hidden] {
+  opacity: 0.55;
+  pointer-events: auto;
+  outline: 1px dashed var(--hud-dim);
+  outline-offset: 4px;
+  cursor: grab;
+}
+
+/* ---------- Location line ---------- */
+
+.loc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 12px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.loc-path .sep {
+  color: var(--hud-dim);
+  margin: 0 6px;
+}
+.loc-badges {
+  display: flex;
+  gap: 6px;
+}
+.badge {
+  padding: 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid var(--hud-dim);
+  color: var(--hud);
+}
+.badge.good {
+  border-color: #4dffa6;
+  color: #4dffa6;
+}
+.badge.bad {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* ---------- Performance strip ---------- */
+
+.perf {
+  padding: 1px 8px;
+  border: 0;
+  background: rgba(4, 14, 22, 0.3);
+  box-shadow: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--hud-dim);
+  white-space: nowrap;
+}
+.perf b {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* ---------- Vitals ---------- */
+
+.vitals {
+  display: grid;
+  gap: 3px;
+  min-width: 190px;
+  padding: 8px 12px;
+}
+.vital {
+  display: grid;
+  grid-template-columns: 44px 1fr 46px;
+  align-items: center;
+  gap: 8px;
+}
+.vital[hidden] {
+  display: none;
+}
+.vital .num {
+  font-size: 13px;
+  text-align: right;
+}
+.meter {
+  height: 4px;
+  background: var(--hud-faint);
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--hud);
+  box-shadow: 0 0 4px var(--hud);
+  transition: width 300ms ease;
+}
+.vital.low .lbl,
+.vital.low .num {
+  color: var(--warn);
+}
+.vital.low .meter i {
+  background: var(--warn);
+  box-shadow: 0 0 4px var(--warn);
+}
+
+/* ---------- Contract ---------- */
+
+.contract {
+  width: 260px;
+  padding: 8px 12px 10px;
+}
+.contract-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.contract-timer {
+  font-size: 20px;
+  color: var(--hud);
+}
+.contract-timer.good {
+  color: #4dffa6;
+}
+.contract-timer.caution {
+  color: var(--warn);
+}
+.contract-timer.danger {
+  color: var(--bad);
+  animation: blink 0.9s steps(2, jump-none) infinite;
+}
+.contract-title {
+  font-size: 15px;
+  line-height: 1.25;
+}
+.contract-obj {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--hud-dim);
+}
+.contract-progress {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--hud-dim);
+}

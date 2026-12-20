@@ -16,7 +16,7 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 
 ## Status
 
-**Current milestone:** M3 Panels from telemetry (next up).
+**Current milestone:** M4 Session and logs (next up).
 
 ### Done
 - M1: overlay window, interact/hide hotkeys, tray, telemetry connection with passphrase auto-read, quantum panel, on-foot QT latch, arrival banner, settings window.
@@ -24,14 +24,15 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 - M2: per-context layouts (`app/src/overlay/layout.ts`, centre-third rule + sideways nudge), ship colours (`hud-core/theme.rs` + per-ship picks), alerts (`alerts.rs`, levels info/good/caution/danger) and alert-only mode, toasts (`events.rs`), streamer mode (`HudSnapshot::redact`) + hide from capture, single instance, autostart, show/hide with StarCitizen.exe and the exclusive-fullscreen hint (`app/src-tauri/src/watch.rs`). Frontend tests: `npm test` in `app/` (vitest).
 - Visual check without the app: copy `app/dist` and add a stub `window.__TAURI_INTERNALS__` (see the scratch `stub.js` approach) and open it in the browser pane. Don't screenshot Moose's desktop.
 
+- M3: vitals strip (off/low/always), range warnings (`hud-core/panels.rs` RangeTracker + `rates.rs`), helmet-off warning, contract card with deadline steps, location line, performance strip (debug info), arrival title (top middle, brief), memory warning (watch.rs working set). Frontend panels in `app/src/overlay/panels.ts`.
+
 ### Half-done
 - Nothing.
 
 ### Next step
-- M3: start with the on-foot vitals strip (Off / Only when low / Always) and range warnings (<=40%).
+- M4: Game.log watcher (read-only tail). Find the log next to the game's channel folder (same lookup as passphrase.rs), then parse contract accepted/completed, payouts, deaths, jumps. Mark every log line format VERIFY in the checklist.
 
 ### Milestones left
-- M3 Panels: vitals strip; range warnings; helmet-off warning; contract card; location line; performance strip; cinematic arrival title; memory-leak warning.
 - M4 Session and logs: Game.log watcher; session log; recap (with all-time playtime); refinery timer; notes and checklists.
 - M5 Hauling mode (see plan).
 - M6 Phone companion (see plan).

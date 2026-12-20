@@ -29,6 +29,8 @@ pub struct UiState {
     pub game_running: bool,
     /// The game seems to run in exclusive fullscreen, which hides the overlay.
     pub fullscreen_hint: bool,
+    /// Star Citizen's working set and the PC's total memory, in bytes.
+    pub game_memory: Option<(u64, u64)>,
 }
 
 impl AppState {

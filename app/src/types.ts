@@ -53,6 +53,49 @@ export interface Ship {
   manufacturer: string;
 }
 
+export interface VitalsView {
+  health: number | null;
+  oxygen: number | null;
+  hunger: number | null;
+  thirst: number | null;
+  bodyTemp: number | null;
+  low: string[];
+}
+
+export interface ContractView {
+  title: string;
+  giver: string;
+  objective: string | null;
+  done: number;
+  total: number;
+  endsAtMs: number | null;
+}
+
+export interface LocationView {
+  path: string[];
+  jurisdiction: string | null;
+  armistice: boolean;
+  crimeStat: number;
+}
+
+export interface PerfView {
+  fps: number;
+  frameMs: number;
+  gpuMs: number | null;
+  pingMs: number | null;
+  packetLoss: number | null;
+  serverFps: number | null;
+  vramUsedMb: number | null;
+  vramBudgetMb: number | null;
+  shard: string | null;
+}
+
+export interface TitleView {
+  seq: number;
+  place: string;
+  sub: string;
+}
+
 export interface HudSnapshot {
   context: Context;
   operatorMode: string | null;
@@ -63,6 +106,11 @@ export interface HudSnapshot {
   alerts: Alert[];
   toasts: Toast[];
   ship: Ship | null;
+  vitals: VitalsView | null;
+  contract: ContractView | null;
+  place: LocationView | null;
+  perf: PerfView | null;
+  title: TitleView | null;
   gameTimeMs: number;
 }
 
@@ -83,7 +131,14 @@ export interface HudPayload {
   streamer: boolean;
   gameRunning: boolean;
   fullscreenHint: boolean;
+  vitalsMode: VitalsMode;
+  showContract: boolean;
+  showLocation: boolean;
+  showPerf: boolean;
+  showArrivalTitle: boolean;
 }
+
+export type VitalsMode = "off" | "low" | "always";
 
 export interface Settings {
   hotkeys: Record<string, string>;
@@ -97,6 +152,13 @@ export interface Settings {
   hideFromCapture: boolean;
   autostart: boolean;
   followGame: boolean;
+  vitalsMode: VitalsMode;
+  rangeWarnPercent: number;
+  memoryWarnPercent: number;
+  showContract: boolean;
+  showLocation: boolean;
+  showPerf: boolean;
+  showArrivalTitle: boolean;
 }
 
 export interface HotkeyAction {

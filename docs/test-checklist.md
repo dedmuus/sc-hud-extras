@@ -255,3 +255,68 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Note:** this works with the installed app (`npm run release`), not with `npm run app`.
 - [ ] pass [ ] fail
   Notes:
+
+## 9. Information panels
+
+### 9.1 Location line (quickest)
+- **Setup:** on foot in a station. Settings > Panels > Location line on.
+- **Expected:** top left: "Stanton › planet › place" with a jurisdiction badge, a green "Armistice" badge inside the zone, and a red "CrimeStat N" badge if you have one.
+- [ ] pass [ ] fail
+  Notes:
+
+### 9.2 Performance strip (VERIFY)
+- **Setup:** in game Options: Game Telemetry Debug Info = Yes.
+- **Expected:** a small line at the very top left: fps, gpu ms, ping, server fps, vram, shard name. With Debug Info off it disappears.
+- **VERIFY:** the numbers roughly match the game's own `r_displayinfo` readout.
+- [ ] pass [ ] fail
+  Notes:
+
+### 9.3 Arrival title
+- **Steps:** walk or fly from one named place to another (for example leave a station and land at an outpost).
+- **Expected:** about 2 s after the place changes, a large place name with "planet · system" under it fades in at the top middle and goes after ~6 s. Nothing during quantum travel; no repeat for the same place.
+- **VERIFY:** the location hierarchy changes at sensible moments (not flickering at zone edges).
+- [ ] pass [ ] fail
+  Notes:
+
+### 9.4 Contract card (VERIFY)
+- **Setup:** accept a contract with a time limit and track it in mobiGlas.
+- **Expected:** left side: title, current objective, "done/total objectives" and a countdown. The countdown turns green at 10 min, orange at 5 min, red and blinking at 1 min; a red "Contract ends in …" alert shows in the last minute.
+- **VERIFY:** the countdown matches mobiGlas. Untracking the contract hides the card.
+- [ ] pass [ ] fail
+  Notes:
+
+### 9.5 Vitals strip
+- **Setup:** Settings > Panels > On-foot vitals = Only when low (default).
+- **Steps:** on foot, get hungry (or hurt). Then set it to Always, then Off.
+- **Expected:** "Only when low" shows just the low rows (orange), "Always" shows all five, "Off" shows nothing. Never shown while seated.
+- **VERIFY:** the game's hunger/thirst values are 0–100 like the panel assumes ("low" is 25% or less, health 60% or less).
+- [ ] pass [ ] fail
+  Notes:
+
+### 9.6 Fuel range warning (VERIFY)
+- **Setup:** Settings > Panels > Range warnings at 40%.
+- **Steps:** fly with hydrogen at 40% or less.
+- **Expected:** orange "Fuel N% · m:ss at this burn · distance" alert top right (red at half the setting). Time goes up when you ease off.
+- **VERIFY:** the time left is about right (time it with a stopwatch).
+- [ ] pass [ ] fail
+  Notes:
+
+### 9.7 Quantum fuel range (VERIFY)
+- **Steps:** with quantum fuel at 40% or less, make a jump.
+- **Expected:** orange "Quantum fuel N% · ≈X Gm of jumps" after the jump starts (the estimate needs some travel first).
+- **VERIFY:** the estimate is plausible against the game's route planner.
+- [ ] pass [ ] fail
+  Notes:
+
+### 9.8 Helmet-off warning (VERIFY)
+- **Setup:** an airlock, or step outside on a moon without air, with your helmet off.
+- **Expected:** red "Oxygen falling · put your helmet on" within a few seconds; it stops when the helmet is on.
+- **VERIFY:** telemetry reports the air as not breathable and the blood oxygen falling without a helmet.
+- [ ] pass [ ] fail
+  Notes:
+
+### 9.9 Memory warning
+- **Setup:** Settings > Panels > Memory warning at, for testing, 20%.
+- **Expected:** orange "Star Citizen uses N GB of M GB · restart when you can" within a few seconds. Set it back to 75% (or 0 to turn it off).
+- [ ] pass [ ] fail
+  Notes:

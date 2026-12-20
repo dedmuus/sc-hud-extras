@@ -1,10 +1,10 @@
-//! Watches the game from the outside, every two seconds: is StarCitizen.exe running (process
-//! list), and does Windows report an exclusive-fullscreen Direct3D app (a shell query). Nothing
+//! Watches the game from the outside, every two seconds: is StarCitizen.exe running and how
+//! much memory it uses (process list and its working-set statistic), and does Windows report an exclusive-fullscreen Direct3D app (a shell query). Nothing
 //! here opens or reads the game process.
 
 use std::time::Duration;
 
-use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, RefreshKind, System};
+use sysinfo::{MemoryRefreshKind, ProcessRefreshKind, ProcessesToUpdate, RefreshKind, System};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::state::{lock, AppState};
@@ -22,7 +22,9 @@ pub fn start(app: AppHandle) {
 
 fn run(app: &AppHandle) {
     let mut system = match System::new_with_specifics(
-        RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing()),
+        RefreshKind::nothing()
+            .with_processes(ProcessRefreshKind::nothing().with_memory())
+            .with_memory(MemoryRefreshKind::nothing().with_ram()),
     ) {
         Ok(system) => system,
         Err(e) => {
@@ -32,11 +34,18 @@ fn run(app: &AppHandle) {
     };
     let mut shown: Option<bool> = None;
     loop {
-        system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
-        let running = system
+        system.refresh_processes_specifics(
+            ProcessesToUpdate::All,
+            true,
+            ProcessRefreshKind::nothing().with_memory(),
+        );
+        system.refresh_memory_specifics(MemoryRefreshKind::nothing().with_ram());
+        let game = system
             .processes()
             .values()
-            .any(|p| p.name().to_string_lossy().eq_ignore_ascii_case(GAME_EXE));
+            .find(|p| p.name().to_string_lossy().eq_ignore_ascii_case(GAME_EXE));
+        let running = game.is_some();
+        let memory = game.map(|p| (p.memory(), system.total_memory()));
         let state = app.state::<AppState>();
         let follow = lock(&state.settings).follow_game && !state.mock;
         let fullscreen = running && exclusive_fullscreen();
@@ -44,6 +53,7 @@ fn run(app: &AppHandle) {
             let mut ui = lock(&state.ui);
             let before = (ui.game_running, ui.fullscreen_hint);
             ui.game_running = running;
+            ui.game_memory = memory;
             // The hint stays until the game closes: while it holds, the overlay can't be seen.
             ui.fullscreen_hint = running && (ui.fullscreen_hint || fullscreen);
             before != (ui.game_running, ui.fullscreen_hint)

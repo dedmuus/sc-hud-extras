@@ -36,15 +36,31 @@ struct HudPayload {
     streamer: bool,
     game_running: bool,
     fullscreen_hint: bool,
+    /// Which panels to show and how.
+    vitals_mode: String,
+    show_contract: bool,
+    show_location: bool,
+    show_perf: bool,
+    show_arrival_title: bool,
 }
 
 #[tauri::command]
 fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
-    let (follow_ship, ship_colors, alert_only, streamer) = {
-        let s = lock(&state.settings);
-        (s.follow_ship_color, s.ship_colors.clone(), s.alert_only, s.streamer_mode)
+    let settings = lock(&state.settings).clone();
+    let (follow_ship, ship_colors, alert_only, streamer) = (
+        settings.follow_ship_color,
+        settings.ship_colors,
+        settings.alert_only,
+        settings.streamer_mode,
+    );
+    let mut hud = {
+        let mut core = lock(&state.hud);
+        core.set_range_warn_percent(settings.range_warn_percent);
+        core.snapshot()
     };
-    let mut hud = lock(&state.hud).snapshot();
+    if let Some((used, total)) = lock(&state.ui).game_memory {
+        hud.alerts.extend(hud_core::alerts::memory(used, total, settings.memory_warn_percent));
+    }
     let overrides = ship_colors.into_iter().collect();
     let color = theme::color_for(hud.ship.as_ref(), follow_ship, &overrides);
     if streamer {
@@ -61,6 +77,11 @@ fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
         streamer,
         game_running: ui.game_running || state.mock,
         fullscreen_hint: ui.fullscreen_hint,
+        vitals_mode: settings.vitals_mode,
+        show_contract: settings.show_contract,
+        show_location: settings.show_location,
+        show_perf: settings.show_perf,
+        show_arrival_title: settings.show_arrival_title,
     }
 }
 

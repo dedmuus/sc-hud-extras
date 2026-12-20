@@ -68,6 +68,17 @@ pub struct Settings {
     pub autostart: bool,
     /// Show the overlay only while StarCitizen.exe runs.
     pub follow_game: bool,
+    /// On-foot vitals strip: "off", "low" (only when something is low) or "always".
+    pub vitals_mode: String,
+    /// Fuel, quantum fuel and oxygen warnings at or below this percentage.
+    pub range_warn_percent: f32,
+    /// Warn when Star Citizen uses this share of the PC's memory (percent, 0 = off).
+    pub memory_warn_percent: f32,
+    pub show_contract: bool,
+    pub show_location: bool,
+    /// Performance strip, when the game's debug-info telemetry option is on.
+    pub show_perf: bool,
+    pub show_arrival_title: bool,
 }
 
 impl Default for Settings {
@@ -84,6 +95,13 @@ impl Default for Settings {
             hide_from_capture: false,
             autostart: false,
             follow_game: true,
+            vitals_mode: "low".into(),
+            range_warn_percent: 40.0,
+            memory_warn_percent: 75.0,
+            show_contract: true,
+            show_location: true,
+            show_perf: true,
+            show_arrival_title: true,
         }
     }
 }
@@ -108,6 +126,19 @@ impl Settings {
             .retain(|id, _| HOTKEY_ACTIONS.iter().any(|a| a.id == id));
         self.ship_colors
             .retain(|ship, color| !ship.trim().is_empty() && hud_core::theme::is_hex_color(color));
+        if !matches!(self.vitals_mode.as_str(), "off" | "low" | "always") {
+            self.vitals_mode = "low".into();
+        }
+        self.range_warn_percent = if self.range_warn_percent.is_finite() {
+            self.range_warn_percent.clamp(5.0, 90.0)
+        } else {
+            40.0
+        };
+        self.memory_warn_percent = if self.memory_warn_percent.is_finite() {
+            self.memory_warn_percent.clamp(0.0, 100.0)
+        } else {
+            75.0
+        };
         self.opacity = if self.opacity.is_finite() {
             self.opacity.clamp(0.2, 1.0)
         } else {
@@ -265,6 +296,8 @@ mod tests {
     fn old_settings_files_get_the_new_defaults() {
         let s: Settings = serde_json::from_str(r#"{"opacity":0.5}"#).unwrap();
         assert!(s.follow_ship_color && s.follow_game && !s.streamer_mode && !s.alert_only);
+        assert_eq!(s.vitals_mode, "low");
+        assert!((s.range_warn_percent - 40.0).abs() < f32::EPSILON);
     }
 
     #[test]
