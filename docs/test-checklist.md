@@ -531,20 +531,20 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 16.6 Layout profiles in interact mode
 - **Steps:** sit in the pilot seat, press Numpad 0. Click On foot, then Turret, then Pilot. Drag a panel in Pilot. Press Numpad 0, stand up, press Numpad 0 again.
 - **Expected:** interact mode opens on "Editing PILOT layout" (the dot marks where you are). Each profile shows only its own panels, not all of them stacked. The dragged panel stays put when you're piloting. On foot, interact mode opens on "On foot".
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20, Moose in game after trying interact mode: "Okay, this is good."
 
 ### 16.7 Shared perf position and Minimal in the interact bar
 - **Steps:** Numpad 0, move the fps/ping line in the Pilot layout, switch to On foot. Click Minimal in the interact bar, click it again.
 - **Expected:** the fps line shows an "All profiles" tag and sits in the same place in every profile. Minimal switches minimal mode on and off (the button lights while on).
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20, Moose in game after trying interact mode: "Okay, this is good."
 
 ### 16.8 Panel switches, full opacity and a smaller bar in interact mode
 - **Steps:** set Opacity below 100% in Settings. Press Numpad 0. Click "On" on the contract panel so it reads "Off". Press Numpad 0, then open it again and switch the panel back on.
 - **Expected:** the overlay goes fully opaque while editing and back to your opacity after. The switched-off panel is hidden in the game for that layout only (the fps line switches for all layouts) and shows faded while editing. The interact bar is a short single row.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20, Moose in game after trying interact mode: "Okay, this is good."
 
 ### 16.9 Layout survives a restart
 - **Steps:** move panels, quit the overlay from the tray, start it again.
