@@ -81,6 +81,13 @@ pub fn lookup(game_folder: Option<&Path>) -> Result<Found, Miss> {
     lookup_in(&roots)
 }
 
+/// The channel folders to look in (for example `...\StarCitizen\LIVE`): the running game's
+/// first, else the folder from settings, else the default installs.
+#[must_use]
+pub fn channel_roots(game_folder: Option<&Path>) -> Vec<PathBuf> {
+    roots(game_folder)
+}
+
 fn roots(game_folder: Option<&Path>) -> Vec<PathBuf> {
     if let Some(root) = running_exe().as_deref().and_then(channel_root) {
         return vec![root];

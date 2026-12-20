@@ -8,6 +8,7 @@ pub mod context;
 pub mod events;
 pub mod gamelog;
 pub mod panels;
+pub mod playtime;
 pub mod passphrase;
 pub mod quantum;
 pub mod rates;
@@ -77,6 +78,7 @@ pub struct HudCore {
     title: TitleTracker,
     ranges: RangeTracker,
     range_warn_percent: f32,
+    session: session::SessionTracker,
 }
 
 impl Default for HudCore {
@@ -98,6 +100,7 @@ impl Default for HudCore {
             title: TitleTracker::default(),
             ranges: RangeTracker::default(),
             range_warn_percent: 40.0,
+            session: session::SessionTracker::default(),
         }
     }
 }
@@ -141,6 +144,14 @@ impl HudCore {
                 }
             }
         }
+        let ops = matches!(
+            mode,
+            Some(OperatorMode::Mining | OperatorMode::Salvage | OperatorMode::Scanning)
+        );
+        let balance = frame.actor.as_ref().and_then(|a| a.state.as_ref()).map(|s| s.uec_balance);
+        self.session.frame(now, session::activity(context, ops), balance);
+        let fresh = self.events.take_fresh();
+        self.session.toasts(&fresh, now);
         // Alerts need only the vehicle part of the frame.
         self.alerts_frame = Some(TelemetryStreamResponse {
             vehicle: frame.vehicle.clone(),
@@ -161,6 +172,22 @@ impl HudCore {
         self.vitals = None;
         self.perf = None;
         self.title.reset();
+    }
+
+    /// A line from the game log.
+    pub fn log_line(&mut self, line: &gamelog::LogLine) {
+        self.session.log(line.time_ms, &line.event);
+    }
+
+    /// The session so far.
+    #[must_use]
+    pub fn session_recap(&self) -> Option<session::Recap> {
+        self.session.active().then(|| self.session.peek())
+    }
+
+    /// Ends the session (the game closed) and gives its recap.
+    pub fn finish_session(&mut self) -> Option<session::Recap> {
+        self.session.finish()
     }
 
     /// Range warnings show at or below this percentage (fuel, quantum fuel, oxygen).
@@ -265,5 +292,26 @@ mod tests {
         assert!(snap.toasts.iter().all(|t| t.kind != events::ToastKind::Money));
         assert!(snap.toasts.iter().all(|t| !t.text.contains("Hurston")));
         assert!(snap.banner.iter().all(|b| !b.text.contains("Everus")));
+    }
+
+    #[test]
+    fn mock_session_recap() {
+        let mut core = HudCore::default();
+        let mut lines = scenario::log_lines().into_iter().peekable();
+        for (i, frame) in scenario::quantum_seat_leave().iter().enumerate() {
+            core.absorb(frame, 0);
+            let t = i as i64 * scenario::FRAME_MS / 1000;
+            while let Some((_, line)) = lines.next_if(|(s, _)| *s <= t) {
+                let parsed = gamelog::parse(&line).expect("mock lines parse");
+                core.log_line(&parsed);
+            }
+        }
+        let recap = core.finish_session().unwrap();
+        assert_eq!(recap.earnings.get(&session::Earning::Contracts), Some(&12_500));
+        assert_eq!(recap.contracts_completed, 1);
+        assert_eq!((recap.deaths, recap.downs, recap.jumps), (1, 1, 1));
+        assert!(recap.activity.contains_key("Piloting"));
+        assert!(recap.activity.contains_key("On foot"));
+        assert!(core.session_recap().is_none());
     }
 }

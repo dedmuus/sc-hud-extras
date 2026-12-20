@@ -304,6 +304,67 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
     }
 }
 
+/// Game-log lines for the mock run, as (seconds into the scenario, line). Same formats as
+/// the real `Game.log`.
+#[must_use]
+pub fn log_lines() -> Vec<(i64, String)> {
+    const MISSION: &str = "00000000-0000-4000-8000-00000000c0de";
+    let stamp = |s: i64| {
+        let ms = START_MS + s * 1000;
+        let days = ms.div_euclid(86_400_000);
+        let rem = ms.rem_euclid(86_400_000);
+        let (y, m, d) = civil_from_days(days);
+        format!(
+            "<{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}.{:03}Z>",
+            rem / 3_600_000,
+            rem / 60_000 % 60,
+            rem / 1000 % 60,
+            rem % 1000
+        )
+    };
+    let note = |s: i64, text: &str, objective: &str| {
+        (
+            s,
+            format!(
+                "{} [Notice] <SHUDEvent_OnNotification> Added notification \"{text}\" [1] to queue. New queue size: 1, MissionId: [{MISSION}], ObjectiveId: [{objective}] [Team_CoreGameplayFeatures][Missions][Comms]",
+                stamp(s)
+            ),
+        )
+    };
+    let stop = |s: i64, pickup: bool, place: &str, code: &str, n: u32| {
+        (
+            s,
+            format!(
+                "{} [Notice] <CreateHaulingObjectiveHandler> {} created - [Cient] sourcename: HaulCargo_AtoB_Mock, missionId: {MISSION}, locationName: {place} [{code}], locationHash: 1, locationSuperGUID: x, objectiveId: mock_{n}, objectiveTokenDebugName: Hauling [Team_MissionFeatures][Missions]",
+                stamp(s),
+                if pickup { "Pick" } else { "Dropoff" }
+            ),
+        )
+    };
+    vec![
+        stop(4, true, "Port Tressler", "RestStop_Stanton_4_PortTressler", 0),
+        stop(4, false, "Everus Harbor", "RestStop_Stanton_1_EverusHarbor", 0),
+        note(5, "Contract Accepted:  Mock delivery: medical supplies <EM4>[100 Rep]</EM4>: ", ""),
+        note(5, "New Objective: Deliver 2 boxes to Everus Harbor: ", "mock_0"),
+        note(124, "Objective Complete: Deliver 2 boxes to Everus Harbor: ", "mock_0"),
+        note(124, "Contract Complete: Mock delivery: medical supplies <EM4>[100 Rep]</EM4>: ", ""),
+    ]
+}
+
+/// The date for a count of days since 1970-01-01 (Howard Hinnant's algorithm).
+fn civil_from_days(z: i64) -> (i64, i64, i64) {
+    let z = z + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (yoe + era * 400 + i64::from(m <= 2), m, d)
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::*;
