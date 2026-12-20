@@ -41,6 +41,16 @@ pub const HOTKEY_ACTIONS: &[HotkeyAction] = &[
         label: "Streamer mode (hide location, money and names)",
         default: "Ctrl+Shift+F8",
     },
+    HotkeyAction {
+        id: "notes",
+        label: "Show or hide notes and checklists",
+        default: "Ctrl+Shift+F7",
+    },
+    HotkeyAction {
+        id: "tickNote",
+        label: "Tick the next checklist item",
+        default: "Ctrl+Shift+F6",
+    },
 ];
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -62,6 +72,8 @@ pub struct Settings {
     pub alert_only: bool,
     /// Hide location, balance and names.
     pub streamer_mode: bool,
+    /// The notes and checklists panel, in every context.
+    pub show_notes: bool,
     /// Keep the overlay out of screenshots and recordings (Windows 10 2004 or later).
     pub hide_from_capture: bool,
     /// Start with Windows.
@@ -92,6 +104,7 @@ impl Default for Settings {
             ship_colors: BTreeMap::new(),
             alert_only: false,
             streamer_mode: false,
+            show_notes: false,
             hide_from_capture: false,
             autostart: false,
             follow_game: true,

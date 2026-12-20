@@ -702,3 +702,142 @@ body.interact .title-card[hidden] {
   font-size: 12px;
   color: var(--hud-dim);
 }
+
+/* ---------- Notes, checklists and timers ---------- */
+
+.notes,
+.timers {
+  min-width: 240px;
+  max-width: 340px;
+}
+
+.notes-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--hud-dim);
+}
+
+.note-list,
+.timer-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.note {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.note-box {
+  width: 9px;
+  height: 9px;
+  border: 1px solid color-mix(in srgb, var(--hud) 85%, transparent);
+  transform: rotate(45deg);
+}
+
+.note.done .note-box {
+  background: color-mix(in srgb, var(--hud) 85%, transparent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--hud) 55%, transparent);
+}
+
+.note.done .note-text {
+  color: var(--muted, #7f9aa8);
+  text-decoration: line-through;
+}
+
+.timer {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.timer-left {
+  font-size: 18px;
+  color: var(--hud);
+}
+
+.timer.ready .timer-left {
+  color: var(--ok, #4dffa6);
+  animation: ready-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ready-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.note-remove,
+.edit-row {
+  display: none;
+}
+
+body.interact .note-remove {
+  display: inline;
+  background: none;
+  border: 0;
+  color: var(--muted, #7f9aa8);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+body.interact .note-remove:hover {
+  color: #ff5a5a;
+}
+
+body.interact .note {
+  cursor: pointer;
+}
+
+body.interact .edit-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.edit-field {
+  flex: 1;
+  min-width: 0;
+  background: rgba(5, 11, 16, 0.75);
+  border: 1px solid color-mix(in srgb, var(--hud) 35%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 4px 8px;
+  outline: none;
+}
+
+.edit-field.short {
+  flex: 0 0 74px;
+  font-family: var(--mono);
+}
+
+.edit-field:focus {
+  border-color: var(--hud);
+}
+
+.edit-field.bad {
+  border-color: #ffb03a;
+}
+
+.edit-btn {
+  background: color-mix(in srgb, var(--hud) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud) 45%, transparent);
+  color: var(--hud);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  cursor: pointer;
+}

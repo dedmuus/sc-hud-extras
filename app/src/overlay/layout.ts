@@ -35,6 +35,8 @@ export const DEFAULTS: PanelPositions = {
   perf: { x: 3, y: 1.5 },
   vitals: { x: 3, y: 40 },
   contract: { x: 3, y: 56 },
+  notes: { x: 3, y: 70 },
+  timers: { x: 74, y: 78 },
 };
 
 /** Brief top-middle items: allowed in the middle of the top edge, so exempt from the centre rule. */

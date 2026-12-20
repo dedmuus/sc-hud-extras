@@ -56,6 +56,29 @@
         <div class="contract-progress" id="contract-progress"></div>
       </section>
 
+      <!-- Notes and checklists: left side, own toggle, every context. -->
+      <section class="panel notes" data-panel="notes" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <header class="contract-head"><span class="tag">Notes</span><span class="notes-count" id="notes-count"></span></header>
+        <ul class="note-list" id="note-list"></ul>
+        <form class="edit-row" id="note-form" autocomplete="off">
+          <input class="edit-field" id="note-input" placeholder="Add a note or checklist item, Enter" maxlength="120" />
+          <button type="button" class="edit-btn" id="note-clear">Clear ticked</button>
+        </form>
+      </section>
+
+      <!-- Timers (refinery jobs): right side, low. -->
+      <section class="panel timers" data-panel="timers" hidden>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <header class="contract-head"><span class="tag">Timers</span></header>
+        <ul class="timer-list" id="timer-list"></ul>
+        <form class="edit-row" id="timer-form" autocomplete="off">
+          <input class="edit-field" id="timer-label" placeholder="Refinery job" maxlength="40" />
+          <input class="edit-field short" id="timer-length" placeholder="4h 12m" maxlength="12" />
+          <button type="submit" class="edit-btn">Add</button>
+        </form>
+      </section>
+
       <!-- Alerts: right side, above the quantum panel. -->
       <section class="panel alerts lvl-caution" data-panel="alerts" hidden>
         <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>

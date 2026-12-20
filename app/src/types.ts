@@ -136,6 +136,7 @@ export interface HudPayload {
   showLocation: boolean;
   showPerf: boolean;
   showArrivalTitle: boolean;
+  showNotes: boolean;
 }
 
 export type VitalsMode = "off" | "low" | "always";
@@ -159,6 +160,7 @@ export interface Settings {
   showLocation: boolean;
   showPerf: boolean;
   showArrivalTitle: boolean;
+  showNotes: boolean;
 }
 
 export interface HotkeyAction {

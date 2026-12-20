@@ -232,6 +232,10 @@ pub fn apply_hotkeys(app: &AppHandle, settings: &Settings) -> Vec<settings::Hotk
                 "interact" => toggle_interact(app),
                 "hideAll" => toggle_hidden(app),
                 "alertOnly" => toggle_setting(app, |s| s.alert_only = !s.alert_only),
+                "notes" => toggle_setting(app, |s| s.show_notes = !s.show_notes),
+                "tickNote" => {
+                    let _ = app.emit_to(OVERLAY, "notes-tick", ());
+                }
                 "streamer" => toggle_setting(app, |s| s.streamer_mode = !s.streamer_mode),
                 _ => {}
             }
@@ -259,13 +263,14 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
     let interact = MenuItemBuilder::with_id("interact", "Interact mode").build(app)?;
     let hide = MenuItemBuilder::with_id("hide", "Hide / show overlay").build(app)?;
     let alert_only = MenuItemBuilder::with_id("alert_only", "Alert-only mode").build(app)?;
+    let notes = MenuItemBuilder::with_id("notes", "Notes and checklists").build(app)?;
     let streamer = MenuItemBuilder::with_id("streamer", "Streamer mode").build(app)?;
     let reset = MenuItemBuilder::with_id("reset_layout", "Reset panel positions").build(app)?;
     let reconnect_label = if mock { "Replay mock scenario" } else { "Reconnect to game" };
     let reconnect = MenuItemBuilder::with_id("reconnect", reconnect_label).build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
     let menu = MenuBuilder::new(app)
-        .items(&[&settings, &recap, &interact, &hide, &alert_only, &streamer, &reset, &reconnect])
+        .items(&[&settings, &recap, &interact, &hide, &alert_only, &notes, &streamer, &reset, &reconnect])
         .separator()
         .item(&quit)
         .build()?;
@@ -278,6 +283,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
             "interact" => toggle_interact(app),
             "hide" => toggle_hidden(app),
             "alert_only" => toggle_setting(app, |s| s.alert_only = !s.alert_only),
+            "notes" => toggle_setting(app, |s| s.show_notes = !s.show_notes),
             "streamer" => toggle_setting(app, |s| s.streamer_mode = !s.streamer_mode),
             "reset_layout" => {
                 let _ = app.emit("layout-reset", ());

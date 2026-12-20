@@ -16,9 +16,10 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 
 ## Status
 
-**Current milestone:** M4 Session and logs (next up).
+**Current milestone:** M5 Hauling mode (next up).
 
 ### Done
+- M4: Game.log reader (`hud-core/gamelog.rs`, app `logwatch.rs`, mock replays `scenario::log_lines()`), session tracker (`session.rs`, in HudCore), session JSON saved in app data `sessions/` when the game closes, recap window (`recap.html`, tray "Session recap…"), all-time playtime from logs (`playtime.rs`), notes/checklists panel (hotkeys Ctrl+Shift+F7 toggle, Ctrl+Shift+F6 tick next, edit in interact mode, store notes.json), manual refinery timers (same store). Checklist section 10.
 - M1: overlay window, interact/hide hotkeys, tray, telemetry connection with passphrase auto-read, quantum panel, on-foot QT latch, arrival banner, settings window.
 - Settings window restyle (frameless, HUD style). Moose likes it: use this style for every window.
 - M2: per-context layouts (`app/src/overlay/layout.ts`, centre-third rule + sideways nudge), ship colours (`hud-core/theme.rs` + per-ship picks), alerts (`alerts.rs`, levels info/good/caution/danger) and alert-only mode, toasts (`events.rs`), streamer mode (`HudSnapshot::redact`) + hide from capture, single instance, autostart, show/hide with StarCitizen.exe and the exclusive-fullscreen hint (`app/src-tauri/src/watch.rs`). Frontend tests: `npm test` in `app/` (vitest).
@@ -27,16 +28,17 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 - M3: vitals strip (off/low/always), range warnings (`hud-core/panels.rs` RangeTracker + `rates.rs`), helmet-off warning, contract card with deadline steps, location line, performance strip (debug info), arrival title (top middle, brief), memory warning (watch.rs working set). Frontend panels in `app/src/overlay/panels.ts`.
 
 ### Half-done
-- M4 core (committed): `hud-core/src/gamelog.rs` (Game.log line parser for contract accepted/complete/failed, EndMission, objectives, hauling pick/drop stops, quantum arrival, Transaction Complete, Awarded aUEC; `LogTail` read-only follower that notices a new log) and `hud-core/src/session.rs` (`SessionTracker`: earnings split contracts/trading/refinery/upkeep/other by matching wallet changes to log lines within 20 s, deaths, downs, jumps, contract counts, time per activity; `peek()` / `finish()` give a `Recap`). `EventTracker::take_fresh()` added for it. Not yet wired into HudCore or the app.
-- Findings from Moose's logs (read-only): Game.log is in the channel folder (LIVE\Game.log); old logs in LIVE\logbackups (2000+ files since Mar 2025). No refinery lines in any log, so the refinery timer must be manual entry. No death line found; deaths come from telemetry ActorDead.
+- Nothing half-done. M4 finished (see Done).
+- Findings from Moose's logs (read-only): Game.log is in the channel folder (LIVE\Game.log); old logs in LIVE\logbackups (2000+ files since Mar 2025). No refinery lines in any log, so the refinery timer is manual. No death line found; deaths come from telemetry ActorDead.
 
 ### Next step
-1. HudCore: own a SessionTracker; in absorb() call session.frame(now, session::activity(context, ops-mode), balance) and session.toasts(&events.take_fresh(), now); add `log_line(&LogLine)` that feeds session.log and keeps accepted contracts for M5.
-2. App: `logwatch.rs` thread, poll LogTail every 1 s on <channel root>\Game.log (expose a public channel-root finder from passphrase.rs); in mock, feed fake log lines from a new `scenario::log_lines()` (contract accepted ~10 s, Contract Complete ~124 s, Transaction).
-3. playtime.rs: total of first-to-last timestamp per file in logbackups + Game.log ("since <first date>").
-4. Session save as JSON under app data `sessions/`; recap window (recap.html, same frameless HUD style) opened when the game exits and from the tray; the wallet shows only there.
-5. Notes/checklists panel (own toggle hotkey, tick-next hotkey, edit in interact mode, plugin-store notes.json) and manual refinery timers (absolute end time, persisted).
-6. Checklist section 10, progress, commit, M4 report. Then M5, M6.
+M5 Hauling mode, in this order:
+1. hud-core `hauling.rs`: build contracts from LogEvent (ContractAccepted + HaulingStop lines; HaulingStop lines carry missionId 0000…, so link stops to contracts by the GUID inside objectiveId `d_<hash>_<guid>_<n>_<i>` and by time near Contract Accepted). Merge stops by place code, order route (pick-ups before their drop-offs), auto-tick a stop when the player's location path contains the place and the objective completes (ObjectiveCompleted lines / ContractCompleted). Next-stop and wrong-destination hint (quantum destination not the next stop). Run profit and aUEC/hour from the session's contract earnings since hauling started.
+2. Settings: haulingMode (off), haulingAuto (auto on with a hauling contract), hotkey "hauling" Ctrl+Shift+F5, tray item.
+3. Overlay hauling panel (right side) with stop checklist, cargo letters/colours per contract.
+4. Hold plan: needs CargoPlan MIT ship data; check licence, vendor with notices. UEX prices: off by default, internet-permission prompt. Nearest refuel/repair: StarBreaker (MIT) star-map extraction from Data.p4k, read-only into the app's own folder.
+5. Mock scenario hauling lines (scenario::log_lines already has two stops), tests, checklist section 11, commit, report.
+Then M6 phone companion.
 
 ### Milestones left
 - M4 Session and logs: Game.log watcher; session log; recap (with all-time playtime); refinery timer; notes and checklists.

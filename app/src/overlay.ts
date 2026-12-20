@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { BRIEF_PANELS, GROUP_LABELS, Layouts, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
 import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, type SettingsPayload } from "./types";
+import { Notes } from "./overlay/notes";
 import { renderContract, renderLocation, renderPerf, renderTitle, renderVitals } from "./overlay/panels";
 
 const POLL_MS = 100;
@@ -14,6 +15,7 @@ const panels = new Map<string, HTMLElement>();
 document.querySelectorAll<HTMLElement>("[data-panel]").forEach((el) => panels.set(el.dataset.panel!, el));
 
 const layouts = new Layouts();
+const notes = new Notes();
 let group: LayoutGroup = "foot";
 let interact = false;
 
@@ -154,6 +156,8 @@ function render(payload: HudPayload) {
   show("toasts", toasts.length > 0);
 
   show("hint", payload.fullscreenHint);
+  show("notes", payload.showNotes && (!alertOnly || interact));
+  show("timers", notes.renderTimers(Date.now()) || interact);
 
   const onFoot = snap.context === "on_foot" || snap.context === "eva";
   show("vitals", renderVitals(snap.vitals, onFoot ? payload.vitalsMode : "off", alertOnly));
@@ -207,6 +211,7 @@ function rectOf(el: HTMLElement): Rect {
 function setInteract(on: boolean) {
   interact = on;
   document.body.classList.toggle("interact", on);
+  if (!on && document.activeElement instanceof HTMLElement) document.activeElement.blur();
   $("interact-bar").hidden = !on;
   // Show sample text in empty panels so they can be placed.
   if (on) {
@@ -256,6 +261,7 @@ function enableDragging() {
   for (const [name, el] of panels) {
     el.addEventListener("pointerdown", (down) => {
       if (!interact || down.button !== 0) return;
+      if ((down.target as HTMLElement).closest("input, button, form, li")) return;
       down.preventDefault();
       el.setPointerCapture(down.pointerId);
       el.classList.add("dragging");
@@ -308,6 +314,8 @@ function applySettings(settings: Settings) {
 
 async function main() {
   await layouts.load();
+  await notes.load();
+  await listen("notes-tick", () => void notes.tickNext());
   applyLayout();
   enableDragging();
 

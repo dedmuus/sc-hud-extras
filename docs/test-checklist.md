@@ -320,3 +320,37 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** orange "Star Citizen uses N GB of M GB · restart when you can" within a few seconds. Set it back to 75% (or 0 to turn it off).
 - [ ] pass [ ] fail
   Notes:
+
+## 10. Session, Game.log, recap, notes, timers
+
+### 10.1 Notes and checklists (quickest)
+- **Steps:** press Ctrl+Shift+F7 (or tray > Notes and checklists). Press Ctrl+Shift+O, type "Refuel" in the Notes box and press Enter, add "Buy medpens". Press Ctrl+Shift+O to go back to the game, then press Ctrl+Shift+F6.
+- **Expected:** the Notes panel shows on the left in every context. Ctrl+Shift+F6 ticks "Refuel" (struck through, 1/2). In interact mode a click ticks or unticks, × removes, "Clear ticked" removes ticked items. The notes are still there after restarting the app.
+- [ ] pass [ ] fail
+  Notes:
+
+### 10.2 Refinery timer
+- **Steps:** at a refinery terminal, start a job. Press Ctrl+Shift+O and in Timers type a name and the time the terminal shows (for example "4h 12m", "35m" or "1:20"), then Add.
+- **Expected:** the countdown shows bottom right and survives an app restart; at zero it shows a pulsing green "Ready". × removes it.
+- **Note:** the game writes nothing about refinery jobs to Game.log or telemetry, so this timer is entered by hand.
+- [ ] pass [ ] fail
+  Notes:
+
+### 10.3 Session recap (VERIFY)
+- **Steps:** play at least a minute (complete a contract, buy or sell at a commodity terminal, refuel), then close the game.
+- **Expected:** the Session recap window opens: net aUEC split into contracts, trading, upkeep and other, the wallet start and end, contracts done/failed/abandoned, quantum jumps, downs, deaths, time per activity and all-time playtime. Tray > Session recap… opens it any time (during play it shows the session so far).
+- **VERIFY:** contract payouts land in Contracts (the "Contract Complete" log line comes near the payment) and terminal trades in Trading (needs a "Transaction Complete" line in Game.log). Anything unexplained shows as Upkeep (spent) or Other (earned).
+- **VERIFY:** deaths count from telemetry (ActorDead); quantum jumps count arrivals.
+- [ ] pass [ ] fail
+  Notes:
+
+### 10.4 All-time playtime (VERIFY)
+- **Expected:** the recap's last panel shows hours played and "N sessions in the game's own logs, since <date>".
+- **VERIFY:** the total looks believable. It adds up first-to-last time of each log in LIVE\logbackups plus Game.log, so play before the oldest kept log is missing.
+- [ ] pass [ ] fail
+  Notes:
+
+### 10.5 Saved sessions
+- **Expected:** after a recap, a file `session-<number>.json` is in `%APPDATA%\<app id>\sessions`. Sessions under a minute aren't saved.
+- [ ] pass [ ] fail
+  Notes:
