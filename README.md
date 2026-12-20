@@ -21,6 +21,10 @@ Live version of the capabilities doc (editable, commentable): https://claude.ai/
 
 ## Run it
 
+Easiest: double-click **`Start SC HUD.cmd`** in the project folder (or **`Start SC HUD (mock).cmd`** to try it with a fake game). The first start compiles for a few minutes; later starts take seconds. Keep the black window open while you play; closing it stops the overlay.
+
+From a terminal instead:
+
 Needs Rust (MSVC toolchain), Node.js and `protoc` on PATH (`winget install --id Google.Protobuf -e`).
 
 ```powershell
