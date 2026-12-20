@@ -513,8 +513,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 16.3 No fuel warning while the engines are off
 - **Steps:** sit in a ship that is powered off. Then power it on.
 - **Expected:** while it's off, no fuel values and no "Fuel" or "Quantum fuel" warning. After power-on, fuel shows; a low-fuel warning can appear only after about 5 seconds, and only if the tank really is low.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20, Moose in the Corsair: "It's fixed." (Reactor on, engines off reads 0% fuel; now gated on the engines.)
 
 ### 16.4 Numpad 0 closes interact mode
 - **Steps:** in game press Numpad 0, wait, press Numpad 0 again.
