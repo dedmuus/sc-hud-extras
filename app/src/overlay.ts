@@ -39,10 +39,6 @@ function formatEta(seconds: number | null): string {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
 
-function formatClock(date: Date): string {
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-}
-
 function setText(id: string, text: string) {
   const el = $(id);
   if (el.textContent !== text) el.textContent = text;
@@ -114,10 +110,6 @@ function render(payload: HudPayload) {
     setText("qt-phase", live.phase === "aligning" ? "Aligning" : "Traveling");
     setText("qt-dest", live.destination);
     setText("qt-eta", formatEta(live.etaSeconds));
-    setText(
-      "qt-arrive",
-      live.etaSeconds != null ? formatClock(new Date(Date.now() + live.etaSeconds * 1000)) : "--:--:--",
-    );
     setText("qt-dist", snap.distanceText ?? "---");
     const aligning = live.phase === "aligning";
     $("qt-bar").hidden = !aligning;
@@ -378,7 +370,6 @@ function fillSample(name: string) {
   if (name === "quantum") {
     setText("qt-dest", "Destination");
     setText("qt-eta", "1:23");
-    setText("qt-arrive", formatClock(new Date(Date.now() + 83_000)));
     setText("qt-dist", "16.6 Gm");
   } else if (name === "hauling") {
     setText("haul-next", "Next stop");
