@@ -510,7 +510,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - [x] pass [ ] fail
   Notes: 2026-12-20: no frame or white strip after the style fixes.
 
-### 16.3 No fuel warning in a ship that is switched off
+### 16.3 No fuel warning while the engines are off
 - **Steps:** sit in a ship that is powered off. Then power it on.
 - **Expected:** while it's off, no fuel values and no "Fuel" or "Quantum fuel" warning. After power-on, fuel shows; a low-fuel warning can appear only after about 5 seconds, and only if the tank really is low.
 - [ ] pass [ ] fail

@@ -308,7 +308,7 @@ pub struct RangeView {
     pub settling: bool,
 }
 
-/// Seconds after the ship powers on before fuel alerts may show.
+/// Seconds after the engines come on before fuel alerts may show.
 pub const POWER_SETTLE_S: f64 = 5.0;
 
 #[derive(Debug)]
@@ -318,7 +318,7 @@ pub struct RangeTracker {
     oxygen: RateTracker,
     last_remaining: Option<f64>,
     travelled: f64,
-    /// When the ship's powerplants came on (seconds), while they stay on.
+    /// When the ship's engines came on (seconds), while they stay on.
     powered_since: Option<f64>,
     view: RangeView,
 }
@@ -348,9 +348,9 @@ impl RangeTracker {
         let instruments = vehicle
             .and_then(|v| v.flight.as_ref())
             .and_then(|f| f.instruments.as_ref());
-        // A ship that is switched off reads empty tanks: show no fuel at all until it powers on.
-        // Without power data (older builds), treat the ship as on.
-        let powered = vehicle.and_then(|v| v.power.as_ref()).is_none_or(|p| p.powerplants);
+        // A ship whose engines are off reads empty tanks (even with the reactor on): show no fuel
+        // at all until the engines run. Without power data (older builds), treat them as on.
+        let powered = vehicle.and_then(|v| v.power.as_ref()).is_none_or(|p| p.powerplants && p.engines);
         if powered && instruments.is_some() {
             let since = *self.powered_since.get_or_insert(t);
             view.settling = t - since < POWER_SETTLE_S;
@@ -613,7 +613,7 @@ mod tests {
     fn powered(on: bool) -> TelemetryStreamResponse {
         let mut f = ship(0.0, 0.0, 0.0);
         if let Some(state) = f.vehicle.as_mut().and_then(|v| v.state.as_mut()) {
-            state.power = Some(sc_telemetry_proto::v1::VehiclePowerState { powerplants: on, ..Default::default() });
+            state.power = Some(sc_telemetry_proto::v1::VehiclePowerState { powerplants: true, engines: on, ..Default::default() });
         }
         f
     }
@@ -622,7 +622,7 @@ mod tests {
     fn no_fuel_alerts_while_the_ship_is_off_or_just_powered_on() {
         let mut r = RangeTracker::default();
         r.update(&powered(false), 0);
-        assert_eq!(r.view().fuel, None, "a ship that is off shows no fuel");
+        assert_eq!(r.view().fuel, None, "engines off (reactor on) shows no fuel");
         assert!(r.alerts(40.0).is_empty());
         r.update(&powered(true), 10_000);
         r.update(&powered(true), 13_000);
