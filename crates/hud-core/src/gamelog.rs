@@ -19,7 +19,7 @@ pub enum LogEvent {
     /// The mission ended for the player: `Complete`, `Fail` or `Abandon`.
     MissionEnded { mission: String, outcome: String },
     NewObjective { mission: String, objective: String, text: String },
-    ObjectiveCompleted { mission: String, text: String },
+    ObjectiveCompleted { mission: String, objective: String, text: String },
     /// A cargo pick-up or drop-off for a hauling contract.
     HaulingStop {
         pickup: bool,
@@ -80,7 +80,11 @@ fn notification(text: &str, line: &str) -> Option<LogEvent> {
             objective: between(line, "ObjectiveId: [", "]").unwrap_or_default().to_owned(),
             text: title,
         },
-        "Objective Complete" => LogEvent::ObjectiveCompleted { mission, text: title },
+        "Objective Complete" => LogEvent::ObjectiveCompleted {
+            mission,
+            objective: between(line, "ObjectiveId: [", "]").unwrap_or_default().to_owned(),
+            text: title,
+        },
         "Incapacitated" => LogEvent::Incapacitated,
         "Transaction Complete" => LogEvent::Transaction,
         "Crime Committed" | "CrimeStat Rating Increased" => LogEvent::CrimeCommitted,

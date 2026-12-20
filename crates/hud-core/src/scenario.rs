@@ -335,9 +335,10 @@ pub fn log_lines() -> Vec<(i64, String)> {
         (
             s,
             format!(
-                "{} [Notice] <CreateHaulingObjectiveHandler> {} created - [Cient] sourcename: HaulCargo_AtoB_Mock, missionId: {MISSION}, locationName: {place} [{code}], locationHash: 1, locationSuperGUID: x, objectiveId: mock_{n}, objectiveTokenDebugName: Hauling [Team_MissionFeatures][Missions]",
+                "{} [Notice] <CreateHaulingObjectiveHandler> {} created - [Cient] sourcename: HaulCargo_AtoB_Mock, missionId: {MISSION}, locationName: {place} [{code}], locationHash: 1, locationSuperGUID: x, objectiveId: d_1_mockcargo_{}_{n}, objectiveTokenDebugName: Hauling [Team_MissionFeatures][Missions]",
                 stamp(s),
-                if pickup { "Pick" } else { "Dropoff" }
+                if pickup { "Pick" } else { "Dropoff" },
+                if pickup { "-1" } else { "0" }
             ),
         )
     };
@@ -345,8 +346,8 @@ pub fn log_lines() -> Vec<(i64, String)> {
         stop(4, true, "Port Tressler", "RestStop_Stanton_4_PortTressler", 0),
         stop(4, false, "Everus Harbor", "RestStop_Stanton_1_EverusHarbor", 0),
         note(5, "Contract Accepted:  Mock delivery: medical supplies <EM4>[100 Rep]</EM4>: ", ""),
-        note(5, "New Objective: Deliver 2 boxes to Everus Harbor: ", "mock_0"),
-        note(124, "Objective Complete: Deliver 2 boxes to Everus Harbor: ", "mock_0"),
+        note(5, "New Objective: Deliver 0/2 SCU of Medical Supplies to Everus Harbor: ", "dropoff_mockcargo_0"),
+        note(124, "Objective Complete: Deliver 2/2 SCU of Medical Supplies to Everus Harbor: ", "dropoff_mockcargo_0"),
         note(124, "Contract Complete: Mock delivery: medical supplies <EM4>[100 Rep]</EM4>: ", ""),
     ]
 }

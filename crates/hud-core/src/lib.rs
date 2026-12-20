@@ -7,6 +7,7 @@ pub mod alerts;
 pub mod context;
 pub mod events;
 pub mod gamelog;
+pub mod hauling;
 pub mod panels;
 pub mod playtime;
 pub mod passphrase;
@@ -55,6 +56,8 @@ pub struct HudSnapshot {
     pub perf: Option<PerfView>,
     pub title: Option<TitleView>,
     pub ranges: RangeView,
+    /// Hauling contracts merged into stops, while any are accepted.
+    pub hauling: Option<hauling::HaulingView>,
     /// Game time of the newest frame, in ms since the Unix epoch.
     pub game_time_ms: i64,
 }
@@ -79,6 +82,10 @@ pub struct HudCore {
     ranges: RangeTracker,
     range_warn_percent: f32,
     session: session::SessionTracker,
+    hauling: hauling::HaulingTracker,
+    /// Contract payouts minus upkeep when the hauling run began.
+    run_baseline: i64,
+    last_next_stop: Option<String>,
 }
 
 impl Default for HudCore {
@@ -101,6 +108,9 @@ impl Default for HudCore {
             ranges: RangeTracker::default(),
             range_warn_percent: 40.0,
             session: session::SessionTracker::default(),
+            hauling: hauling::HaulingTracker::default(),
+            run_baseline: 0,
+            last_next_stop: None,
         }
     }
 }
@@ -152,6 +162,18 @@ impl HudCore {
         self.session.frame(now, session::activity(context, ops), balance);
         let fresh = self.events.take_fresh();
         self.session.toasts(&fresh, now);
+        self.hauling.location(&self.location);
+        if self.hauling.mark_run_start(now) {
+            self.run_baseline = run_money(&self.session.peek());
+        }
+        let next = self.hauling.view(&self.location).and_then(|v| v.next);
+        if next != self.last_next_stop {
+            if let (Some(_), Some(place)) = (&self.last_next_stop, &next) {
+                self.events
+                    .notify(now, events::ToastKind::NextStop, alerts::Level::Good, format!("Next stop: {place}"));
+            }
+            self.last_next_stop = next;
+        }
         // Alerts need only the vehicle part of the frame.
         self.alerts_frame = Some(TelemetryStreamResponse {
             vehicle: frame.vehicle.clone(),
@@ -177,6 +199,19 @@ impl HudCore {
     /// A line from the game log.
     pub fn log_line(&mut self, line: &gamelog::LogLine) {
         self.session.log(line.time_ms, &line.event);
+        self.hauling.log(&line.event);
+    }
+
+    fn hauling_view(&self) -> Option<hauling::HaulingView> {
+        let mut view = self.hauling.view(&self.location)?;
+        if let Some(start) = self.hauling.run_started_ms() {
+            view.profit = run_money(&self.session.peek()) - self.run_baseline;
+            view.run_ms = (self.quantum.now_ms() - start).max(0);
+            if view.run_ms >= 5 * 60_000 {
+                view.per_hour = Some(view.profit as f64 / (view.run_ms as f64 / 3_600_000.0));
+            }
+        }
+        Some(view)
     }
 
     /// The session so far.
@@ -211,6 +246,20 @@ impl HudCore {
                 });
             }
         }
+        let hauling = self.hauling_view();
+        if let (Some(view), Some(q)) = (&hauling, &quantum) {
+            let open = view.stops.iter().filter(|s| !s.done);
+            let to_stop = open.clone().any(|s| hauling::same_place(&s.place, &q.destination));
+            if !to_stop && !q.destination.is_empty() {
+                if let Some(next) = &view.next {
+                    alerts.push(Alert {
+                        id: alerts::AlertId::WrongDestination,
+                        level: alerts::Level::Caution,
+                        text: format!("Heading to {} · next stop is {next}", q.destination),
+                    });
+                }
+            }
+        }
         alerts.sort_by_key(|a| std::cmp::Reverse(a.level));
         HudSnapshot {
             alerts,
@@ -222,6 +271,7 @@ impl HudCore {
             perf: self.perf.clone(),
             title: self.title.view().cloned(),
             ranges: self.ranges.view().clone(),
+            hauling,
             context: self.context,
             operator_mode: self.operator_mode,
             location: self.location.clone(),
@@ -234,6 +284,14 @@ impl HudCore {
             game_time_ms: self.quantum.now_ms(),
         }
     }
+}
+
+/// Contract payouts plus upkeep (negative): the money a hauling run makes.
+fn run_money(recap: &session::Recap) -> i64 {
+    [session::Earning::Contracts, session::Earning::Upkeep]
+        .iter()
+        .filter_map(|k| recap.earnings.get(k))
+        .sum()
 }
 
 impl HudSnapshot {
@@ -264,10 +322,20 @@ impl HudSnapshot {
             contract.objective = None;
             contract.giver.clear();
         }
+        if let Some(h) = self.hauling.as_mut() {
+            for (i, stop) in h.stops.iter_mut().enumerate() {
+                if h.next.as_deref() == Some(stop.place.as_str()) {
+                    h.next = Some(format!("Stop {}", i + 1));
+                }
+                stop.place = format!("Stop {}", i + 1);
+            }
+        }
+        self.alerts.retain(|a| a.id != alerts::AlertId::WrongDestination);
         for toast in &mut self.toasts {
             match toast.kind {
                 events::ToastKind::Jurisdiction => toast.text = "Entered a new jurisdiction".into(),
                 events::ToastKind::QuantumArrival => toast.text = "Arrived".into(),
+                events::ToastKind::NextStop => toast.text = "Next stop".into(),
                 _ => {}
             }
         }
@@ -298,14 +366,26 @@ mod tests {
     fn mock_session_recap() {
         let mut core = HudCore::default();
         let mut lines = scenario::log_lines().into_iter().peekable();
+        let mut saw_hauling = false;
         for (i, frame) in scenario::quantum_seat_leave().iter().enumerate() {
             core.absorb(frame, 0);
             let t = i as i64 * scenario::FRAME_MS / 1000;
+            if t == 60 {
+                let snap = core.snapshot();
+                let view = snap.hauling.expect("hauling contract");
+                assert_eq!(view.next.as_deref(), Some("Everus Harbor"));
+                assert_eq!(view.contracts[0].scu, 2);
+                assert!(snap.alerts.iter().all(|a| a.id != alerts::AlertId::WrongDestination));
+                saw_hauling = true;
+            }
             while let Some((_, line)) = lines.next_if(|(s, _)| *s <= t) {
                 let parsed = gamelog::parse(&line).expect("mock lines parse");
                 core.log_line(&parsed);
             }
         }
+        assert!(saw_hauling);
+        let snap = core.snapshot();
+        assert!(snap.hauling.is_none(), "the contract completed");
         let recap = core.finish_session().unwrap();
         assert_eq!(recap.earnings.get(&session::Earning::Contracts), Some(&12_500));
         assert_eq!(recap.contracts_completed, 1);

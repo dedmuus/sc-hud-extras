@@ -24,6 +24,7 @@ pub enum ToastKind {
     CrimeStat,
     Money,
     QuantumArrival,
+    NextStop,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]

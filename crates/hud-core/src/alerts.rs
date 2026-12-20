@@ -28,6 +28,7 @@ pub enum AlertId {
     QuantumFuelLow,
     ContractDeadline,
     MemoryHigh,
+    WrongDestination,
 }
 
 /// Star Citizen's memory use is high: a long session may be leaking. From the process's
