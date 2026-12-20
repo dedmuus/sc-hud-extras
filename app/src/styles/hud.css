@@ -303,6 +303,29 @@ body.interact .panel[hidden] {
   pointer-events: auto;
 }
 
+.shared-tag {
+  display: none;
+}
+
+body.interact .shared-tag {
+  display: inline-block !important;
+  margin-left: 8px;
+  padding: 0 4px;
+  border: 1px solid var(--hud-dim);
+  color: var(--hud);
+  font-family: var(--label);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.interact-bar button.active {
+  border-color: var(--hud);
+  color: var(--hud);
+  background: color-mix(in srgb, var(--hud) 16%, transparent);
+}
+
 body.interact .off-profile {
   display: none !important;
 }
@@ -1008,7 +1031,7 @@ body.interact .edit-row {
 /* ---------- Minimal mode: one short line per panel, no frames ---------- */
 
 .hud:not(.minimal) .mini { display: none; }
-.hud.minimal .has-mini > :not(.mini) { display: none !important; }
+.hud.minimal .has-mini > :not(.mini, .shared-tag) { display: none !important; }
 .hud.minimal .panel {
   padding: 3px 8px;
   border-color: transparent;

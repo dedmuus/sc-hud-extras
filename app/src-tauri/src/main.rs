@@ -236,6 +236,12 @@ fn resume_hotkeys(app: AppHandle, state: tauri::State<'_, AppState>) -> Vec<Hotk
     ui::apply_hotkeys(&app, &settings)
 }
 
+/// The interact bar's Minimal button.
+#[tauri::command]
+fn toggle_minimal(app: AppHandle) {
+    ui::toggle_setting(&app, |s| s.minimal = !s.minimal);
+}
+
 #[tauri::command]
 fn set_interact(app: AppHandle, on: bool) {
     ui::set_interact(&app, on);
@@ -337,6 +343,7 @@ fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             get_hud,
+            toggle_minimal,
             get_settings,
             check_hotkeys,
             save_settings,

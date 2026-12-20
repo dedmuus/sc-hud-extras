@@ -2,7 +2,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { BRIEF_PANELS, GROUP_LABELS, GROUP_ORDER, GROUP_PANELS, Layouts, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
+import { BRIEF_PANELS, GROUP_LABELS, GROUP_ORDER, GROUP_PANELS, Layouts, SHARED_PANELS, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
 import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, type SettingsPayload } from "./types";
 import { Notes } from "./overlay/notes";
 import { renderHauling } from "./overlay/hauling";
@@ -73,7 +73,8 @@ function render(payload: HudPayload) {
   if (hud.style.getPropertyValue("--hud") !== payload.color) hud.style.setProperty("--hud", payload.color);
   hud.classList.toggle("faded", HIDDEN_CONTEXTS.has(snap.context) && !interact);
   hud.classList.toggle("hidden", payload.hidden && !interact);
-  const minimal = payload.minimal && !interact;
+  const minimal = payload.minimal;
+  $("toggle-minimal").classList.toggle("active", minimal);
   hud.classList.toggle("minimal", minimal);
 
   const nowGroup = groupFor(snap.context, snap.operatorMode);
@@ -465,6 +466,14 @@ async function main() {
   });
 
   buildProfiles();
+  // Shared panels say so while editing: moving them moves them in every profile.
+  for (const name of SHARED_PANELS) {
+    const tag = document.createElement("span");
+    tag.className = "shared-tag";
+    tag.textContent = "All profiles";
+    panels.get(name)?.appendChild(tag);
+  }
+  $("toggle-minimal").addEventListener("click", () => void invoke("toggle_minimal"));
   $("done").addEventListener("click", () => void invoke("set_interact", { on: false }));
   // In interact mode the overlay has the keyboard. The keyboard hook normally handles the
   // interact key; if it's off, a bare key like Numpad0 still closes interact mode from here.

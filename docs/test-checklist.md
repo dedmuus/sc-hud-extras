@@ -161,8 +161,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Steps:** sit in ships from two makers (for example a Drake and an RSI ship), then stand up.
 - **Expected:** the overlay takes the maker's colour while seated, and goes back to cyan on foot.
 - **VERIFY:** the telemetry gives the manufacturer or a class name with a maker prefix (Settings > Display > Current ship shows it while seated).
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20, Moose in a Drake Corsair: Drake yellow (after fixing dim colours staying cyan).
 
 ### 5.2 Your own colour for a ship
 - **Steps:** while seated, Settings > Display: pick a colour, "Use for this ship", Save.
@@ -501,14 +501,14 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 16.1 Hotkeys while the game has focus
 - **Steps:** in game (game window in front), press Numpad 0, then Numpad 0 again.
 - **Expected:** interact mode turns on (mouse freed, "Interact" bar), then off with focus back on the game, and the game itself does nothing with the key. Works with NumLock on and off. Numpad 2 (minimal) and Numpad 3 (alert-only) also work in game. Turning off Settings › Hotkeys › "Hotkeys work inside the game" makes them work only outside the game.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20: Numpad 0 opens interact mode in game.
 
 ### 16.2 No window frame
 - **Steps:** enter interact mode.
 - **Expected:** no title bar, close/minimise buttons or border around the screen; only the HUD and the interact bar.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20: no frame or white strip after the style fixes.
 
 ### 16.3 No fuel warning in a ship that is switched off
 - **Steps:** sit in a ship that is powered off. Then power it on.
@@ -519,8 +519,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 16.4 Numpad 0 closes interact mode
 - **Steps:** in game press Numpad 0, wait, press Numpad 0 again.
 - **Expected:** the second press closes interact mode (no need to click Done), with NumLock on or off.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-20: second press returns to the game.
 
 ### 16.5 UEX prices with the built-in token
 - **Steps:** Settings > turn on "Commodity prices (UEX)" > Allow. Stand at a commodity terminal.
@@ -531,5 +531,11 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 16.6 Layout profiles in interact mode
 - **Steps:** sit in the pilot seat, press Numpad 0. Click On foot, then Turret, then Pilot. Drag a panel in Pilot. Press Numpad 0, stand up, press Numpad 0 again.
 - **Expected:** interact mode opens on "Editing PILOT layout" (the dot marks where you are). Each profile shows only its own panels, not all of them stacked. The dragged panel stays put when you're piloting. On foot, interact mode opens on "On foot".
+- [ ] pass [ ] fail
+  Notes:
+
+### 16.7 Shared perf position and Minimal in the interact bar
+- **Steps:** Numpad 0, move the fps/ping line in the Pilot layout, switch to On foot. Click Minimal in the interact bar, click it again.
+- **Expected:** the fps line shows an "All profiles" tag and sits in the same place in every profile. Minimal switches minimal mode on and off (the button lights while on).
 - [ ] pass [ ] fail
   Notes:

@@ -17,6 +17,13 @@ export const GROUP_LABELS: Record<LayoutGroup, string> = {
   ops: "Mining / salvage / scan",
 };
 
+/**
+ * Panels with one position for every situation: they look the same everywhere, so moving
+ * them once should move them in every profile.
+ */
+export const SHARED_PANELS: ReadonlySet<string> = new Set(["perf"]);
+const SHARED_KEY = "all";
+
 export const GROUP_ORDER: LayoutGroup[] = ["foot", "pilot", "crew", "turret", "ops"];
 
 /** Panels shown in every situation. */
@@ -115,13 +122,13 @@ export function groupFor(context: Context, operatorMode: string | null): LayoutG
 
 export class Layouts {
   private store: Store | null = null;
-  private saved: Partial<Record<LayoutGroup, PanelPositions>> = {};
+  private saved: Partial<Record<LayoutGroup | typeof SHARED_KEY, PanelPositions>> = {};
   private base: PanelPositions = { ...DEFAULTS };
 
   async load(): Promise<void> {
     try {
       this.store = await load(STORE_FILE);
-      this.saved = (await this.store.get<Partial<Record<LayoutGroup, PanelPositions>>>(STORE_KEY)) ?? {};
+      this.saved = (await this.store.get<typeof this.saved>(STORE_KEY)) ?? {};
       // Milestone 1 saved one layout for everything: keep it as the base for every group.
       const old = await this.store.get<PanelPositions>(OLD_KEY);
       if (old) this.base = { ...DEFAULTS, ...old };
@@ -132,10 +139,15 @@ export class Layouts {
 
   /** The position of a panel in a group. */
   get(group: LayoutGroup, panel: string): Pos {
+    if (SHARED_PANELS.has(panel) && this.saved[SHARED_KEY]?.[panel]) return this.saved[SHARED_KEY][panel];
     return this.saved[group]?.[panel] ?? GROUP_DEFAULTS[group]?.[panel] ?? this.base[panel] ?? DEFAULTS[panel] ?? { x: 40, y: 40 };
   }
 
   set(group: LayoutGroup, panel: string, pos: Pos): void {
+    if (SHARED_PANELS.has(panel)) {
+      this.saved[SHARED_KEY] = { ...this.saved[SHARED_KEY], [panel]: pos };
+      return;
+    }
     this.saved[group] = { ...this.saved[group], [panel]: pos };
   }
 
