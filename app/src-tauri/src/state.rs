@@ -17,6 +17,8 @@ pub struct AppState {
     pub playtime: Mutex<Option<hud_core::playtime::Playtime>>,
     /// The session that ended last, for the recap window.
     pub last_recap: Mutex<Option<hud_core::session::Recap>>,
+    /// UEX prices, while turned on.
+    pub prices: Mutex<crate::prices::Prices>,
     /// Wakes the connection task: reconnect now (new passphrase, mock replay).
     pub reconnect: Arc<tokio::sync::Notify>,
 }
@@ -47,6 +49,7 @@ impl AppState {
             ui: Mutex::new(UiState::default()),
             playtime: Mutex::new(None),
             last_recap: Mutex::new(None),
+            prices: Mutex::new(crate::prices::Prices::default()),
             reconnect: Arc::new(tokio::sync::Notify::new()),
         }
     }

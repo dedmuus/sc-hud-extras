@@ -727,3 +727,19 @@ body {
 .field[type="number"]::-webkit-inner-spin-button {
   opacity: 0.4;
 }
+
+.consent {
+  border: 1px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.consent-actions {
+  display: flex;
+  gap: 10px;
+}

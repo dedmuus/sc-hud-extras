@@ -112,6 +112,7 @@ async function validate() {
 async function save() {
   draft.manualPassphrase = $<HTMLInputElement>("passphrase").value.trim();
   draft.gameFolder = $<HTMLInputElement>("game-folder").value.trim();
+  draft.uexToken = $<HTMLInputElement>("uex-token").value.trim();
   const status = $("save-status");
   try {
     const warnings = await invoke<HotkeyIssue[]>("save_settings", { settings: draft });
@@ -241,6 +242,8 @@ async function main() {
 
   $<HTMLInputElement>("passphrase").value = draft.manualPassphrase;
   $<HTMLInputElement>("game-folder").value = draft.gameFolder;
+  $<HTMLInputElement>("uex-token").value = draft.uexToken;
+  $<HTMLInputElement>("uex-prices").checked = draft.uexPrices;
   const opacity = $<HTMLInputElement>("opacity");
   opacity.value = String(draft.opacity);
   showOpacity(draft.opacity);
@@ -253,6 +256,26 @@ async function main() {
   renderHotkeys();
   renderToggles();
   renderShipColors();
+  // UEX prices use the internet: ask before turning them on.
+  const uex = $<HTMLInputElement>("uex-prices");
+  uex.addEventListener("change", () => {
+    if (uex.checked) {
+      uex.checked = false;
+      $("uex-consent").hidden = false;
+    } else {
+      draft.uexPrices = false;
+      $("save-status").textContent = "Save to apply.";
+    }
+  });
+  $("uex-allow").addEventListener("click", () => {
+    draft.uexPrices = true;
+    uex.checked = true;
+    $("uex-consent").hidden = true;
+    $("save-status").textContent = "Save to apply.";
+  });
+  $("uex-deny").addEventListener("click", () => {
+    $("uex-consent").hidden = true;
+  });
   for (const [id, key] of TOGGLES) {
     $<HTMLInputElement>(id).addEventListener("change", (e) => {
       (draft[key] as boolean) = (e.target as HTMLInputElement).checked;

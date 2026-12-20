@@ -11,6 +11,7 @@ mod state;
 mod telemetry;
 mod ui;
 mod logwatch;
+mod prices;
 mod watch;
 
 use std::path::PathBuf;
@@ -46,6 +47,9 @@ struct HudPayload {
     show_notes: bool,
     hauling_mode: bool,
     hauling_auto: bool,
+    /// Best trades from the terminal here (UEX), when turned on.
+    trade: Option<hud_core::trade::TradeView>,
+    uex_error: Option<String>,
 }
 
 #[tauri::command]
@@ -67,6 +71,15 @@ fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
     }
     let overrides = ship_colors.into_iter().collect();
     let color = theme::color_for(hud.ship.as_ref(), follow_ship, &overrides);
+    let (trade, uex_error) = if settings.uex_prices {
+        let prices = lock(&state.prices);
+        let trade = hud_core::trade::ideas_here(&prices.rows, &hud.location, 3)
+            .map(|t| hud_core::trade::TradeView { fetched_ms: prices.fetched_ms, ..t });
+        // Terminal names give the location away.
+        (trade.filter(|_| !streamer), prices.error.clone())
+    } else {
+        (None, None)
+    };
     if streamer {
         hud.redact();
     }
@@ -89,6 +102,8 @@ fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
         show_notes: settings.show_notes,
         hauling_mode: settings.hauling_mode,
         hauling_auto: settings.hauling_auto,
+        trade,
+        uex_error,
     }
 }
 
@@ -319,6 +334,7 @@ fn main() {
             ui::apply_capture(&handle, settings.hide_from_capture);
             watch::start(handle.clone());
             logwatch::start(handle.clone());
+            prices::start(handle.clone());
             if open_settings_at_start {
                 ui::open_settings(&handle);
             }

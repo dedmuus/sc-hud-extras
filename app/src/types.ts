@@ -140,6 +140,8 @@ export interface HudPayload {
   showNotes: boolean;
   haulingMode: boolean;
   haulingAuto: boolean;
+  trade: TradeView | null;
+  uexError: string | null;
 }
 
 export type VitalsMode = "off" | "low" | "always";
@@ -166,6 +168,8 @@ export interface Settings {
   showNotes: boolean;
   haulingMode: boolean;
   haulingAuto: boolean;
+  uexPrices: boolean;
+  uexToken: string;
 }
 
 export interface HotkeyAction {
@@ -257,4 +261,18 @@ export interface HaulingView {
   profit: number;
   perHour: number | null;
   runMs: number;
+}
+
+export interface TradeIdea {
+  commodity: string;
+  buy: number;
+  sellAt: string;
+  sell: number;
+  margin: number;
+}
+
+export interface TradeView {
+  terminal: string;
+  ideas: TradeIdea[];
+  fetchedMs: number;
 }

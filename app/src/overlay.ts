@@ -6,6 +6,7 @@ import { BRIEF_PANELS, GROUP_LABELS, Layouts, groupFor, inCentre, nudgeOut, type
 import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, type SettingsPayload } from "./types";
 import { Notes } from "./overlay/notes";
 import { renderHauling } from "./overlay/hauling";
+import { renderTrade } from "./overlay/trade";
 import { renderContract, renderLocation, renderPerf, renderTitle, renderVitals } from "./overlay/panels";
 
 const POLL_MS = 100;
@@ -164,9 +165,12 @@ function render(payload: HudPayload) {
   show("timers", notes.renderTimers(Date.now()) || interact);
 
   const onFoot = snap.context === "on_foot" || snap.context === "eva";
+  // Trading happens at a terminal, on foot. The trade list takes the contract card's place.
+  const tradeShown = onFoot && renderTrade(payload.trade, payload.uexError, alertOnly);
+  show("trade", tradeShown);
   show("vitals", renderVitals(snap.vitals, onFoot ? payload.vitalsMode : "off", alertOnly));
   // While the hauling list shows, it covers the contracts; a deadline still raises an alert.
-  show("contract", !haulingShown && payload.showContract && renderContract(snap.contract, snap.gameTimeMs, alertOnly));
+  show("contract", !haulingShown && !tradeShown && payload.showContract && renderContract(snap.contract, snap.gameTimeMs, alertOnly));
   show("location", payload.showLocation && !alertOnly && renderLocation(snap.place, payload.streamer));
   show("perf", payload.showPerf && !alertOnly && renderPerf(snap.perf));
   show("title", payload.showArrivalTitle && !alertOnly && renderTitle(snap.title, panels.get("title")!));

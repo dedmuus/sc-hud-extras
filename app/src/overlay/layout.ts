@@ -36,6 +36,7 @@ export const DEFAULTS: PanelPositions = {
   vitals: { x: 3, y: 40 },
   contract: { x: 3, y: 56 },
   notes: { x: 3, y: 70 },
+  trade: { x: 3, y: 49 }, // on foot only, in the contract card's place
   hauling: { x: 3, y: 34 }, // seated: the on-foot vitals spot is free
   timers: { x: 74, y: 78 },
 };

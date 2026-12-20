@@ -388,3 +388,25 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **VERIFY:** matches what you earned (same matching as the session recap, section 10.3).
 - [ ] pass [ ] fail
   Notes:
+
+## 12. Commodity prices (UEX)
+
+### 12.1 Permission prompt (quickest, no game needed)
+- **Steps:** Settings > Panels, tick "Commodity prices (UEX)".
+- **Expected:** the tick doesn't stick; an orange box asks first. "Keep it off" closes it with prices still off. "Allow internet use" ticks it; Save applies.
+- [ ] pass [ ] fail
+  Notes:
+
+### 12.2 Token (optional)
+- **Setup:** create a free app at uexcorp.space/api/apps and copy its token.
+- **Steps:** paste it into "UEX token", Save.
+- **Expected:** prices still load. **VERIFY:** the prices endpoint works without a token too (the UEX docs list no authorisation for it); the token is there in case UEX starts requiring one.
+- [ ] pass [ ] fail
+  Notes:
+
+### 12.3 Trades at a terminal (VERIFY)
+- **Setup:** prices on, game running, walk into a station or city with a commodity terminal.
+- **Expected:** on foot, a "Trade" panel on the left (in the contract card's place) names the terminal and up to 3 commodities to buy here, each with profit per SCU and where to sell. Hidden while piloting, in alert-only mode and in streamer mode.
+- **VERIFY:** the game's location names match UEX terminal names closely enough ("Port Tressler" ↔ "Admin - Port Tressler"). If the panel never shows, note the location line text and the terminal name you expected.
+- [ ] pass [ ] fail
+  Notes:

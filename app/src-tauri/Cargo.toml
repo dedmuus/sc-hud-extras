@@ -22,6 +22,7 @@ sc-telemetry-client.workspace = true
 sc-telemetry-mock.workspace = true
 serde.workspace = true
 serde_json = "1"
+ureq = "3"
 tokio = { workspace = true, features = ["full"] }
 
 [target.'cfg(windows)'.dependencies]

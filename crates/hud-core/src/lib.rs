@@ -16,6 +16,7 @@ pub mod rates;
 pub mod scenario;
 pub mod session;
 pub mod theme;
+pub mod trade;
 
 use sc_field_catalog::{field, format, Surface};
 use sc_telemetry_proto::v1::TelemetryStreamResponse;
