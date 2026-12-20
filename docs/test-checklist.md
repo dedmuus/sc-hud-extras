@@ -410,3 +410,27 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **VERIFY:** the game's location names match UEX terminal names closely enough ("Port Tressler" ↔ "Admin - Port Tressler"). If the panel never shows, note the location line text and the terminal name you expected.
 - [ ] pass [ ] fail
   Notes:
+
+## 13. Star map from your game files
+
+### 13.1 Map read (quickest, no game needed)
+- **Steps:** start the app with the game installed (it need not run). Wait about 10 seconds.
+- **Expected:** `starmap.json` appears in the app's data folder (`%APPDATA%\<app id>\`), about 1,000 places. The game folder is unchanged: only Data.p4k is opened, read-only.
+- [ ] pass [ ] fail
+  Notes:
+
+### 13.2 Nearest refuel/repair (VERIFY)
+- **Setup:** fly (pilot seat) away from any station.
+- **Expected:** with fuel low, the fuel alert reads "… · refuel at <place> (<distance>)". The place is a real station or city with refuel/repair. In streamer mode the place is left out.
+- **VERIFY:** the game's location names match the map's names (watch the location line). Positions ignore planet rotation, so distances can be off by a planet's size.
+- [ ] pass [ ] fail
+  Notes:
+
+### 13.3 Route order by distance (VERIFY)
+- **Setup:** accept hauling contracts with drop-offs at places far apart.
+- **Expected:** the stop list goes nearest-first from where you are, always picking up before dropping off.
+- [ ] pass [ ] fail
+  Notes:
+
+## 14. Minimal mode
+_(Not built yet: steps added when it is.)_

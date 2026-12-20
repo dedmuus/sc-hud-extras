@@ -7,6 +7,7 @@
 //! the game says the objective is complete.
 
 use std::collections::{BTreeMap, BTreeSet};
+use crate::starmap::StarMap;
 
 use serde::Serialize;
 
@@ -257,6 +258,12 @@ impl HaulingTracker {
     /// The stops in route order, contract summaries and the next stop.
     #[must_use]
     pub fn view(&self, here: &[String]) -> Option<HaulingView> {
+        self.view_with_map(here, None)
+    }
+
+    /// [`Self::view`], with stops ordered by distance when the star map knows the places.
+    #[must_use]
+    pub fn view_with_map(&self, here: &[String], map: Option<&StarMap>) -> Option<HaulingView> {
         if !self.has_cargo() {
             return None;
         }
@@ -309,6 +316,9 @@ impl HaulingTracker {
             stop.done = stop.actions.iter().all(|a| a.done);
         }
         order(&mut stops, here);
+        if let Some(map) = map {
+            order_by_distance(&mut stops, here, map);
+        }
         let next = stops.iter().find(|s| !s.done).map(|s| s.place.clone());
         Some(HaulingView { contracts, stops, next, ..HaulingView::default() })
     }
@@ -345,6 +355,51 @@ fn order(stops: &mut [Stop], here: &[String]) {
     let open = |s: &Stop| s.actions.iter().filter(|a| !a.done).count();
     // Stable sort keeps first-seen order among equals.
     stops.sort_by_key(|s| (tier(s), std::cmp::Reverse(open(s))));
+}
+
+/// Reorders the open stops as a nearest-next route from where the player is, never visiting a
+/// drop-off before its pick-up. Leaves the order alone unless every open stop is on the map.
+fn order_by_distance(stops: &mut Vec<Stop>, here: &[String], map: &StarMap) {
+    let Some(start) = map.locate(here) else { return };
+    let open: Vec<usize> = (0..stops.len()).filter(|&i| !stops[i].done).collect();
+    let Some(positions) = open.iter().map(|&i| map.find(&stops[i].place).map(|p| p.pos)).collect::<Option<Vec<_>>>() else {
+        return;
+    };
+    let mut pending: BTreeSet<(char, String)> = stops
+        .iter()
+        .flat_map(|s| s.actions.iter())
+        .filter(|a| a.pickup && !a.done)
+        .map(|a| (a.letter, a.commodity.clone()))
+        .collect();
+    let mut at = start.pos;
+    let mut left: Vec<usize> = (0..open.len()).collect();
+    let mut route = Vec::with_capacity(open.len());
+    while !left.is_empty() {
+        let ready = |k: &usize| {
+            !stops[open[*k]].actions.iter().any(|a| !a.pickup && !a.done && pending.contains(&(a.letter, a.commodity.clone())))
+        };
+        let pick = left
+            .iter()
+            .copied()
+            .filter(ready)
+            .min_by(|a, b| dist(at, positions[*a]).total_cmp(&dist(at, positions[*b])))
+            // A pick-up the log never named: take the rest as they are.
+            .unwrap_or(left[0]);
+        left.retain(|&k| k != pick);
+        for a in stops[open[pick]].actions.iter().filter(|a| a.pickup) {
+            pending.remove(&(a.letter, a.commodity.clone()));
+        }
+        at = positions[pick];
+        route.push(open[pick]);
+    }
+    let done = (0..stops.len()).filter(|i| stops[*i].done);
+    let order: Vec<usize> = route.into_iter().chain(done).collect();
+    let mut old: Vec<Option<Stop>> = std::mem::take(stops).into_iter().map(Some).collect();
+    stops.extend(order.into_iter().filter_map(|i| old[i].take()));
+}
+
+fn dist(a: [f64; 3], b: [f64; 3]) -> f64 {
+    ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
 
 #[cfg(test)]
@@ -426,6 +481,29 @@ mod tests {
         h.log(&LogEvent::MissionEnded { mission: "m2".into(), outcome: "Abandon".into() });
         assert!(h.view(&[]).is_none());
         assert_eq!(h.run_started_ms(), None);
+    }
+
+    #[test]
+    fn route_by_distance_with_the_star_map() {
+        let map = crate::starmap::sample();
+        let mut h = HaulingTracker::default();
+        h.log(&pick("Port Tressler", "d_1_aaa_-1_0"));
+        h.log(&LogEvent::ContractAccepted { mission: "m1".into(), title: "Haul A".into() });
+        h.log(&obj("m1", "dropoff_aaa_0", "Deliver 0/16 SCU of Iron to Everus Harbor"));
+        h.log(&obj("m1", "dropoff_ccc_0", "Deliver 0/4 SCU of Tin to Seraphim Station"));
+        h.log(&obj("m1", "dropoff_ddd_0", "Deliver 0/4 SCU of Gold to Everus Harbor"));
+        let surface: Vec<String> = ["Stanton", "microTech", "Shubin Mining Facility SM0-10"].map(String::from).to_vec();
+        // Everus Harbor has the most work but waits for Port Tressler's cargo; Seraphim is nearer.
+        let view = h.view_with_map(&surface, Some(&map)).unwrap();
+        let places: Vec<_> = view.stops.iter().map(|s| s.place.as_str()).collect();
+        assert_eq!(places, ["Port Tressler", "Seraphim Station", "Everus Harbor"]);
+        // Without the map, a stop with more open work comes first among equals.
+        let tressler: Vec<String> = ["Stanton", "microTech", "Port Tressler"].map(String::from).to_vec();
+        h.location(&tressler);
+        assert_eq!(h.view(&tressler).unwrap().next.as_deref(), Some("Everus Harbor"));
+        let view = h.view_with_map(&tressler, Some(&map)).unwrap();
+        assert_eq!(view.next.as_deref(), Some("Seraphim Station"));
+        assert!(view.stops.last().unwrap().done, "finished stops stay last");
     }
 
     #[test]

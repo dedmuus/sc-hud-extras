@@ -29,7 +29,7 @@ pub fn start(app: AppHandle) {
         .expect("could not start the game-log reader");
 }
 
-fn game_folder(app: &AppHandle) -> Option<PathBuf> {
+pub(crate) fn game_folder(app: &AppHandle) -> Option<PathBuf> {
     let folder = lock(&app.state::<AppState>().settings).game_folder.clone();
     (!folder.is_empty()).then(|| PathBuf::from(folder))
 }

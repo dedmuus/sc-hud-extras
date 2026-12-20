@@ -16,6 +16,7 @@ pub mod quantum;
 pub mod rates;
 pub mod scenario;
 pub mod session;
+pub mod starmap;
 pub mod theme;
 pub mod trade;
 
@@ -60,6 +61,8 @@ pub struct HudSnapshot {
     pub ranges: RangeView,
     /// Hauling contracts merged into stops, while any are accepted.
     pub hauling: Option<hauling::HaulingView>,
+    /// Nearest refuel/repair, while piloting and the star map is loaded.
+    pub nearest_services: Option<starmap::Nearest>,
     /// Game time of the newest frame, in ms since the Unix epoch.
     pub game_time_ms: i64,
 }
@@ -88,6 +91,8 @@ pub struct HudCore {
     /// Contract payouts minus upkeep when the hauling run began.
     run_baseline: i64,
     last_next_stop: Option<String>,
+    /// Star map from the player's game files, once read.
+    starmap: Option<starmap::StarMap>,
 }
 
 impl Default for HudCore {
@@ -113,6 +118,7 @@ impl Default for HudCore {
             hauling: hauling::HaulingTracker::default(),
             run_baseline: 0,
             last_next_stop: None,
+            starmap: None,
         }
     }
 }
@@ -168,7 +174,7 @@ impl HudCore {
         if self.hauling.mark_run_start(now) {
             self.run_baseline = run_money(&self.session.peek());
         }
-        let next = self.hauling.view(&self.location).and_then(|v| v.next);
+        let next = self.hauling.view_with_map(&self.location, self.starmap.as_ref()).and_then(|v| v.next);
         if next != self.last_next_stop {
             if let (Some(_), Some(place)) = (&self.last_next_stop, &next) {
                 self.events
@@ -205,7 +211,7 @@ impl HudCore {
     }
 
     fn hauling_view(&self) -> Option<hauling::HaulingView> {
-        let mut view = self.hauling.view(&self.location)?;
+        let mut view = self.hauling.view_with_map(&self.location, self.starmap.as_ref())?;
         if let Some(start) = self.hauling.run_started_ms() {
             view.profit = run_money(&self.session.peek()) - self.run_baseline;
             view.run_ms = (self.quantum.now_ms() - start).max(0);
@@ -225,6 +231,11 @@ impl HudCore {
     /// Ends the session (the game closed) and gives its recap.
     pub fn finish_session(&mut self) -> Option<session::Recap> {
         self.session.finish()
+    }
+
+    /// The star map read from the game files (see the `gamedata` crate).
+    pub fn set_starmap(&mut self, map: starmap::StarMap) {
+        self.starmap = Some(map);
     }
 
     /// Range warnings show at or below this percentage (fuel, quantum fuel, oxygen).
@@ -262,8 +273,17 @@ impl HudCore {
                 }
             }
         }
+        let nearest_services = (self.context == Context::Pilot)
+            .then(|| self.starmap.as_ref()?.nearest_services(&self.location))
+            .flatten();
+        if let Some(near) = &nearest_services {
+            if let Some(fuel) = alerts.iter_mut().find(|a| a.id == alerts::AlertId::FuelLow) {
+                fuel.text = format!("{} · refuel at {} ({})", fuel.text, near.name, near.distance);
+            }
+        }
         alerts.sort_by_key(|a| std::cmp::Reverse(a.level));
         HudSnapshot {
+            nearest_services,
             alerts,
             toasts: self.events.toasts().to_vec(),
             ship: self.ship.clone(),
@@ -333,6 +353,12 @@ impl HudSnapshot {
             }
         }
         self.alerts.retain(|a| a.id != alerts::AlertId::WrongDestination);
+        self.nearest_services = None;
+        for alert in self.alerts.iter_mut().filter(|a| a.id == alerts::AlertId::FuelLow) {
+            if let Some(cut) = alert.text.find(" · refuel at ") {
+                alert.text.truncate(cut);
+            }
+        }
         for toast in &mut self.toasts {
             match toast.kind {
                 events::ToastKind::Jurisdiction => toast.text = "Entered a new jurisdiction".into(),
@@ -347,6 +373,25 @@ impl HudSnapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nearest_refuel_while_piloting() {
+        let mut core = HudCore::default();
+        core.set_starmap(starmap::sample());
+        let mut seen = false;
+        for frame in scenario::quantum_seat_leave() {
+            core.absorb(&frame, 0);
+            let mut snap = core.snapshot();
+            if snap.context != Context::Pilot {
+                assert!(snap.nearest_services.is_none());
+            } else if snap.nearest_services.is_some() {
+                seen = true;
+                snap.redact();
+                assert!(snap.nearest_services.is_none());
+            }
+        }
+        assert!(seen, "the mock flies near places the sample map knows");
+    }
 
     #[test]
     fn redact_hides_places_and_money() {

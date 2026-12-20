@@ -1,0 +1,15 @@
+[package]
+name = "gamedata"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Reads star map places from the player's own Star Citizen install, read-only, with StarBreaker."
+
+[dependencies]
+# StarBreaker (MIT, Diogo Trindade): reads Data.p4k and the DataCore. Pinned to a known revision.
+starbreaker-p4k = { git = "https://github.com/diogotr7/StarBreaker", rev = "1ce32d1bd82a8554d0be09bcab1aa2aa021839c6" }
+starbreaker-datacore = { git = "https://github.com/diogotr7/StarBreaker", rev = "1ce32d1bd82a8554d0be09bcab1aa2aa021839c6" }
+roxmltree = "0.21"
+serde = { workspace = true }
+serde_json = "1"

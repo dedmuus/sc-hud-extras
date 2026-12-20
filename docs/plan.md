@@ -141,6 +141,18 @@ Sources and licences are in `github-scan-2026-12-20.md`. Only these items were c
 - **Data:** star map coordinates for about 1,800 places, extracted from the player's own Star Citizen install with StarBreaker (MIT, Rust) on first run and after each patch. We don't use scunpacked-data, because it has no licence.
 - **Limit:** telemetry gives no live position, only the name of the place you're at or nearest to. So "nearest" is measured from that named place. It's accurate at stations and planets, and rough in deep space between them.
 
+## Minimal mode (Moose, 2026-12-20)
+
+An option in Settings > Display, off by default, with a rebindable hotkey and a tray toggle. Every panel shrinks to its most useful value(s), one compact line where possible, with smaller fonts and padding and no decorative frames or corner brackets; only the alert colour edge stays.
+- Quantum: "→ Baijini · 2:41". Contract: "4:12 · 2/5". Hauling: next stop only, "B: Drop 8 SCU · Area18".
+- Ranges: "FUEL 12m". Location: place plus armistice/CrimeStat marks only. Performance: "fps · ping".
+- Toasts and the arrival banner get shorter and smaller; the cinematic arrival title stays as it is.
+- Alerts still turn orange/red. Panel positions are shared with normal mode.
+
+## Own design, not clones (Moose, 2026-12-20)
+
+Other projects give data and ideas only. Our code, our UI in our HUD style, fitted into our flow (context switching, centre kept clear, alert colours, hotkeys, streamer mode). Ship cargo grids and star map positions come from the player's own game files (read-only), not from other projects' data releases: sc-cargoplan's ship data is CIG material licensed to that project only, and its positions come from scunpacked-data, which has no licence.
+
 ## Colour follows the ship (confirmed 2026-12-20)
 
 The HUD colour changes automatically to match the ship you sit in. Telemetry gives the ship's manufacturer and exact model (`vehicle.state.manufacturer`, `class_name`), so this works with no extra data source.

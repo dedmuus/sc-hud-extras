@@ -11,6 +11,7 @@ mod state;
 mod telemetry;
 mod ui;
 mod logwatch;
+mod mapdata;
 mod prices;
 mod watch;
 
@@ -335,6 +336,7 @@ fn main() {
             watch::start(handle.clone());
             logwatch::start(handle.clone());
             prices::start(handle.clone());
+            mapdata::start(handle.clone());
             if open_settings_at_start {
                 ui::open_settings(&handle);
             }
