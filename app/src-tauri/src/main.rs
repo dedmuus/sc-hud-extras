@@ -10,13 +10,14 @@ mod settings;
 mod state;
 mod telemetry;
 mod ui;
+mod watch;
 
 use std::path::PathBuf;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-use hud_core::{passphrase, HudSnapshot};
+use hud_core::{passphrase, theme, HudSnapshot};
 use settings::{HotkeyIssue, Settings, HOTKEY_ACTIONS};
 use state::{lock, AppState};
 use telemetry::LinkInfo;
@@ -29,16 +30,37 @@ struct HudPayload {
     link: LinkInfo,
     interact: bool,
     hidden: bool,
+    /// The theme colour, `#rrggbb`.
+    color: String,
+    alert_only: bool,
+    streamer: bool,
+    game_running: bool,
+    fullscreen_hint: bool,
 }
 
 #[tauri::command]
 fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
+    let (follow_ship, ship_colors, alert_only, streamer) = {
+        let s = lock(&state.settings);
+        (s.follow_ship_color, s.ship_colors.clone(), s.alert_only, s.streamer_mode)
+    };
+    let mut hud = lock(&state.hud).snapshot();
+    let overrides = ship_colors.into_iter().collect();
+    let color = theme::color_for(hud.ship.as_ref(), follow_ship, &overrides);
+    if streamer {
+        hud.redact();
+    }
     let ui = lock(&state.ui);
     HudPayload {
-        hud: lock(&state.hud).snapshot(),
+        hud,
         link: lock(&state.link).clone(),
         interact: ui.interact,
         hidden: ui.hidden,
+        color,
+        alert_only,
+        streamer,
+        game_running: ui.game_running || state.mock,
+        fullscreen_hint: ui.fullscreen_hint,
     }
 }
 
@@ -105,6 +127,14 @@ fn save_settings(
     }
     let mut issues = issues;
     issues.extend(ui::apply_hotkeys(&app, &settings));
+    ui::apply_capture(&app, settings.hide_from_capture);
+    if let Err(message) = ui::apply_autostart(&app, settings.autostart) {
+        issues.push(HotkeyIssue {
+            id: String::new(),
+            level: "warning",
+            message,
+        });
+    }
     let _ = app.emit("settings-changed", &settings);
     if reconnect {
         state.reconnect.notify_one();
@@ -191,6 +221,14 @@ fn main() {
     let open_settings_at_start = std::env::args().any(|arg| arg == "--settings");
 
     tauri::Builder::default()
+        // First: a second start hands over to the running overlay and opens its settings.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            ui::open_settings(app);
+        }))
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
@@ -215,6 +253,8 @@ fn main() {
             for issue in ui::apply_hotkeys(&handle, &settings) {
                 eprintln!("[hotkeys] {}", issue.message);
             }
+            ui::apply_capture(&handle, settings.hide_from_capture);
+            watch::start(handle.clone());
             if open_settings_at_start {
                 ui::open_settings(&handle);
             }

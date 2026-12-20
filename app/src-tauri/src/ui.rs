@@ -94,6 +94,56 @@ pub fn toggle_interact(app: &AppHandle) {
     set_interact(app, !on);
 }
 
+/// Flips a yes/no setting from a hotkey or the tray, saves it and tells the windows.
+pub fn toggle_setting(app: &AppHandle, flip: fn(&mut Settings)) {
+    let state = app.state::<AppState>();
+    let settings = {
+        let mut current = lock(&state.settings);
+        flip(&mut current);
+        current.clone()
+    };
+    if let Err(e) = settings::save(app, &settings) {
+        eprintln!("[settings] could not save: {e}");
+    }
+    let _ = app.emit("settings-changed", &settings);
+}
+
+/// Keeps the overlay out of screenshots, recordings and streams, or lets it back in.
+/// Uses SetWindowDisplayAffinity on our own window only.
+#[cfg(windows)]
+pub fn apply_capture(app: &AppHandle, hide: bool) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SetWindowDisplayAffinity, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
+    };
+    let Some(window) = app.get_webview_window(OVERLAY) else {
+        return;
+    };
+    let Ok(handle) = window.hwnd() else {
+        return;
+    };
+    let hwnd = HWND(handle.0);
+    let affinity = if hide { WDA_EXCLUDEFROMCAPTURE } else { WDA_NONE };
+    // SAFETY: the handle is our own live overlay window.
+    if let Err(e) = unsafe { SetWindowDisplayAffinity(hwnd, affinity) } {
+        eprintln!("[overlay] could not change capture visibility: {e}");
+    }
+}
+
+#[cfg(not(windows))]
+pub fn apply_capture(_app: &AppHandle, _hide: bool) {}
+
+/// Turns starting with Windows on or off.
+pub fn apply_autostart(app: &AppHandle, on: bool) -> Result<(), String> {
+    use tauri_plugin_autostart::ManagerExt;
+    let launcher = app.autolaunch();
+    if launcher.is_enabled().unwrap_or(false) == on {
+        return Ok(());
+    }
+    let result = if on { launcher.enable() } else { launcher.disable() };
+    result.map_err(|e| format!("Couldn't change start with Windows: {e}"))
+}
+
 /// Hides or shows everything on the overlay.
 pub fn toggle_hidden(app: &AppHandle) {
     let state = app.state::<AppState>();
@@ -158,6 +208,8 @@ pub fn apply_hotkeys(app: &AppHandle, settings: &Settings) -> Vec<settings::Hotk
             match id {
                 "interact" => toggle_interact(app),
                 "hideAll" => toggle_hidden(app),
+                "alertOnly" => toggle_setting(app, |s| s.alert_only = !s.alert_only),
+                "streamer" => toggle_setting(app, |s| s.streamer_mode = !s.streamer_mode),
                 _ => {}
             }
         });
@@ -182,12 +234,14 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
     let settings = MenuItemBuilder::with_id("settings", "Settings…").build(app)?;
     let interact = MenuItemBuilder::with_id("interact", "Interact mode").build(app)?;
     let hide = MenuItemBuilder::with_id("hide", "Hide / show overlay").build(app)?;
+    let alert_only = MenuItemBuilder::with_id("alert_only", "Alert-only mode").build(app)?;
+    let streamer = MenuItemBuilder::with_id("streamer", "Streamer mode").build(app)?;
     let reset = MenuItemBuilder::with_id("reset_layout", "Reset panel positions").build(app)?;
     let reconnect_label = if mock { "Replay mock scenario" } else { "Reconnect to game" };
     let reconnect = MenuItemBuilder::with_id("reconnect", reconnect_label).build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
     let menu = MenuBuilder::new(app)
-        .items(&[&settings, &interact, &hide, &reset, &reconnect])
+        .items(&[&settings, &interact, &hide, &alert_only, &streamer, &reset, &reconnect])
         .separator()
         .item(&quit)
         .build()?;
@@ -198,6 +252,8 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
             "settings" => open_settings(app),
             "interact" => toggle_interact(app),
             "hide" => toggle_hidden(app),
+            "alert_only" => toggle_setting(app, |s| s.alert_only = !s.alert_only),
+            "streamer" => toggle_setting(app, |s| s.streamer_mode = !s.streamer_mode),
             "reset_layout" => {
                 let _ = app.emit("layout-reset", ());
             }

@@ -7,6 +7,8 @@ use hud_core::HudCore;
 use crate::{settings::Settings, telemetry::LinkInfo};
 
 pub struct AppState {
+    /// Running against the built-in mock game.
+    pub mock: bool,
     pub hud: Mutex<HudCore>,
     pub link: Mutex<LinkInfo>,
     pub settings: Mutex<Settings>,
@@ -23,11 +25,16 @@ pub struct UiState {
     pub hidden: bool,
     /// The window that had focus before interact mode, given focus back after it.
     pub previous_foreground: isize,
+    /// StarCitizen.exe is running.
+    pub game_running: bool,
+    /// The game seems to run in exclusive fullscreen, which hides the overlay.
+    pub fullscreen_hint: bool,
 }
 
 impl AppState {
     pub fn new(mock: bool, settings: Settings) -> Self {
         Self {
+            mock,
             hud: Mutex::new(HudCore::default()),
             link: Mutex::new(LinkInfo::new(mock)),
             settings: Mutex::new(settings),

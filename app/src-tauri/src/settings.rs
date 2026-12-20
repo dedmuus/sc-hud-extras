@@ -31,6 +31,16 @@ pub const HOTKEY_ACTIONS: &[HotkeyAction] = &[
         label: "Hide or show the whole overlay",
         default: "Ctrl+Shift+F10",
     },
+    HotkeyAction {
+        id: "alertOnly",
+        label: "Alert-only mode (show only warnings and alerts)",
+        default: "Ctrl+Shift+F9",
+    },
+    HotkeyAction {
+        id: "streamer",
+        label: "Streamer mode (hide location, money and names)",
+        default: "Ctrl+Shift+F8",
+    },
 ];
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -44,6 +54,20 @@ pub struct Settings {
     pub game_folder: String,
     /// Overall overlay opacity, 0.2..=1.
     pub opacity: f64,
+    /// Tint the overlay with the ship's colour while seated.
+    pub follow_ship_color: bool,
+    /// Per-ship colour picks: ship class name to `#rrggbb`.
+    pub ship_colors: BTreeMap<String, String>,
+    /// Show only alerts and warnings.
+    pub alert_only: bool,
+    /// Hide location, balance and names.
+    pub streamer_mode: bool,
+    /// Keep the overlay out of screenshots and recordings (Windows 10 2004 or later).
+    pub hide_from_capture: bool,
+    /// Start with Windows.
+    pub autostart: bool,
+    /// Show the overlay only while StarCitizen.exe runs.
+    pub follow_game: bool,
 }
 
 impl Default for Settings {
@@ -53,6 +77,13 @@ impl Default for Settings {
             manual_passphrase: String::new(),
             game_folder: String::new(),
             opacity: 1.0,
+            follow_ship_color: true,
+            ship_colors: BTreeMap::new(),
+            alert_only: false,
+            streamer_mode: false,
+            hide_from_capture: false,
+            autostart: false,
+            follow_game: true,
         }
     }
 }
@@ -75,6 +106,8 @@ impl Settings {
         }
         self.hotkeys
             .retain(|id, _| HOTKEY_ACTIONS.iter().any(|a| a.id == id));
+        self.ship_colors
+            .retain(|ship, color| !ship.trim().is_empty() && hud_core::theme::is_hex_color(color));
         self.opacity = if self.opacity.is_finite() {
             self.opacity.clamp(0.2, 1.0)
         } else {
@@ -221,9 +254,17 @@ mod tests {
 
     #[test]
     fn a_bare_key_is_a_warning() {
-        let issues = check_hotkeys(&keys(&[("interact", "F9"), ("hideAll", "Ctrl+Shift+F10")]));
+        let mut hotkeys = default_hotkeys();
+        hotkeys.insert("interact".into(), "F7".into());
+        let issues = check_hotkeys(&hotkeys);
         assert_eq!(issues.len(), 1);
         assert_eq!(issues[0].level, "warning");
+    }
+
+    #[test]
+    fn old_settings_files_get_the_new_defaults() {
+        let s: Settings = serde_json::from_str(r#"{"opacity":0.5}"#).unwrap();
+        assert!(s.follow_ship_color && s.follow_game && !s.streamer_mode && !s.alert_only);
     }
 
     #[test]
@@ -231,10 +272,12 @@ mod tests {
         let s = Settings {
             hotkeys: keys(&[("unknown", "Ctrl+K")]),
             opacity: 5.0,
+            ship_colors: keys(&[("DRAK_Cutlass_Black", "#ff0000"), ("ANVL_Arrow", "red"), (" ", "#00ff00")]),
             ..Settings::default()
         }
         .normalized();
         assert_eq!(s.hotkeys, default_hotkeys());
+        assert_eq!(s.ship_colors, keys(&[("DRAK_Cutlass_Black", "#ff0000")]));
         assert!((s.opacity - 1.0).abs() < f64::EPSILON);
     }
 }
