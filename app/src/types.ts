@@ -37,6 +37,7 @@ export interface Alert {
   id: string;
   level: Level;
   text: string;
+  short: string;
 }
 
 export interface Toast {
@@ -131,6 +132,7 @@ export interface HudPayload {
   hidden: boolean;
   color: string;
   alertOnly: boolean;
+  minimal: boolean;
   streamer: boolean;
   gameRunning: boolean;
   fullscreenHint: boolean;
@@ -157,6 +159,7 @@ export interface Settings {
   followShipColor: boolean;
   shipColors: Record<string, string>;
   alertOnly: boolean;
+  minimal: boolean;
   streamerMode: boolean;
   hideFromCapture: boolean;
   autostart: boolean;

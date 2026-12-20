@@ -401,6 +401,7 @@ impl RangeTracker {
                 id: AlertId::HelmetOff,
                 level: Level::Danger,
                 text: "Oxygen falling · put your helmet on".into(),
+                short: "HELMET".into(),
             });
         } else if low(v.oxygen) {
             alerts.push(Alert {
@@ -409,6 +410,10 @@ impl RangeTracker {
                 text: match v.oxygen_seconds {
                     Some(s) => format!("Oxygen {:.0}% · {} left", v.oxygen.unwrap_or(0.0), duration(s)),
                     None => format!("Oxygen {:.0}%", v.oxygen.unwrap_or(0.0)),
+                },
+                short: match v.oxygen_seconds {
+                    Some(s) => format!("O2 {}", short_duration(s)),
+                    None => format!("O2 {:.0}%", v.oxygen.unwrap_or(0.0)),
                 },
             });
         }
@@ -424,6 +429,10 @@ impl RangeTracker {
                 id: AlertId::FuelLow,
                 level: level_for(v.fuel, warn_percent),
                 text,
+                short: match v.fuel_seconds {
+                    Some(s) => format!("FUEL {}", short_duration(s)),
+                    None => format!("FUEL {:.0}%", v.fuel.unwrap_or(0.0)),
+                },
             });
         }
         if low(v.quantum_fuel) {
@@ -435,6 +444,7 @@ impl RangeTracker {
                 id: AlertId::QuantumFuelLow,
                 level: level_for(v.quantum_fuel, warn_percent),
                 text,
+                short: format!("QT FUEL {:.0}%", v.quantum_fuel.unwrap_or(0.0)),
             });
         }
         alerts
@@ -460,6 +470,17 @@ pub fn duration(seconds: f64) -> String {
         format!("{h}:{m:02}:{s:02}")
     } else {
         format!("{m}:{s:02}")
+    }
+}
+
+/// A rough time for minimal mode: "45s", "12m", "1h05".
+#[must_use]
+pub fn short_duration(seconds: f64) -> String {
+    let total = seconds.max(0.0).round() as u64;
+    match total {
+        0..60 => format!("{total}s"),
+        60..3600 => format!("{}m", total / 60),
+        _ => format!("{}h{:02}", total / 3600, (total % 3600) / 60),
     }
 }
 
@@ -514,6 +535,13 @@ mod tests {
             }),
             ..TelemetryStreamResponse::default()
         }
+    }
+
+    #[test]
+    fn short_durations() {
+        assert_eq!(short_duration(42.0), "42s");
+        assert_eq!(short_duration(12.0 * 60.0 + 5.0), "12m");
+        assert_eq!(short_duration(3900.0), "1h05");
     }
 
     #[test]

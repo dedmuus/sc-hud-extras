@@ -10,6 +10,7 @@ import { renderTrade } from "./overlay/trade";
 import { renderHold } from "./overlay/hold";
 import { renderContract, renderLocation, renderPerf, renderVitals } from "./overlay/panels";
 import { arrival } from "./overlay/arrival";
+import { miniContract, miniHauling, miniLocation, miniPerf, miniQuantum, miniTrade, setMini } from "./overlay/minimal";
 
 const POLL_MS = 100;
 
@@ -68,6 +69,8 @@ function render(payload: HudPayload) {
   if (hud.style.getPropertyValue("--hud") !== payload.color) hud.style.setProperty("--hud", payload.color);
   hud.classList.toggle("faded", HIDDEN_CONTEXTS.has(snap.context) && !interact);
   hud.classList.toggle("hidden", payload.hidden && !interact);
+  const minimal = payload.minimal && !interact;
+  hud.classList.toggle("minimal", minimal);
 
   const nextGroup = groupFor(snap.context, snap.operatorMode);
   if (nextGroup !== group) {
@@ -77,14 +80,15 @@ function render(payload: HudPayload) {
 
   // Alerts.
   const alertList = $("alert-list");
-  const alertKey = snap.alerts.map((a) => `${a.level}:${a.text}`).join("|");
+  const alertText = (a: (typeof snap.alerts)[number]) => (minimal && a.short ? a.short : a.text);
+  const alertKey = snap.alerts.map((a) => `${a.level}:${alertText(a)}`).join("|");
   if (alertList.dataset.key !== alertKey) {
     alertList.dataset.key = alertKey;
     alertList.replaceChildren(
       ...snap.alerts.map((a) => {
         const row = document.createElement("div");
         row.className = `alert ${a.level}`;
-        row.textContent = a.text;
+        row.textContent = alertText(a);
         return row;
       }),
     );
@@ -193,6 +197,7 @@ function render(payload: HudPayload) {
   show("contract", !haulingShown && !tradeShown && payload.showContract && renderContract(snap.contract, snap.gameTimeMs, alertOnly));
   show("location", payload.showLocation && !alertOnly && renderLocation(snap.place, payload.streamer));
   show("perf", payload.showPerf && !alertOnly && renderPerf(snap.perf));
+  renderMinimal(payload, minimal);
 
   unstack();
 
@@ -241,6 +246,33 @@ function unstack() {
       b.el.style.translate = `0 ${shift}px`;
       b.r = new DOMRect(b.r.left, b.r.top + shift, b.r.width, b.r.height);
     }
+  }
+}
+
+/** The one-line versions of the panels, used while minimal mode is on. */
+function renderMinimal(payload: HudPayload, minimal: boolean) {
+  const snap = payload.hud;
+  const p = (name: string) => panels.get(name)!;
+  const q = snap.quantum;
+  const eta = (s: number | null) => formatEta(s);
+  setMini(p("quantum"), minimal && q?.source === "live" ? miniQuantum(q, eta(q.etaSeconds)) : null);
+  setMini(p("contract"), minimal && snap.contract ? miniContract(snap.contract, $("contract-timer").textContent ?? "") : null);
+  setMini(p("hauling"), minimal && snap.hauling ? miniHauling(snap.hauling) : null);
+  setMini(p("perf"), minimal && snap.perf ? miniPerf(snap.perf) : null);
+  setMini(p("trade"), minimal && payload.trade ? miniTrade(payload.trade) : null);
+  if (minimal && snap.place) {
+    const { place, marks } = miniLocation(snap.place);
+    setMini(p("location"), [
+      document.createTextNode(place),
+      ...marks.map(([cls, text]) => {
+        const el = document.createElement("span");
+        el.className = `mark ${cls}`;
+        el.textContent = text;
+        return el;
+      }),
+    ]);
+  } else {
+    setMini(p("location"), null);
   }
 }
 

@@ -36,6 +36,7 @@ struct HudPayload {
     /// The theme colour, `#rrggbb`.
     color: String,
     alert_only: bool,
+    minimal: bool,
     streamer: bool,
     game_running: bool,
     fullscreen_hint: bool,
@@ -93,6 +94,7 @@ fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
         hidden: ui.hidden,
         color,
         alert_only,
+        minimal: settings.minimal,
         streamer,
         game_running: ui.game_running || state.mock,
         fullscreen_hint: ui.fullscreen_hint,

@@ -280,6 +280,7 @@ impl HudCore {
                     id: alerts::AlertId::ContractDeadline,
                     level: alerts::Level::Danger,
                     text: format!("Contract ends in {}", panels::duration(left as f64 / 1000.0)),
+                    short: format!("ENDS {}", panels::duration(left as f64 / 1000.0)),
                 });
             }
         }
@@ -293,6 +294,7 @@ impl HudCore {
                         id: alerts::AlertId::WrongDestination,
                         level: alerts::Level::Caution,
                         text: format!("Heading to {} · next stop is {next}", q.destination),
+                        short: format!("NEXT {next}"),
                     });
                 }
             }

@@ -48,6 +48,7 @@ pub fn memory(used_bytes: u64, total_bytes: u64, warn_percent: f32) -> Option<Al
             used_bytes as f64 / 1.0e9,
             total_bytes as f64 / 1.0e9
         ),
+        short: format!("RAM {:.1} GB", used_bytes as f64 / 1.0e9),
     })
 }
 
@@ -57,6 +58,8 @@ pub struct Alert {
     pub id: AlertId,
     pub level: Level,
     pub text: String,
+    /// A few words for minimal mode ("FUEL 12m").
+    pub short: String,
 }
 
 fn major(state: AnnunciatorState) -> bool {
@@ -76,6 +79,7 @@ pub fn collect(frame: Option<&TelemetryStreamResponse>, quantum: Option<&Quantum
             id: AlertId::IncomingMissile,
             level: Level::Danger,
             text: "Incoming missile".into(),
+            short: "MISSILE".into(),
         });
     }
     if quantum.is_some_and(|q| q.heads_up) {
@@ -83,6 +87,7 @@ pub fn collect(frame: Option<&TelemetryStreamResponse>, quantum: Option<&Quantum
             id: AlertId::QuantumArrivalSoon,
             level: Level::Caution,
             text: "1 min to arrival · return to seat".into(),
+            short: "SEAT · 1 min".into(),
         });
     }
     alerts.sort_by_key(|a| std::cmp::Reverse(a.level));

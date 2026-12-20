@@ -448,4 +448,21 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
   Notes:
 
 ## 14. Minimal mode
-_(Not built yet: steps added when it is.)_
+
+### 14.1 Switching it on and off
+- **Steps:** press Ctrl+Shift+F4, then use the tray menu "Minimal mode", then Settings > Display > "Minimal mode".
+- **Expected:** each one switches it; the setting stays after a restart. Interact mode always shows the full panels so you can drag them; positions are the same in both modes.
+- [ ] pass [ ] fail
+  Notes:
+
+### 14.2 Compact panels
+- **Steps:** with minimal mode on, fly a quantum jump with a tracked contract, then turn hauling mode on with cargo contracts.
+- **Expected:** one short line per panel, small text, no frames or brackets: quantum "→ Baijini · 2:41"; contract "4:12 · 2/5"; hauling only the next action ("B: Drop 8 SCU · Area18"); location the place name with a green shield in armistice and "CS2" in red with a CrimeStat; performance "fps · ms".
+- [ ] pass [ ] fail
+  Notes:
+
+### 14.3 Alerts, toasts and banners
+- **Steps:** let fuel run below the warning level; trigger a toast (enter armistice); finish a jump with the Simple and then the Cinematic banner style.
+- **Expected:** alerts are short ("FUEL 12m") with an orange or red edge; toasts are smaller and one line; the Simple banner is one small line; the Cinematic title looks the same as in normal mode.
+- [ ] pass [ ] fail
+  Notes:

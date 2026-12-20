@@ -42,6 +42,11 @@ pub const HOTKEY_ACTIONS: &[HotkeyAction] = &[
         default: "Ctrl+Shift+F8",
     },
     HotkeyAction {
+        id: "minimal",
+        label: "Minimal mode (every panel shrinks to its key values)",
+        default: "Ctrl+Shift+F4",
+    },
+    HotkeyAction {
         id: "hauling",
         label: "Hauling mode on or off",
         default: "Ctrl+Shift+F5",
@@ -75,6 +80,8 @@ pub struct Settings {
     pub ship_colors: BTreeMap<String, String>,
     /// Show only alerts and warnings.
     pub alert_only: bool,
+    /// Every panel shrinks to its most useful values.
+    pub minimal: bool,
     /// Hide location, balance and names.
     pub streamer_mode: bool,
     /// The notes and checklists panel, in every context.
@@ -120,6 +127,7 @@ impl Default for Settings {
             follow_ship_color: true,
             ship_colors: BTreeMap::new(),
             alert_only: false,
+            minimal: false,
             streamer_mode: false,
             show_notes: false,
             hauling_mode: false,

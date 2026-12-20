@@ -143,6 +143,7 @@ async function refreshProfile() {
 const TOGGLES: [string, keyof Settings][] = [
   ["follow-ship", "followShipColor"],
   ["alert-only", "alertOnly"],
+  ["minimal", "minimal"],
   ["streamer", "streamerMode"],
   ["hide-capture", "hideFromCapture"],
   ["autostart", "autostart"],

@@ -971,3 +971,47 @@ body.interact .edit-row {
 /* "Check your position" in the cinematic style. */
 .title-card.warn .title-place,
 .title-card.warn .title-sub { color: #ffb03a; }
+
+/* ---------- Minimal mode: one short line per panel, no frames ---------- */
+
+.hud:not(.minimal) .mini { display: none; }
+.hud.minimal .has-mini > :not(.mini) { display: none !important; }
+.hud.minimal .panel {
+  padding: 3px 8px;
+  border-color: transparent;
+  box-shadow: none;
+  font-size: 12px;
+}
+.hud.minimal .panel .c { display: none; }
+/* Alerts keep only a colour edge. */
+.hud.minimal .panel.lvl-caution,
+.hud.minimal .panel.lvl-danger {
+  border-color: transparent;
+  border-left: 2px solid var(--lvl);
+}
+.hud.minimal .mini {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.hud.minimal .mini .mark { margin-left: 6px; font-size: 11px; }
+.hud.minimal .mini .mark.good { color: #4dffa6; }
+.hud.minimal .mini .mark.bad { color: var(--bad); }
+.hud.minimal .alert { font-size: 12px; padding-block: 1px; text-transform: none; }
+.hud.minimal .panel { min-width: 0; width: auto; }
+.hud.minimal .toast { font-size: 12px; padding: 2px 8px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.hud.minimal .toasts { min-width: 0; }
+.hud.minimal .latch-line { font-size: 13px; }
+.hud.minimal .vital { font-size: 11px; }
+.hud.minimal .notes .contract-head,
+.hud.minimal .notes .edit-row,
+.hud.minimal .timers .contract-head,
+.hud.minimal .timers .edit-row { display: none; }
+.hud.minimal .note-list,
+.hud.minimal .timer-list { font-size: 12px; }
+/* The Simple arrival banner: one small line. The Cinematic title stays as it is. */
+.hud.minimal .banner { padding: 3px 10px; }
+.hud.minimal .banner-label { display: none; }
+.hud.minimal .banner-text { font-size: 15px; display: inline; }
+.hud.minimal .banner-sub { display: inline; margin-left: 8px; font-size: 11px; }
+.hud.minimal .banner.warn .banner-text { font-size: 14px; }

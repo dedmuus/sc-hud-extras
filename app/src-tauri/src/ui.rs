@@ -232,6 +232,7 @@ pub fn apply_hotkeys(app: &AppHandle, settings: &Settings) -> Vec<settings::Hotk
                 "interact" => toggle_interact(app),
                 "hideAll" => toggle_hidden(app),
                 "alertOnly" => toggle_setting(app, |s| s.alert_only = !s.alert_only),
+                "minimal" => toggle_setting(app, |s| s.minimal = !s.minimal),
                 "notes" => toggle_setting(app, |s| s.show_notes = !s.show_notes),
                 "hauling" => toggle_setting(app, |s| s.hauling_mode = !s.hauling_mode),
                 "tickNote" => {
@@ -264,6 +265,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
     let interact = MenuItemBuilder::with_id("interact", "Interact mode").build(app)?;
     let hide = MenuItemBuilder::with_id("hide", "Hide / show overlay").build(app)?;
     let alert_only = MenuItemBuilder::with_id("alert_only", "Alert-only mode").build(app)?;
+    let minimal = MenuItemBuilder::with_id("minimal", "Minimal mode").build(app)?;
     let notes = MenuItemBuilder::with_id("notes", "Notes and checklists").build(app)?;
     let hauling = MenuItemBuilder::with_id("hauling", "Hauling mode").build(app)?;
     let streamer = MenuItemBuilder::with_id("streamer", "Streamer mode").build(app)?;
@@ -272,7 +274,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
     let reconnect = MenuItemBuilder::with_id("reconnect", reconnect_label).build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
     let menu = MenuBuilder::new(app)
-        .items(&[&settings, &recap, &interact, &hide, &alert_only, &hauling, &notes, &streamer, &reset, &reconnect])
+        .items(&[&settings, &recap, &interact, &hide, &alert_only, &minimal, &hauling, &notes, &streamer, &reset, &reconnect])
         .separator()
         .item(&quit)
         .build()?;
@@ -285,6 +287,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
             "interact" => toggle_interact(app),
             "hide" => toggle_hidden(app),
             "alert_only" => toggle_setting(app, |s| s.alert_only = !s.alert_only),
+            "minimal" => toggle_setting(app, |s| s.minimal = !s.minimal),
             "notes" => toggle_setting(app, |s| s.show_notes = !s.show_notes),
             "hauling" => toggle_setting(app, |s| s.hauling_mode = !s.hauling_mode),
             "streamer" => toggle_setting(app, |s| s.streamer_mode = !s.streamer_mode),
