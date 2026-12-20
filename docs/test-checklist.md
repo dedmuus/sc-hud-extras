@@ -201,7 +201,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 6.3 Downed, died, respawned
 - **Expected:** red "Downed" and "You died", then "Respawned".
 - [ ] pass [ ] fail
-  Notes:
+  Notes: 2026-12-20 21:40 (from telemetry, not watched): "Downed" and "You died" fired; no "Respawned" toast seen after the 21:41 respawn. Check next time.
 
 ### 6.4 CrimeStat (optional)
 - **Expected:** red "CrimeStat N" when it rises, green when it drops or clears.
