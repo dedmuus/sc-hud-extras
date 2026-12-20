@@ -107,8 +107,6 @@ pub struct Settings {
     pub hauling_auto: bool,
     /// Commodity prices from UEX (uses the internet). Off until the player agrees.
     pub uex_prices: bool,
-    /// The player's own UEX access token (uexcorp.space/api/apps). Optional.
-    pub uex_token: String,
     /// Keep the overlay out of screenshots and recordings (Windows 10 2004 or later).
     pub hide_from_capture: bool,
     /// Start with Windows.
@@ -151,7 +149,6 @@ impl Default for Settings {
             hauling_mode: false,
             hauling_auto: false,
             uex_prices: false,
-            uex_token: String::new(),
             hide_from_capture: false,
             autostart: false,
             follow_game: true,

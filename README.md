@@ -42,6 +42,8 @@ In the game: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes, a
 - The hotkeys work while the game is in front (a keyboard hook that only watches these keys; turn it off in Settings). The game doesn't receive these keys while the overlay runs, so move any game binds off them.
 - Tray icon: Settings (hotkeys, passphrase, game folder, opacity), reset panel positions, reconnect, quit.
 
+UEX prices: the app has one built-in UEX token. Builders put it in `app/src-tauri/uex-token.txt` (git ignores it) or the `UEX_TOKEN` environment variable; without one, UEX prices are unavailable.
+
 Checks: `cargo test --workspace` and `cargo clippy --workspace --all-targets` from this folder.
 
 ## Status

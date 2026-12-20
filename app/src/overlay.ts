@@ -396,7 +396,10 @@ function clamp(v: number, lo: number, hi: number) {
   return Math.min(hi, Math.max(lo, v));
 }
 
+let currentSettings: Settings | null = null;
+
 function applySettings(settings: Settings) {
+  currentSettings = settings;
   hud.style.setProperty("--hud-opacity", String(settings.opacity));
   setText("interact-key", settings.hotkeys["interact"] ?? "");
 }
@@ -424,6 +427,15 @@ async function main() {
   });
 
   $("done").addEventListener("click", () => void invoke("set_interact", { on: false }));
+  // In interact mode the overlay has the keyboard. The keyboard hook normally handles the
+  // interact key; if it's off, a bare key like Numpad0 still closes interact mode from here.
+  document.addEventListener("keydown", (e) => {
+    const key = currentSettings?.hotkeys["interact"] ?? "";
+    if (!e.repeat && key === e.code && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) {
+      e.preventDefault();
+      void invoke("set_interact", { on: false });
+    }
+  });
   $("open-settings").addEventListener("click", () => void invoke("open_settings"));
 
   const initial = await invoke<HudPayload>("get_hud");

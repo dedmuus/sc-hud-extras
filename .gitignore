@@ -20,3 +20,6 @@ starcitizen-sdk-sc-5.0.4/assets/
 
 # Third-party tools downloaded for local data extraction
 tools/
+
+# The app's UEX token: built into the app, never committed
+app/src-tauri/uex-token.txt

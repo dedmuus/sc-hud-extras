@@ -112,7 +112,6 @@ async function validate() {
 async function save() {
   draft.manualPassphrase = $<HTMLInputElement>("passphrase").value.trim();
   draft.gameFolder = $<HTMLInputElement>("game-folder").value.trim();
-  draft.uexToken = $<HTMLInputElement>("uex-token").value.trim();
   const port = Number($<HTMLInputElement>("companion-port").value);
   draft.companionPort = Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : 8787;
   const status = $("save-status");
@@ -283,7 +282,6 @@ async function main() {
 
   $<HTMLInputElement>("passphrase").value = draft.manualPassphrase;
   $<HTMLInputElement>("game-folder").value = draft.gameFolder;
-  $<HTMLInputElement>("uex-token").value = draft.uexToken;
   $<HTMLInputElement>("companion-port").value = String(draft.companionPort);
   $<HTMLInputElement>("uex-prices").checked = draft.uexPrices;
   const opacity = $<HTMLInputElement>("opacity");

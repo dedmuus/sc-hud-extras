@@ -31,6 +31,10 @@ static COMBOS: Mutex<Vec<Combo>> = Mutex::new(Vec::new());
 static RUNNING: AtomicBool = AtomicBool::new(false);
 /// The key of the combo that fired, until it is let go (no repeats while held).
 static HELD: AtomicU32 = AtomicU32::new(0);
+/// When the held key last went down or repeated (hook time, ms). Repeats arrive every ~30 ms;
+/// a longer gap means the release was missed (focus moved), so the next press counts again.
+static HELD_AT: AtomicU32 = AtomicU32::new(0);
+const REPEAT_GAP_MS: u32 = 500;
 
 /// The virtual-key code for a key name as the settings store it ("KeyO", "F10", "Digit1",
 /// "Numpad5"). `None` for keys the hook doesn't map; those stay normal hotkeys.
@@ -95,7 +99,7 @@ enum Key {
 }
 
 /// Called from the hook for each key-down and key-up.
-fn on_key(vk: u32, down: bool, mods: u8) -> Key {
+fn on_key(vk: u32, down: bool, mods: u8, time_ms: u32) -> Key {
     let held = HELD.load(Ordering::Relaxed);
     if !down {
         if held == vk {
@@ -104,13 +108,15 @@ fn on_key(vk: u32, down: bool, mods: u8) -> Key {
         }
         return Key::Pass;
     }
-    if held == vk {
+    if held == vk && time_ms.wrapping_sub(HELD_AT.load(Ordering::Relaxed)) < REPEAT_GAP_MS {
+        HELD_AT.store(time_ms, Ordering::Relaxed);
         return Key::Eat; // key repeat
     }
     let combos = COMBOS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     match combos.iter().find(|c| c.vk == vk && c.mods == mods) {
         Some(hit) => {
             HELD.store(vk, Ordering::Relaxed);
+            HELD_AT.store(time_ms, Ordering::Relaxed);
             Key::Fire(hit.id)
         }
         None => Key::Pass,
@@ -192,7 +198,7 @@ mod imp {
                 }
                 let extended = info.flags.0 & LLKHF_EXTENDED.0 != 0;
                 let vk = numpad_digit(info.scanCode, extended).unwrap_or(info.vkCode);
-                match on_key(vk, down, mods) {
+                match on_key(vk, down, mods, info.time) {
                     Key::Pass => {}
                     Key::Eat => return LRESULT(1),
                     Key::Fire(id) => {
@@ -249,11 +255,14 @@ mod tests {
     #[test]
     fn fires_once_per_press() {
         set_combos(vec![Combo { mods: CTRL | SHIFT, vk: 0x4F, id: "interact" }]);
-        assert_eq!(on_key(0x4F, true, CTRL | SHIFT), Key::Fire("interact"));
-        assert_eq!(on_key(0x4F, true, CTRL | SHIFT), Key::Eat, "held key repeats");
-        assert_eq!(on_key(0x4F, false, CTRL | SHIFT), Key::Eat, "release kept from the game");
-        assert_eq!(on_key(0x4F, true, CTRL), Key::Pass, "Shift missing");
-        assert_eq!(on_key(0x41, true, 0), Key::Pass);
+        assert_eq!(on_key(0x4F, true, CTRL | SHIFT, 1000), Key::Fire("interact"));
+        assert_eq!(on_key(0x4F, true, CTRL | SHIFT, 1030), Key::Eat, "held key repeats");
+        assert_eq!(on_key(0x4F, false, CTRL | SHIFT, 1100), Key::Eat, "release kept from the game");
+        assert_eq!(on_key(0x4F, true, CTRL, 1200), Key::Pass, "Shift missing");
+        assert_eq!(on_key(0x41, true, 0, 1300), Key::Pass);
+        // The release went missing (focus moved to the overlay): the next press still counts.
+        assert_eq!(on_key(0x4F, true, CTRL | SHIFT, 2000), Key::Fire("interact"));
+        assert_eq!(on_key(0x4F, true, CTRL | SHIFT, 5000), Key::Fire("interact"));
         set_combos(Vec::new());
     }
 

@@ -180,7 +180,6 @@ export interface Settings {
   haulingMode: boolean;
   haulingAuto: boolean;
   uexPrices: boolean;
-  uexToken: string;
 }
 
 export interface HotkeyAction {
