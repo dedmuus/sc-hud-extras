@@ -19,6 +19,10 @@ pub struct AppState {
     pub last_recap: Mutex<Option<hud_core::session::Recap>>,
     /// UEX prices, while turned on.
     pub prices: Mutex<crate::prices::Prices>,
+    /// The phone companion's server state and pairing.
+    pub companion: Mutex<crate::companion::Companion>,
+    /// Where the game is and the passphrase in use, for the phone companion's action calls.
+    pub game_dial: Mutex<Option<(String, sc_telemetry_client::Passphrase)>>,
     /// Wakes the connection task: reconnect now (new passphrase, mock replay).
     pub reconnect: Arc<tokio::sync::Notify>,
 }
@@ -50,6 +54,8 @@ impl AppState {
             playtime: Mutex::new(None),
             last_recap: Mutex::new(None),
             prices: Mutex::new(crate::prices::Prices::default()),
+            companion: Mutex::new(crate::companion::Companion::default()),
+            game_dial: Mutex::new(None),
             reconnect: Arc::new(tokio::sync::Notify::new()),
         }
     }

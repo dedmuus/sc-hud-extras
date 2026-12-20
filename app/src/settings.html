@@ -188,9 +188,36 @@
           </label>
         </section>
 
+        <section class="panel" aria-labelledby="h-phone">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-phone"><span class="idx">06</span>Phone companion</h2>
+          <label class="toggle">
+            <input type="checkbox" id="companion" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Phone companion</strong> Show the HUD on a phone or tablet on your home network, with buttons for game actions. Off by default. The game stays on Local Only; this app passes the data on. Windows may ask to allow the app on private networks.</span>
+          </label>
+          <label class="field-row">
+            <span class="field-label">Port <em>1024–65535 · save to apply</em></span>
+            <input id="companion-port" type="number" min="1024" max="65535" class="field short" />
+          </label>
+          <div class="companion" id="companion-box" hidden>
+            <div class="companion-qr" id="companion-qr"></div>
+            <div class="companion-text">
+              <p>Scan the code with your phone's camera, or open <span class="readout" id="companion-url"></span> on the phone. Then enter this PIN:</p>
+              <p class="companion-pin" id="companion-pin"></p>
+              <p id="companion-paired" class="hint"></p>
+              <div class="consent-actions">
+                <button type="button" class="btn ghost" id="companion-new-pin">New PIN</button>
+                <button type="button" class="btn ghost" id="companion-unpair">Unpair all phones</button>
+              </div>
+            </div>
+          </div>
+          <p class="hint warn-text" id="companion-error" hidden></p>
+        </section>
+
         <section class="panel" aria-labelledby="h-start">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-          <h2 class="section-title" id="h-start"><span class="idx">06</span>Startup</h2>
+          <h2 class="section-title" id="h-start"><span class="idx">07</span>Startup</h2>
           <label class="toggle">
             <input type="checkbox" id="autostart" />
             <span class="toggle-box" aria-hidden="true"></span>

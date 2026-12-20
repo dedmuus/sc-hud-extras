@@ -113,6 +113,8 @@ async function save() {
   draft.manualPassphrase = $<HTMLInputElement>("passphrase").value.trim();
   draft.gameFolder = $<HTMLInputElement>("game-folder").value.trim();
   draft.uexToken = $<HTMLInputElement>("uex-token").value.trim();
+  const port = Number($<HTMLInputElement>("companion-port").value);
+  draft.companionPort = Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : 8787;
   const status = $("save-status");
   try {
     const warnings = await invoke<HotkeyIssue[]>("save_settings", { settings: draft });
@@ -144,6 +146,7 @@ const TOGGLES: [string, keyof Settings][] = [
   ["follow-ship", "followShipColor"],
   ["alert-only", "alertOnly"],
   ["minimal", "minimal"],
+  ["companion", "companion"],
   ["streamer", "streamerMode"],
   ["hide-capture", "hideFromCapture"],
   ["autostart", "autostart"],
@@ -194,6 +197,39 @@ function renderShipColors() {
       return li;
     }),
   );
+}
+
+interface CompanionInfo {
+  running: boolean;
+  url: string | null;
+  qrSvg: string | null;
+  pin: string;
+  paired: number;
+  error: string | null;
+}
+
+let lastQr = "";
+function showCompanion(info: CompanionInfo) {
+  $("companion-box").hidden = !info.running || !info.url;
+  if ((info.qrSvg ?? "") !== lastQr) {
+    lastQr = info.qrSvg ?? "";
+    // The SVG is made by the app's own QR encoder from its own address.
+    $("companion-qr").innerHTML = lastQr;
+  }
+  $("companion-url").textContent = info.url ?? "";
+  $("companion-pin").textContent = info.pin;
+  $("companion-paired").textContent = info.paired === 1 ? "1 phone paired." : `${info.paired} phones paired.`;
+  const error = $("companion-error");
+  error.hidden = !info.error;
+  error.textContent = info.error ?? "";
+}
+
+async function refreshCompanion() {
+  try {
+    showCompanion(await invoke<CompanionInfo>("companion_info"));
+  } catch (err) {
+    console.error("[settings] companion_info failed", err);
+  }
 }
 
 async function refreshLink() {
@@ -247,6 +283,7 @@ async function main() {
   $<HTMLInputElement>("passphrase").value = draft.manualPassphrase;
   $<HTMLInputElement>("game-folder").value = draft.gameFolder;
   $<HTMLInputElement>("uex-token").value = draft.uexToken;
+  $<HTMLInputElement>("companion-port").value = String(draft.companionPort);
   $<HTMLInputElement>("uex-prices").checked = draft.uexPrices;
   const opacity = $<HTMLInputElement>("opacity");
   opacity.value = String(draft.opacity);
@@ -333,6 +370,10 @@ async function main() {
   void refreshProfile();
   void refreshLink();
   setInterval(() => void refreshLink(), 1000);
+  void refreshCompanion();
+  setInterval(() => void refreshCompanion(), 1000);
+  $("companion-new-pin").addEventListener("click", () => void invoke<CompanionInfo>("companion_new_pin").then(showCompanion));
+  $("companion-unpair").addEventListener("click", () => void invoke<CompanionInfo>("companion_unpair_all").then(showCompanion));
 }
 
 void main();

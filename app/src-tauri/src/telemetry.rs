@@ -124,6 +124,8 @@ async fn run(app: AppHandle, mock: bool) {
             *state.hud.lock().unwrap_or_else(std::sync::PoisonError::into_inner) =
                 HudCore::default();
         }
+        *state.game_dial.lock().unwrap_or_else(std::sync::PoisonError::into_inner) =
+            Some((addr.clone(), passphrase.clone()));
         set_link(&app, "connecting", None, Some(label));
 
         let (senders, receivers) = stream::channels();

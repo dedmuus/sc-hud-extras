@@ -62,6 +62,7 @@ From Moose's pilot screenshot and his gameplay video (walking a ship interior, t
 - **Auto connect:** read the telemetry passphrase from the game profile, as StarDeck does, with manual paste as a fallback.
 - **Needs borderless windowed mode** in Star Citizen. Exclusive fullscreen hides overlays. The app should detect this and tell you.
 - **Phone companion:** the PC app serves a web page on your home network, and you scan a QR code to open it. The game itself stays set to Local Only, and our app relays the data. A pairing PIN protects it. Off by default.
+  - Built (M6): Settings › Phone companion (toggle, port, QR, PIN, new PIN, unpair all). The phone page shows alerts, quantum, fuel and vitals rings, contract and hauling stops, and buttons for the game's own allowlist of actions (`ListTriggerableActions`). Each tap sends one `TriggerGameAction`; at most one every 300 ms and 30 a minute; holds up to 10 s. Paired phones get a random token; five wrong PINs lock pairing for a minute. Nothing is sent on a timer or in sequences.
 
 ## Feature list: only what the game doesn't already show
 

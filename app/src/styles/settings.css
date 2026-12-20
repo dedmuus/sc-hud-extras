@@ -743,3 +743,10 @@ body {
   display: flex;
   gap: 10px;
 }
+
+.companion { display: flex; gap: 18px; align-items: flex-start; margin-top: 12px; }
+.companion-qr { flex: none; width: 180px; height: 180px; padding: 6px; background: #e8f6ff; }
+.companion-qr svg { display: block; width: 100%; height: 100%; }
+.companion-text p { margin: 0 0 8px; }
+.companion-pin { font: 700 32px/1 var(--mono, monospace); letter-spacing: 0.3em; color: var(--hud, #39e6ff); }
+.warn-text { color: #ffb03a; }

@@ -18,6 +18,7 @@ export default defineConfig({
         overlay: resolve(src, "overlay.html"),
         settings: resolve(src, "settings.html"),
         recap: resolve(src, "recap.html"),
+        phone: resolve(src, "phone.html"),
       },
     },
   },

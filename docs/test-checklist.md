@@ -466,3 +466,32 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** alerts are short ("FUEL 12m") with an orange or red edge; toasts are smaller and one line; the Simple banner is one small line; the Cinematic title looks the same as in normal mode.
 - [ ] pass [ ] fail
   Notes:
+
+## 15. Phone companion (M6)
+
+### 15.1 Turning it on and pairing
+- **Setup:** the phone and the PC on the same home Wi-Fi.
+- **Steps:** Settings › Phone companion: tick "Phone companion" and Save. If Windows asks, allow the app on **private** networks only. Scan the QR code with the phone's camera and enter the 6-digit PIN.
+- **Expected:** the QR code, address and PIN show within a second or two. The phone shows "Connected" and the HUD cards. A wrong PIN says "Wrong PIN."; five wrong PINs lock pairing for a minute. The phone stays paired after closing and reopening the page.
+- **VERIFY:** the address in Settings is the PC's Wi-Fi/LAN address (not a VPN or virtual adapter). If the phone can't open it, note the address shown and the PC's address from `ipconfig`.
+- [ ] pass [ ] fail
+  Notes:
+
+### 15.2 Live HUD on the phone
+- **Steps:** with the game running and connected, fly a quantum jump, then walk around.
+- **Expected:** connection dot, current place, alerts, quantum destination and ETA, ship fuel and quantum fuel rings, on-foot vitals rings, the tracked contract and hauling stops, updating about twice a second. Streamer mode hides the same things as on the overlay.
+- [ ] pass [ ] fail
+  Notes:
+
+### 15.3 Game action buttons (VERIFY)
+- **Steps:** in a ship, tap "Lights" (or any listed action) once. Then tap the same button quickly several times.
+- **Expected:** the buttons list the actions the game allows, grouped by category. One tap fires the action once, with a green flash. Taps faster than about three a second, or more than 30 a minute, are refused ("Slow down."). A refused or blocked action shows red with the game's reason (for example "filtered" in a menu).
+- **VERIFY:** the action names and categories come from the game's own list and read sensibly. Holding a "hold" button for 2 s sends a 2 s hold when you let go (the action starts on release); note whether that works for the action you tried.
+- [ ] pass [ ] fail
+  Notes:
+
+### 15.4 Off, new PIN and unpairing
+- **Steps:** press "New PIN"; then "Unpair all phones"; then untick "Phone companion" and Save.
+- **Expected:** a new PIN keeps paired phones working; "Unpair all phones" sends the phone back to the PIN screen; turning it off stops the server (the phone shows it lost the PC app). The overlay itself never shows action buttons.
+- [ ] pass [ ] fail
+  Notes:

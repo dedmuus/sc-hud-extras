@@ -82,6 +82,9 @@ pub struct Settings {
     pub alert_only: bool,
     /// Every panel shrinks to its most useful values.
     pub minimal: bool,
+    /// The phone companion's web server on the home network.
+    pub companion: bool,
+    pub companion_port: u16,
     /// Hide location, balance and names.
     pub streamer_mode: bool,
     /// The notes and checklists panel, in every context.
@@ -128,6 +131,8 @@ impl Default for Settings {
             ship_colors: BTreeMap::new(),
             alert_only: false,
             minimal: false,
+            companion: false,
+            companion_port: 8787,
             streamer_mode: false,
             show_notes: false,
             hauling_mode: false,
@@ -169,6 +174,9 @@ impl Settings {
             .retain(|id, _| HOTKEY_ACTIONS.iter().any(|a| a.id == id));
         self.ship_colors
             .retain(|ship, color| !ship.trim().is_empty() && hud_core::theme::is_hex_color(color));
+        if self.companion_port < 1024 {
+            self.companion_port = 8787;
+        }
         if !matches!(self.arrival_style.as_str(), "simple" | "cinematic") {
             self.arrival_style = "cinematic".into();
         }

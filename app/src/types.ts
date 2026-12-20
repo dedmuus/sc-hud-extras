@@ -108,6 +108,7 @@ export interface HudSnapshot {
   toasts: Toast[];
   ship: Ship | null;
   vitals: VitalsView | null;
+  ranges: RangeView;
   contract: ContractView | null;
   place: LocationView | null;
   perf: PerfView | null;
@@ -160,6 +161,8 @@ export interface Settings {
   shipColors: Record<string, string>;
   alertOnly: boolean;
   minimal: boolean;
+  companion: boolean;
+  companionPort: number;
   streamerMode: boolean;
   hideFromCapture: boolean;
   autostart: boolean;
@@ -290,4 +293,15 @@ export interface HoldPlan {
   legend: [string, string][];
   overflow: number;
   free: number;
+}
+
+export interface RangeView {
+  fuel: number | null;
+  fuelSeconds: number | null;
+  fuelRangeM: number | null;
+  quantumFuel: number | null;
+  quantumRangeM: number | null;
+  oxygen: number | null;
+  oxygenSeconds: number | null;
+  suffocating: boolean;
 }

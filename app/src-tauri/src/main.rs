@@ -2,7 +2,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 //! SC HUD Overlay: an unofficial Star Citizen HUD overlay on the game telemetry API.
-//! Display only: it never triggers game actions.
+//! The overlay never triggers game actions. Only the optional phone companion does, one per press
+//! of a button by the player, through the telemetry API.
 //!
 //! `--mock` runs a fake game in-process with a scripted quantum travel scenario.
 
@@ -11,6 +12,7 @@ mod state;
 mod telemetry;
 mod ui;
 mod logwatch;
+mod companion;
 mod mapdata;
 mod prices;
 mod watch;
@@ -57,6 +59,11 @@ struct HudPayload {
 
 #[tauri::command]
 fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
+    hud_payload(&state)
+}
+
+/// The HUD for the overlay and the phone companion.
+pub(crate) fn hud_payload(state: &AppState) -> HudPayload {
     let settings = lock(&state.settings).clone();
     let (follow_ship, ship_colors, alert_only, streamer) = (
         settings.follow_ship_color,
@@ -110,6 +117,21 @@ fn get_hud(state: tauri::State<'_, AppState>) -> HudPayload {
         trade,
         uex_error,
     }
+}
+
+#[tauri::command]
+fn companion_info(state: tauri::State<'_, AppState>) -> companion::CompanionInfo {
+    lock(&state.companion).info.clone()
+}
+
+#[tauri::command]
+fn companion_new_pin(app: AppHandle) -> companion::CompanionInfo {
+    companion::renew_pin(&app)
+}
+
+#[tauri::command]
+fn companion_unpair_all(app: AppHandle) -> companion::CompanionInfo {
+    companion::unpair_all(&app)
 }
 
 #[derive(Serialize)]
@@ -326,6 +348,9 @@ fn main() {
             open_settings,
             get_recap,
             open_recap,
+            companion_info,
+            companion_new_pin,
+            companion_unpair_all,
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -341,6 +366,7 @@ fn main() {
             logwatch::start(handle.clone());
             prices::start(handle.clone());
             mapdata::start(handle.clone());
+            companion::start(handle.clone());
             if open_settings_at_start {
                 ui::open_settings(&handle);
             }

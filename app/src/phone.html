@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05121a" />
+    <title>SC HUD Companion</title>
+    <link rel="stylesheet" href="./styles/phone.css" />
+  </head>
+  <body>
+    <main class="phone" id="phone">
+      <!-- Pairing: shown until this phone has a token. -->
+      <section class="card pair" id="pair" hidden>
+        <h1>SC HUD Companion</h1>
+        <p>Enter the PIN shown in the overlay's Settings › Phone companion.</p>
+        <form id="pair-form" autocomplete="off">
+          <input id="pair-pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" aria-label="PIN" />
+          <button type="submit">Pair</button>
+        </form>
+        <p class="error" id="pair-error"></p>
+      </section>
+
+      <div id="app" hidden>
+        <header class="top">
+          <span class="dot" id="link-dot"></span>
+          <span id="link-text">Connecting…</span>
+          <span class="place" id="place"></span>
+        </header>
+        <section class="card alerts" id="alerts" hidden></section>
+        <section class="card" id="quantum" hidden>
+          <h2>Quantum</h2>
+          <div class="big" id="qt-dest"></div>
+          <div class="row"><span>ETA</span><b id="qt-eta"></b></div>
+        </section>
+        <section class="card" id="ship" hidden>
+          <h2 id="ship-name">Ship</h2>
+          <div class="gauges" id="gauges"></div>
+        </section>
+        <section class="card" id="vitals" hidden>
+          <h2>Vitals</h2>
+          <div class="gauges" id="vital-gauges"></div>
+        </section>
+        <section class="card" id="contract" hidden>
+          <h2>Contract</h2>
+          <div class="big" id="contract-title"></div>
+          <div class="row"><span id="contract-obj"></span><b id="contract-count"></b></div>
+        </section>
+        <section class="card" id="hauling" hidden>
+          <h2>Hauling <b id="haul-profit"></b></h2>
+          <ol class="stops" id="haul-stops"></ol>
+        </section>
+        <section class="card actions" id="actions">
+          <h2>Game actions</h2>
+          <p class="hint">Each tap sends one action to the game. Hold a "hold" button to hold it (up to 10 s).</p>
+          <div id="action-groups"></div>
+          <p class="error" id="action-error"></p>
+        </section>
+        <button type="button" class="unpair" id="unpair">Unpair this phone</button>
+      </div>
+    </main>
+    <script type="module" src="./phone.ts"></script>
+  </body>
+</html>
