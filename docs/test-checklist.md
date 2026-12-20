@@ -539,3 +539,15 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** the fps line shows an "All profiles" tag and sits in the same place in every profile. Minimal switches minimal mode on and off (the button lights while on).
 - [ ] pass [ ] fail
   Notes:
+
+### 16.8 Panel switches, full opacity and a smaller bar in interact mode
+- **Steps:** set Opacity below 100% in Settings. Press Numpad 0. Click "On" on the contract panel so it reads "Off". Press Numpad 0, then open it again and switch the panel back on.
+- **Expected:** the overlay goes fully opaque while editing and back to your opacity after. The switched-off panel is hidden in the game for that layout only (the fps line switches for all layouts) and shows faded while editing. The interact bar is a short single row.
+- [ ] pass [ ] fail
+  Notes:
+
+### 16.9 Layout survives a restart
+- **Steps:** move panels, quit the overlay from the tray, start it again.
+- **Expected:** panels are where you left them. A fresh install starts with the fps line top right, quantum and alerts on the right, contract lower left.
+- [ ] pass [ ] fail
+  Notes:

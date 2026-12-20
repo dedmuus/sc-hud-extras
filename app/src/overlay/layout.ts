@@ -24,6 +24,15 @@ export const GROUP_LABELS: Record<LayoutGroup, string> = {
 export const SHARED_PANELS: ReadonlySet<string> = new Set(["perf"]);
 const SHARED_KEY = "all";
 
+/** Short names for the switcher buttons. */
+export const GROUP_SHORT: Record<LayoutGroup, string> = {
+  foot: "On foot",
+  pilot: "Pilot",
+  crew: "Crew",
+  turret: "Turret",
+  ops: "Mining",
+};
+
 export const GROUP_ORDER: LayoutGroup[] = ["foot", "pilot", "crew", "turret", "ops"];
 
 /** Panels shown in every situation. */
@@ -45,20 +54,21 @@ const OPS_MODES = new Set(["mining", "salvage", "scanning"]);
 const STORE_FILE = "layout.json";
 const STORE_KEY = "layouts";
 const OLD_KEY = "panels";
+const OFF_KEY = "off";
 
-/** Default positions. Panels anchored at their centre (banner, toasts) say so in CSS. */
+/** Default positions (the fps line, quantum, alerts and contract follow Moose's in-game setup). Panels anchored at their centre (banner, toasts) say so in CSS. */
 export const DEFAULTS: PanelPositions = {
   banner: { x: 50, y: 9 },
-  quantum: { x: 74, y: 34 },
+  quantum: { x: 84.9, y: 33.8 },
   latch: { x: 3, y: 12 },
   toasts: { x: 98, y: 60 }, // anchored at its right edge
-  alerts: { x: 74, y: 22 },
+  alerts: { x: 84.8, y: 51.3 },
   hint: { x: 3, y: 22 },
   title: { x: 50, y: 20 },
   location: { x: 3, y: 5 },
-  perf: { x: 3, y: 1.5 },
+  perf: { x: 83.8, y: 1.1 },
   vitals: { x: 3, y: 40 },
-  contract: { x: 3, y: 56 },
+  contract: { x: 2.9, y: 61.1 },
   notes: { x: 3, y: 70 },
   trade: { x: 3, y: 49 }, // on foot only, in the contract card's place
   hauling: { x: 3, y: 34 }, // seated: the on-foot vitals spot is free
@@ -124,11 +134,14 @@ export class Layouts {
   private store: Store | null = null;
   private saved: Partial<Record<LayoutGroup | typeof SHARED_KEY, PanelPositions>> = {};
   private base: PanelPositions = { ...DEFAULTS };
+  /** Panels switched off per layout ("all" for shared panels). */
+  private off: Partial<Record<LayoutGroup | typeof SHARED_KEY, string[]>> = {};
 
   async load(): Promise<void> {
     try {
       this.store = await load(STORE_FILE);
       this.saved = (await this.store.get<typeof this.saved>(STORE_KEY)) ?? {};
+      this.off = (await this.store.get<typeof this.off>(OFF_KEY)) ?? {};
       // Milestone 1 saved one layout for everything: keep it as the base for every group.
       const old = await this.store.get<PanelPositions>(OLD_KEY);
       if (old) this.base = { ...DEFAULTS, ...old };
@@ -151,9 +164,22 @@ export class Layouts {
     this.saved[group] = { ...this.saved[group], [panel]: pos };
   }
 
+  /** Whether the player switched a panel off in this layout. */
+  isOff(group: LayoutGroup, panel: string): boolean {
+    const key = SHARED_PANELS.has(panel) ? SHARED_KEY : group;
+    return this.off[key]?.includes(panel) ?? false;
+  }
+
+  toggleOff(group: LayoutGroup, panel: string): void {
+    const key = SHARED_PANELS.has(panel) ? SHARED_KEY : group;
+    const list = this.off[key] ?? [];
+    this.off[key] = list.includes(panel) ? list.filter((p) => p !== panel) : [...list, panel];
+  }
+
   async save(): Promise<void> {
     try {
       await this.store?.set(STORE_KEY, this.saved);
+      await this.store?.set(OFF_KEY, this.off);
       await this.store?.save();
     } catch (err) {
       console.error("[layout] could not save", err);
@@ -163,6 +189,7 @@ export class Layouts {
   /** Forgets every saved position. */
   async reset(): Promise<void> {
     this.saved = {};
+    this.off = {};
     this.base = { ...DEFAULTS };
     try {
       await this.store?.delete(OLD_KEY);

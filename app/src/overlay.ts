@@ -2,7 +2,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { BRIEF_PANELS, GROUP_LABELS, GROUP_ORDER, GROUP_PANELS, Layouts, SHARED_PANELS, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
+import { BRIEF_PANELS, GROUP_LABELS, GROUP_ORDER, GROUP_SHORT, GROUP_PANELS, Layouts, SHARED_PANELS, groupFor, inCentre, nudgeOut, type LayoutGroup, type Rect } from "./overlay/layout";
 import { HIDDEN_CONTEXTS, linkText, type HudPayload, type Level, type Settings, type SettingsPayload } from "./types";
 import { Notes } from "./overlay/notes";
 import { renderHauling } from "./overlay/hauling";
@@ -51,8 +51,10 @@ function setText(id: string, text: string) {
 /** Shows or hides a panel. In interact mode, hidden panels stay visible (dimmed) to be moved. */
 function show(name: string, visible: boolean) {
   const el = panels.get(name)!;
-  if (el.hidden === !visible) return;
-  el.hidden = !visible;
+  // A panel switched off for this layout stays hidden (shown ghosted while editing).
+  const hide = !visible || layouts.isOff(group, name);
+  if (el.hidden === hide) return;
+  el.hidden = hide;
 }
 
 function setLevel(el: HTMLElement, level: Level | null) {
@@ -206,11 +208,12 @@ function render(payload: HudPayload) {
   renderMinimal(payload, minimal);
 
   unstack();
+  keepOnScreen();
 
   if (interact) {
     const status = $("link-status");
     const mode = [alertOnly ? "Alert-only" : "", payload.streamer ? "Streamer mode" : ""].filter(Boolean).join(" · ");
-    status.textContent = `${linkText(link)}${mode ? ` · ${mode}` : ""}`;
+    status.title = `${linkText(link)}${mode ? ` · ${mode}` : ""}`;
     status.classList.toggle("bad", link.status !== "connected");
   }
 }
@@ -288,9 +291,30 @@ function applyLayout() {
   for (const [name, el] of panels) {
     // While editing, only the chosen situation's panels show.
     el.classList.toggle("off-profile", interact && !GROUP_PANELS[group].has(name));
+    const off = layouts.isOff(group, name);
+    el.classList.toggle("switched-off", off);
+    if (off) el.hidden = true;
+    const toggle = el.querySelector<HTMLButtonElement>(":scope > .panel-switch");
+    if (toggle) {
+      toggle.textContent = off ? "Off" : "On";
+      toggle.setAttribute("aria-pressed", String(!off));
+    }
     const pos = layouts.get(group, name);
     el.style.left = `${pos.x}%`;
     el.style.top = `${pos.y}%`;
+  }
+}
+
+/** Panels anchored at their centre or right edge position themselves; the rest stay on screen. */
+const SELF_ANCHORED = new Set(["banner", "title", "toasts"]);
+
+/** Pulls a panel back in if a saved spot made for a wider screen pushes it off the right edge. */
+function keepOnScreen() {
+  for (const [name, el] of panels) {
+    if (el.hidden || SELF_ANCHORED.has(name) || el.classList.contains("dragging")) continue;
+    const want = (layouts.get(group, name).x / 100) * window.innerWidth;
+    const fit = Math.max(0, Math.min(want, window.innerWidth - el.offsetWidth - 4));
+    el.style.left = fit === want ? `${layouts.get(group, name).x}%` : `${fit}px`;
   }
 }
 
@@ -323,8 +347,8 @@ function buildProfiles() {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.group = g;
-    b.textContent = GROUP_LABELS[g];
-    b.title = "Edit this layout";
+    b.textContent = GROUP_SHORT[g];
+    b.title = `Edit the ${GROUP_LABELS[g]} layout`;
     b.addEventListener("click", () => {
       pickedLayout = true;
       editGroup(g);
@@ -466,6 +490,21 @@ async function main() {
   });
 
   buildProfiles();
+  // Every panel gets an on/off switch while editing.
+  for (const [name, el] of panels) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "panel-switch";
+    b.title = SHARED_PANELS.has(name) ? "Show or hide this in every layout" : "Show or hide this in this layout";
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      layouts.toggleOff(group, name);
+      applyLayout();
+      void layouts.save();
+      void poll();
+    });
+    el.appendChild(b);
+  }
   // Shared panels say so while editing: moving them moves them in every profile.
   for (const name of SHARED_PANELS) {
     const tag = document.createElement("span");
