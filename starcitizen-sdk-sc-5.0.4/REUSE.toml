@@ -1,0 +1,20 @@
+version = 1
+
+[[annotations]]
+path = ["tools/**", "crates/**", "Cargo.toml", "Cargo.lock", "docs/**", "*.md", "NOTICE", ".gitignore", ".gitattributes", "REUSE.toml", "scripts/**"]
+SPDX-FileCopyrightText = "Cloud Imperium Games"
+SPDX-License-Identifier = "LicenseRef-StarCitizen-Developer-Terms"
+
+[[annotations]]
+path = "assets/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Cloud Imperium Games"
+SPDX-License-Identifier = "LicenseRef-CIG-Assets"
+
+# A compilation of third-party license texts. Some texts contain SPDX tags of their own
+# components, which don't apply to this file.
+[[annotations]]
+path = "THIRD_PARTY_NOTICES.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "Cloud Imperium Games"
+SPDX-License-Identifier = "LicenseRef-StarCitizen-Developer-Terms"

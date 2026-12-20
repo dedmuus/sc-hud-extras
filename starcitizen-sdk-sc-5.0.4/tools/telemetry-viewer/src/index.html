@@ -1,0 +1,26 @@
+<!--
+SPDX-FileCopyrightText: Cloud Imperium Games
+
+SPDX-License-Identifier: LicenseRef-StarCitizen-Developer-Terms
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SC Telemetry Viewer</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/auth.css" />
+</head>
+<body>
+  <div id="launch-screen"></div>
+  <div id="app" class="hidden">
+    <nav id="sidebar"></nav>
+    <header id="topbar"></header>
+    <section id="notify" aria-live="polite"></section>
+    <main id="content"></main>
+  </div>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

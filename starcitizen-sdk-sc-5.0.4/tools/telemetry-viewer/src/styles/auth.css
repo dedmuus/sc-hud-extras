@@ -1,0 +1,136 @@
+/*
+ * SPDX-FileCopyrightText: Cloud Imperium Games
+ *
+ * SPDX-License-Identifier: LicenseRef-StarCitizen-Developer-Terms
+ */
+
+/* Telemetry passphrase: the launch screen field and the top bar editor. */
+
+/*
+ * Launch screen sizes. Saira Condensed is narrow, so the base sizes in main.css read small here.
+ * These rules override main.css, which loads first.
+ */
+.launch-container {
+  max-width: 440px;
+}
+
+.launch-title {
+  font-size: 22px;
+}
+
+.launch-subtitle {
+  font-size: var(--font-size-md);
+}
+
+.launch-form {
+  gap: var(--sp-3);
+}
+
+.launch-input {
+  font-size: 16px;
+  padding: 11px 13px;
+}
+
+.launch-btn {
+  font-size: 15px;
+  padding: 12px;
+}
+
+.launch-status-text {
+  font-size: var(--font-size-md);
+}
+
+.launch-error {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.3px;
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: rgba(239, 68, 66, 0.10);
+  border: 1px solid rgba(239, 68, 66, 0.40);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+}
+
+.launch-error:empty {
+  display: none;
+}
+
+.passphrase-field {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: stretch;
+}
+
+/* The passphrase is case-sensitive, so show it as typed, not in the body's uppercase. */
+.passphrase-field .passphrase-input {
+  flex: 1;
+  min-width: 0;
+  text-transform: none;
+}
+
+.passphrase-toggle {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  font-family: var(--font-data);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 0 var(--sp-3);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.passphrase-toggle:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.passphrase-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.launch-hint {
+  color: var(--text-tertiary);
+  font-family: var(--font-data);
+  font-size: var(--font-size-md);
+  letter-spacing: 0.5px;
+}
+
+.conn-cluster {
+  position: relative;
+}
+
+.passphrase-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+}
+
+.passphrase-popover[hidden] {
+  display: none;
+}
+
+.passphrase-popover .address-input {
+  width: auto;
+}
+
+.passphrase-popover-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}

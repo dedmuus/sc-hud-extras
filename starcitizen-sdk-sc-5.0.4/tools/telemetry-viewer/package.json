@@ -1,0 +1,22 @@
+{
+  "name": "telemetry-viewer",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:release": "vite build && cargo build --release --manifest-path src-tauri/Cargo.toml",
+    "build:release:xwin": "vite build && cargo xwin build --release --manifest-path src-tauri/Cargo.toml"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  },
+  "dependencies": {
+    "@fontsource/saira-condensed": "^5.3.0",
+    "@tailwindcss/vite": "^4.1.18",
+    "@tauri-apps/api": "^2.10.1",
+    "tailwindcss": "^4.1.18",
+    "uplot": "^1.6.32"
+  }
+}
