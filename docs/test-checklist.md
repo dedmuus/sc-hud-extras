@@ -509,3 +509,9 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** no title bar, close/minimise buttons or border around the screen; only the HUD and the interact bar.
 - [ ] pass [ ] fail
   Notes:
+
+### 16.3 No fuel warning in a ship that is switched off
+- **Steps:** sit in a ship that is powered off. Then power it on.
+- **Expected:** while it's off, no fuel values and no "Fuel" or "Quantum fuel" warning. After power-on, fuel shows; a low-fuel warning can appear only after about 5 seconds, and only if the tank really is low.
+- [ ] pass [ ] fail
+  Notes:

@@ -302,7 +302,14 @@ pub struct RangeView {
     pub oxygen_seconds: Option<f64>,
     /// The air around the player isn't breathable and their oxygen is falling.
     pub suffocating: bool,
+    /// The ship's power came on in the last few seconds: fuel readings may not have settled,
+    /// so fuel alerts wait.
+    #[serde(skip)]
+    pub settling: bool,
 }
+
+/// Seconds after the ship powers on before fuel alerts may show.
+pub const POWER_SETTLE_S: f64 = 5.0;
 
 #[derive(Debug)]
 pub struct RangeTracker {
@@ -311,6 +318,8 @@ pub struct RangeTracker {
     oxygen: RateTracker,
     last_remaining: Option<f64>,
     travelled: f64,
+    /// When the ship's powerplants came on (seconds), while they stay on.
+    powered_since: Option<f64>,
     view: RangeView,
 }
 
@@ -323,6 +332,7 @@ impl Default for RangeTracker {
             oxygen: RateTracker::new(20.0),
             last_remaining: None,
             travelled: 0.0,
+            powered_since: None,
             view: RangeView::default(),
         }
     }
@@ -338,7 +348,16 @@ impl RangeTracker {
         let instruments = vehicle
             .and_then(|v| v.flight.as_ref())
             .and_then(|f| f.instruments.as_ref());
-        if let Some(i) = instruments {
+        // A ship that is switched off reads empty tanks: show no fuel at all until it powers on.
+        // Without power data (older builds), treat the ship as on.
+        let powered = vehicle.and_then(|v| v.power.as_ref()).is_none_or(|p| p.powerplants);
+        if powered && instruments.is_some() {
+            let since = *self.powered_since.get_or_insert(t);
+            view.settling = t - since < POWER_SETTLE_S;
+        } else {
+            self.powered_since = None;
+        }
+        if let Some(i) = instruments.filter(|_| powered) {
             self.fuel.push(t, f64::from(i.hydrogen_fuel));
             view.fuel = Some(i.hydrogen_fuel * 100.0);
             view.fuel_seconds = self.fuel.until_empty();
@@ -396,6 +415,7 @@ impl RangeTracker {
         let v = &self.view;
         let mut alerts = Vec::new();
         let low = |x: Option<f32>| x.is_some_and(|x| x <= warn_percent);
+        let fuel_low = |x: Option<f32>| !v.settling && low(x);
         if v.suffocating {
             alerts.push(Alert {
                 id: AlertId::HelmetOff,
@@ -417,7 +437,7 @@ impl RangeTracker {
                 },
             });
         }
-        if low(v.fuel) {
+        if fuel_low(v.fuel) {
             let mut text = format!("Fuel {:.0}%", v.fuel.unwrap_or(0.0));
             if let Some(s) = v.fuel_seconds {
                 text.push_str(&format!(" · {} at this burn", duration(s)));
@@ -435,7 +455,7 @@ impl RangeTracker {
                 },
             });
         }
-        if low(v.quantum_fuel) {
+        if fuel_low(v.quantum_fuel) {
             let mut text = format!("Quantum fuel {:.0}%", v.quantum_fuel.unwrap_or(0.0));
             if let Some(m) = v.quantum_range_m {
                 text.push_str(&format!(" · ≈{} of jumps", distance(m)));
@@ -588,6 +608,29 @@ mod tests {
             }),
             ..TelemetryStreamResponse::default()
         }
+    }
+
+    fn powered(on: bool) -> TelemetryStreamResponse {
+        let mut f = ship(0.0, 0.0, 0.0);
+        if let Some(state) = f.vehicle.as_mut().and_then(|v| v.state.as_mut()) {
+            state.power = Some(sc_telemetry_proto::v1::VehiclePowerState { powerplants: on, ..Default::default() });
+        }
+        f
+    }
+
+    #[test]
+    fn no_fuel_alerts_while_the_ship_is_off_or_just_powered_on() {
+        let mut r = RangeTracker::default();
+        r.update(&powered(false), 0);
+        assert_eq!(r.view().fuel, None, "a ship that is off shows no fuel");
+        assert!(r.alerts(40.0).is_empty());
+        r.update(&powered(true), 10_000);
+        r.update(&powered(true), 13_000);
+        assert!(r.alerts(40.0).is_empty(), "readings settle for {POWER_SETTLE_S} s");
+        r.update(&powered(true), 15_500);
+        assert!(r.alerts(40.0).iter().any(|a| a.id == AlertId::FuelLow), "really empty once settled");
+        r.update(&powered(false), 16_000);
+        assert!(r.alerts(40.0).is_empty());
     }
 
     #[test]
