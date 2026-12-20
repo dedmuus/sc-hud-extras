@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SC HUD Session Recap</title>
+    <link rel="stylesheet" href="./styles/settings.css" />
+    <link rel="stylesheet" href="./styles/recap.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <header class="titlebar" data-tauri-drag-region>
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" data-tauri-drag-region>
+          <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+          <polygon points="12,6.5 16.8,9.25 16.8,14.75 12,17.5 7.2,14.75 7.2,9.25" />
+        </svg>
+        <div class="title" data-tauri-drag-region>
+          <span class="title-main" data-tauri-drag-region>Session recap</span>
+          <span class="title-sub" id="recap-when" data-tauri-drag-region>…</span>
+        </div>
+        <div class="window-buttons">
+          <button type="button" id="win-min" class="win-btn" aria-label="Minimise">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8" /></svg>
+          </button>
+          <button type="button" id="win-close" class="win-btn close" aria-label="Close">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="scroll">
+        <p class="hint" id="recap-empty" hidden>No session recorded yet. Play a while with the overlay running, and the recap opens when the game closes.</p>
+
+        <section class="panel" id="recap-money" aria-labelledby="h-money">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-money"><span class="idx">01</span>Earnings</h2>
+          <div class="net"><span class="net-label">Net</span><span class="net-value" id="net">0</span><span class="unit">aUEC</span></div>
+          <dl class="rows" id="earnings"></dl>
+          <p class="hint" id="wallet"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="h-stats">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-stats"><span class="idx">02</span>Session</h2>
+          <div class="stats" id="stats"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-time">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-time"><span class="idx">03</span>Time per activity</h2>
+          <div class="bars" id="activity"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-all">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-all"><span class="idx">04</span>All-time playtime</h2>
+          <div class="net"><span class="net-value" id="playtime">…</span></div>
+          <p class="hint" id="playtime-note"></p>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./recap.ts"></script>
+  </body>
+</html>

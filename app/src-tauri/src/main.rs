@@ -10,6 +10,7 @@ mod settings;
 mod state;
 mod telemetry;
 mod ui;
+mod logwatch;
 mod watch;
 
 use std::path::PathBuf;
@@ -236,6 +237,39 @@ fn open_settings(app: AppHandle) {
     ui::open_settings(&app);
 }
 
+/// The recap window's data. The wallet balance appears only here.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RecapPayload {
+    /// The session still going (no recap yet), or the last finished one.
+    live: bool,
+    recap: Option<hud_core::session::Recap>,
+    playtime: Option<hud_core::playtime::Playtime>,
+    streamer: bool,
+}
+
+#[tauri::command]
+fn get_recap(app: AppHandle, state: tauri::State<'_, AppState>) -> RecapPayload {
+    let live = lock(&state.hud).session_recap();
+    let last = lock(&state.last_recap).clone().or_else(|| logwatch::load_last(&app));
+    let mut playtime = lock(&state.playtime).clone();
+    // Add the session in progress, which the game's current log already partly covers.
+    if let (Some(p), Some(r)) = (playtime.as_mut(), live.as_ref()) {
+        p.total_ms = p.total_ms.max(r.played_ms);
+    }
+    RecapPayload {
+        live: live.is_some(),
+        recap: live.or(last),
+        playtime,
+        streamer: lock(&state.settings).streamer_mode,
+    }
+}
+
+#[tauri::command]
+fn open_recap(app: AppHandle) {
+    ui::open_recap(&app);
+}
+
 fn main() {
     let mock = std::env::args().any(|arg| arg == "--mock");
     // Opens the settings window at start (handy for development).
@@ -264,6 +298,8 @@ fn main() {
             reconnect,
             profile_passphrase_status,
             open_settings,
+            get_recap,
+            open_recap,
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -276,6 +312,7 @@ fn main() {
             }
             ui::apply_capture(&handle, settings.hide_from_capture);
             watch::start(handle.clone());
+            logwatch::start(handle.clone());
             if open_settings_at_start {
                 ui::open_settings(&handle);
             }

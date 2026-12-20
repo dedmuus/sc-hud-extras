@@ -49,15 +49,19 @@ fn run(app: &AppHandle) {
         let state = app.state::<AppState>();
         let follow = lock(&state.settings).follow_game && !state.mock;
         let fullscreen = running && exclusive_fullscreen();
-        let changed = {
+        let (changed, closed) = {
             let mut ui = lock(&state.ui);
             let before = (ui.game_running, ui.fullscreen_hint);
+            let closed = ui.game_running && !running;
             ui.game_running = running;
             ui.game_memory = memory;
             // The hint stays until the game closes: while it holds, the overlay can't be seen.
             ui.fullscreen_hint = running && (ui.fullscreen_hint || fullscreen);
-            before != (ui.game_running, ui.fullscreen_hint)
+            (before != (ui.game_running, ui.fullscreen_hint), closed)
         };
+        if closed {
+            crate::logwatch::end_session(app);
+        }
         if changed {
             let _ = app.emit("game-watch", ());
         }

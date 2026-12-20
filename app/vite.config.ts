@@ -17,6 +17,7 @@ export default defineConfig({
       input: {
         overlay: resolve(src, "overlay.html"),
         settings: resolve(src, "settings.html"),
+        recap: resolve(src, "recap.html"),
       },
     },
   },

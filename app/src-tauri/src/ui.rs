@@ -16,6 +16,7 @@ use crate::state::{lock, AppState};
 
 pub const OVERLAY: &str = "overlay";
 pub const SETTINGS: &str = "settings";
+pub const RECAP: &str = "recap";
 
 /// Creates the overlay over the whole primary monitor.
 pub fn create_overlay(app: &AppHandle) -> tauri::Result<WebviewWindow> {
@@ -60,6 +61,28 @@ pub fn open_settings(app: &AppHandle) {
         .build();
     if let Err(e) = built {
         eprintln!("[settings] could not open the window: {e}");
+    }
+}
+
+/// The session recap: earnings, deaths, jumps, time per activity, all-time playtime.
+pub fn open_recap(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window(RECAP) {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+        let _ = window.eval("window.location.reload()");
+        return;
+    }
+    let built = WebviewWindowBuilder::new(app, RECAP, WebviewUrl::App("recap.html".into()))
+        .title("SC HUD Session Recap")
+        .inner_size(560.0, 720.0)
+        .min_inner_size(460.0, 480.0)
+        .decorations(false)
+        .background_color(tauri::window::Color(5, 11, 16, 255))
+        .center()
+        .build();
+    if let Err(e) = built {
+        eprintln!("[recap] could not open the window: {e}");
     }
 }
 
@@ -232,6 +255,7 @@ pub fn suspend_hotkeys(app: &AppHandle) {
 /// The tray icon and its menu.
 pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
     let settings = MenuItemBuilder::with_id("settings", "Settings…").build(app)?;
+    let recap = MenuItemBuilder::with_id("recap", "Session recap…").build(app)?;
     let interact = MenuItemBuilder::with_id("interact", "Interact mode").build(app)?;
     let hide = MenuItemBuilder::with_id("hide", "Hide / show overlay").build(app)?;
     let alert_only = MenuItemBuilder::with_id("alert_only", "Alert-only mode").build(app)?;
@@ -241,7 +265,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
     let reconnect = MenuItemBuilder::with_id("reconnect", reconnect_label).build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
     let menu = MenuBuilder::new(app)
-        .items(&[&settings, &interact, &hide, &alert_only, &streamer, &reset, &reconnect])
+        .items(&[&settings, &recap, &interact, &hide, &alert_only, &streamer, &reset, &reconnect])
         .separator()
         .item(&quit)
         .build()?;
@@ -250,6 +274,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
         .menu(&menu)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "settings" => open_settings(app),
+            "recap" => open_recap(app),
             "interact" => toggle_interact(app),
             "hide" => toggle_hidden(app),
             "alert_only" => toggle_setting(app, |s| s.alert_only = !s.alert_only),

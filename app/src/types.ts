@@ -195,3 +195,34 @@ export function linkText(link: LinkInfo): string {
       return link.detail ?? "Not connected.";
   }
 }
+
+export type Earning = "contracts" | "trading" | "refinery" | "upkeep" | "other";
+
+export interface Recap {
+  startedMs: number;
+  endedMs: number;
+  playedMs: number;
+  balanceStart: number | null;
+  balanceEnd: number | null;
+  earnings: Partial<Record<Earning, number>> & Record<string, number>;
+  deaths: number;
+  downs: number;
+  jumps: number;
+  contractsCompleted: number;
+  contractsFailed: number;
+  contractsAbandoned: number;
+  activity: Record<string, number>;
+}
+
+export interface Playtime {
+  totalMs: number;
+  sessions: number;
+  sinceMs: number | null;
+}
+
+export interface RecapPayload {
+  live: boolean;
+  recap: Recap | null;
+  playtime: Playtime | null;
+  streamer: boolean;
+}

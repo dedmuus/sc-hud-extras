@@ -13,6 +13,10 @@ pub struct AppState {
     pub link: Mutex<LinkInfo>,
     pub settings: Mutex<Settings>,
     pub ui: Mutex<UiState>,
+    /// All-time playtime from the game's logs, once scanned.
+    pub playtime: Mutex<Option<hud_core::playtime::Playtime>>,
+    /// The session that ended last, for the recap window.
+    pub last_recap: Mutex<Option<hud_core::session::Recap>>,
     /// Wakes the connection task: reconnect now (new passphrase, mock replay).
     pub reconnect: Arc<tokio::sync::Notify>,
 }
@@ -41,6 +45,8 @@ impl AppState {
             link: Mutex::new(LinkInfo::new(mock)),
             settings: Mutex::new(settings),
             ui: Mutex::new(UiState::default()),
+            playtime: Mutex::new(None),
+            last_recap: Mutex::new(None),
             reconnect: Arc::new(tokio::sync::Notify::new()),
         }
     }

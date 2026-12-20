@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Overlay and settings windows: events, commands, the layout store, and the settings window's own title bar.",
-  "windows": ["overlay", "settings"],
+  "windows": ["overlay", "settings", "recap"],
   "permissions": [
     "core:default",
     "store:default",
