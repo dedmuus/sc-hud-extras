@@ -51,7 +51,7 @@ The overlay itself never sends game actions. The optional phone companion sends 
 
 ## Install
 
-1. Download **`SC HUD Extras_x.y.z_x64-setup.exe`** from the [latest release](https://github.com/dedmuus/sc-hud-extras/releases/latest) and run it. It installs for your Windows user only (no admin needed) and adds a Start menu shortcut.
+1. Download the **`…_x64-setup.exe`** from [Releases](https://github.com/dedmuus/sc-hud-extras/releases) and run it. It installs for your Windows user only (no admin needed) and adds a Start menu shortcut.
    The installer isn't code-signed yet, so Windows SmartScreen may warn: click **More info › Run anyway**.
 2. In Star Citizen: **Options › Comms, FOIP, VR & Head Tracking › Game Telemetry = Yes**, and play in **borderless windowed** mode (exclusive fullscreen hides overlays).
 3. Start **SC HUD Extras**. It sits in the tray, finds your Star Citizen folder and telemetry passphrase by itself, and shows up when the game runs. Press **Numpad 0** to move panels.
