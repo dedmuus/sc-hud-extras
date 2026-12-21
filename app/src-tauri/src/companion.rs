@@ -27,6 +27,8 @@ const STORE_KEY: &str = "companion";
 /// Failed PIN tries before pairing locks for a minute.
 const MAX_PIN_FAILS: u32 = 5;
 const PIN_LOCK: Duration = Duration::from_secs(60);
+/// A QR code's pairing key works once, for this long; then the page shows a fresh code.
+const QR_KEY_LIFE: Duration = Duration::from_secs(10 * 60);
 /// At most one action every 300 ms, and 30 a minute.
 const ACTION_GAP: Duration = Duration::from_millis(300);
 const ACTIONS_PER_MINUTE: usize = 30;
@@ -63,6 +65,8 @@ pub struct Companion {
     pub info: CompanionInfo,
     pairing: Pairing,
     pin_fails: u32,
+    /// One-time key inside the QR code: scanning it pairs the phone without the PIN.
+    qr_key: Option<(String, Instant)>,
     locked_until: Option<Instant>,
     recent_actions: VecDeque<Instant>,
 }
@@ -171,6 +175,16 @@ fn route_ip() -> Option<IpAddr> {
     (!ip.is_loopback() && !ip.is_unspecified()).then_some(ip)
 }
 
+/// Makes a new one-time QR key and the QR code that carries it. The key goes after "#", so the
+/// phone's browser never sends it in a request line or a Referer; the page posts it to pair.
+fn refresh_qr(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let mut c = lock(&state.companion);
+    let key: String = random_bytes::<16>().iter().map(|b| format!("{b:02x}")).collect();
+    c.info.qr_svg = c.info.url.as_deref().and_then(|url| qr_svg(&format!("{url}#k={key}")));
+    c.qr_key = Some((key, Instant::now()));
+}
+
 fn qr_svg(url: &str) -> Option<String> {
     let code = qrcode::QrCode::new(url.as_bytes()).ok()?;
     Some(
@@ -213,6 +227,15 @@ pub fn start(app: AppHandle) {
                     running = serve(app.clone(), port).await.map(|stop| (port, stop));
                 }
             }
+            // An unused QR key runs out; show a fresh code.
+            let stale = running.is_some()
+                && lock(&app.state::<AppState>().companion)
+                    .qr_key
+                    .as_ref()
+                    .is_none_or(|(_, made)| made.elapsed() > QR_KEY_LIFE);
+            if stale {
+                refresh_qr(&app);
+            }
             tokio::time::sleep(Duration::from_secs(1)).await;
         }
     });
@@ -247,9 +270,9 @@ async fn serve(app: AppHandle, port: u16) -> Option<tokio::sync::oneshot::Sender
         i.vpn = vpn;
         i.running = true;
         i.error = if url.is_none() { Some("No home network found.".into()) } else { None };
-        i.qr_svg = url.as_deref().and_then(qr_svg);
         i.url = url.clone();
     });
+    refresh_qr(&app);
     let router = Router::new()
         .route("/", get(page))
         .route("/assets/{*path}", get(asset))
@@ -332,17 +355,33 @@ fn constant_eq(a: &[u8], b: &[u8]) -> bool {
 
 #[derive(Deserialize)]
 struct PairRequest {
+    /// Typed by hand when the address was entered without the QR code.
+    #[serde(default)]
     pin: String,
+    /// From the QR code: pairs without the PIN, once.
+    #[serde(default)]
+    key: String,
 }
 
 async fn pair(State(app): State<Shared>, Json(req): Json<PairRequest>) -> Response {
     let state = app.state::<AppState>();
-    let token = {
+    let (token, by_qr) = {
         let mut c = lock(&state.companion);
-        if c.locked_until.is_some_and(|t| Instant::now() < t) {
-            return (StatusCode::TOO_MANY_REQUESTS, "Too many wrong PINs. Wait a minute.").into_response();
+        // A good QR key works even during a PIN lockout, so guessing can't block the owner.
+        let by_qr = !req.key.is_empty()
+            && c.qr_key.as_ref().is_some_and(|(key, made)| {
+                made.elapsed() <= QR_KEY_LIFE && constant_eq(req.key.trim().as_bytes(), key.as_bytes())
+            });
+        if !by_qr && c.locked_until.is_some_and(|t| Instant::now() < t) {
+            return (StatusCode::TOO_MANY_REQUESTS, "Too many wrong tries. Wait a minute.").into_response();
         }
-        if !constant_eq(req.pin.trim().as_bytes(), c.pairing.pin.as_bytes()) {
+        if !by_qr && req.pin.trim().is_empty() && !req.key.is_empty() {
+            return (StatusCode::UNAUTHORIZED, "This QR code was already used or ran out. Scan the new one on the PC, or enter the PIN.").into_response();
+        }
+        if by_qr {
+            // Used up: the next phone gets a new code.
+            c.qr_key = None;
+        } else if !constant_eq(req.pin.trim().as_bytes(), c.pairing.pin.as_bytes()) {
             c.pin_fails += 1;
             if c.pin_fails >= MAX_PIN_FAILS {
                 c.pin_fails = 0;
@@ -358,8 +397,11 @@ async fn pair(State(app): State<Shared>, Json(req): Json<PairRequest>) -> Respon
         c.pairing.tokens.drain(..excess);
         c.info.paired = c.pairing.tokens.len();
         save_pairing(&app, &c.pairing);
-        token
+        (token, by_qr)
     };
+    if by_qr {
+        refresh_qr(&app);
+    }
     Json(serde_json::json!({ "token": token })).into_response()
 }
 

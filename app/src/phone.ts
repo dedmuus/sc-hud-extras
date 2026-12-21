@@ -13,12 +13,14 @@ const MAX_HOLD_MS = 10_000;
 let token = localStorage.getItem(TOKEN_KEY) ?? "";
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const used = token;
   const response = await fetch(path, {
     ...init,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...init.headers },
   });
   if (response.status === 401) {
-    showPairing();
+    // Only if this token is still the one in use: a QR pairing may have replaced it meanwhile.
+    if (token === used) showPairing();
     throw new Error("Not paired");
   }
   if (!response.ok) throw new Error((await response.text()) || response.statusText);
@@ -38,20 +40,33 @@ function showApp() {
   void loadActions();
 }
 
-$("pair-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const pin = $<HTMLInputElement>("pair-pin").value.trim();
+async function pairWith(body: { pin?: string; key?: string }): Promise<void> {
   try {
-    const response = await fetch("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
+    const response = await fetch("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!response.ok) throw new Error((await response.text()) || "Pairing failed.");
     token = ((await response.json()) as { token: string }).token;
     localStorage.setItem(TOKEN_KEY, token);
     $("pair-error").textContent = "";
     showApp();
   } catch (err) {
+    $("pair").hidden = false;
+    $("app").hidden = true;
     $("pair-error").textContent = err instanceof Error ? err.message : String(err);
   }
+}
+
+$("pair-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void pairWith({ pin: $<HTMLInputElement>("pair-pin").value.trim() });
 });
+
+// Opened from the QR code: the one-time key is after "#k=". Pair with it, then drop it from the
+// address so a bookmark or a reload doesn't carry it.
+const qrKey = new URLSearchParams(location.hash.slice(1)).get("k");
+if (qrKey) {
+  history.replaceState(null, "", location.pathname);
+  void pairWith({ key: qrKey });
+}
 
 $("unpair").addEventListener("click", showPairing);
 
@@ -249,7 +264,9 @@ function flash(el: HTMLElement, kind: "ok" | "bad") {
   el.classList.add(kind);
 }
 
-if (token) showApp();
-else showPairing();
 setInterval(() => void poll(), POLL_MS);
 void poll();
+if (!qrKey) {
+  if (token) showApp();
+  else showPairing();
+}
