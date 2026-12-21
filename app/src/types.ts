@@ -180,6 +180,7 @@ export interface Settings {
   haulingMode: boolean;
   haulingAuto: boolean;
   uexPrices: boolean;
+  updateCheck: "ask" | "on" | "off";
 }
 
 export interface HotkeyAction {
@@ -304,4 +305,14 @@ export interface RangeView {
   oxygen: number | null;
   oxygenSeconds: number | null;
   suffocating: boolean;
+}
+
+export interface UpdateStatus {
+  current: string;
+  checking: boolean;
+  installing: boolean;
+  available: string | null;
+  notes: string | null;
+  upToDate: boolean;
+  error: string | null;
 }

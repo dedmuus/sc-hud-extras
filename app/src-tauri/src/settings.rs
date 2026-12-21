@@ -107,6 +107,8 @@ pub struct Settings {
     pub hauling_auto: bool,
     /// Commodity prices from UEX (uses the internet). Off until the player agrees.
     pub uex_prices: bool,
+    /// Look for app updates on GitHub at start: "ask" (not decided yet), "on" or "off".
+    pub update_check: String,
     /// Keep the overlay out of screenshots and recordings (Windows 10 2004 or later).
     pub hide_from_capture: bool,
     /// Start with Windows.
@@ -149,6 +151,7 @@ impl Default for Settings {
             hauling_mode: false,
             hauling_auto: false,
             uex_prices: false,
+            update_check: "ask".into(),
             hide_from_capture: false,
             autostart: false,
             follow_game: true,
@@ -191,6 +194,9 @@ impl Settings {
             .retain(|ship, color| !ship.trim().is_empty() && hud_core::theme::is_hex_color(color));
         if self.companion_port < 1024 {
             self.companion_port = 8787;
+        }
+        if !matches!(self.update_check.as_str(), "ask" | "on" | "off") {
+            self.update_check = "ask".into();
         }
         if !matches!(self.arrival_style.as_str(), "simple" | "cinematic") {
             self.arrival_style = "cinematic".into();

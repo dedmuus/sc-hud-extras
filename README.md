@@ -56,6 +56,8 @@ The overlay itself never sends game actions. The optional phone companion sends 
 2. In Star Citizen: **Options › Comms, FOIP, VR & Head Tracking › Game Telemetry = Yes**, and play in **borderless windowed** mode (exclusive fullscreen hides overlays).
 3. Start **SC HUD Extras**. It sits in the tray, finds your Star Citizen folder and telemetry passphrase by itself, and shows up when the game runs. Press **Numpad 0** to move panels.
 
+**Updates:** from v0.1.1 on, the app can look for new versions. Settings › Updates asks first (it contacts github.com), shows your version and a **Check now** button, and the tray menu says "Update to x.y.z…" when there is one. Updates are signed and only install when you click **Install and restart**. If you have v0.1.0, install v0.1.1 by hand once; after that the app updates itself.
+
 Uninstall from Windows Settings › Apps.
 
 ## Build from source
@@ -75,7 +77,7 @@ On Windows:
    Or double-click **`Start SC HUD.cmd`**. The first build takes a few minutes.
 3. To build the installer: `npx tauri build` in `app/` (output in `target/release/bundle/nsis`).
 
-Releases are built on GitHub: Actions › **Release** › Run workflow, with a tag such as `v0.1.1`. It tests, builds the installer and attaches it to a draft release to check and publish. The optional repository secret `UEX_TOKEN` builds UEX prices in.
+Releases are built on GitHub: Actions › **Release** › Run workflow, with a tag such as `v0.1.1`. It tests, builds the installer and the signed update file (`latest.json`), and attaches them to a draft release to check and publish. Publish it as a normal release, not a pre-release, or the app's updater won't see it. Raise the version in `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml` and `app/package.json` first. Repository secrets: `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (required, signs updates), `UEX_TOKEN` (optional).
 
 To try it without the game: `npm run app:mock` (or **`Start SC HUD (mock).cmd`**) plays a short fake session with a quantum jump and two hauling contracts. Mock sessions are never saved or counted in your playtime.
 

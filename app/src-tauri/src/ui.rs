@@ -407,10 +407,13 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
     let reset = MenuItemBuilder::with_id("reset_layout", "Reset panel positions").build(app)?;
     let reconnect_label = if mock { "Replay mock scenario" } else { "Reconnect to game" };
     let reconnect = MenuItemBuilder::with_id("reconnect", reconnect_label).build(app)?;
+    let update = MenuItemBuilder::with_id("update", "Check for updates…").build(app)?;
+    app.state::<crate::updates::Updates>().set_tray_item(update.clone());
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
     let menu = MenuBuilder::new(app)
         .items(&[&settings, &recap, &interact, &hide, &alert_only, &minimal, &hauling, &notes, &streamer, &reset, &reconnect])
         .separator()
+        .item(&update)
         .item(&quit)
         .build()?;
     let mut tray = TrayIconBuilder::with_id("main")
@@ -430,6 +433,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
                 let _ = app.emit("layout-reset", ());
             }
             "reconnect" => app.state::<AppState>().reconnect.notify_one(),
+            "update" => open_settings(app),
             "quit" => app.exit(0),
             _ => {}
         });

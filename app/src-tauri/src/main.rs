@@ -16,6 +16,7 @@ mod companion;
 mod keyhook;
 mod mapdata;
 mod prices;
+mod updates;
 mod watch;
 
 use std::path::PathBuf;
@@ -323,6 +324,22 @@ fn get_recap(app: AppHandle, state: tauri::State<'_, AppState>) -> RecapPayload 
 }
 
 #[tauri::command]
+fn update_status(app: AppHandle) -> updates::UpdateStatus {
+    updates::status(&app)
+}
+
+/// "Check now" in Settings: always the player's own click.
+#[tauri::command]
+async fn check_updates(app: AppHandle) -> updates::UpdateStatus {
+    updates::check(&app).await
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    updates::install(&app).await
+}
+
+#[tauri::command]
 async fn open_recap(app: AppHandle) {
     ui::open_recap(&app);
 }
@@ -343,6 +360,7 @@ fn main() {
         ))
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             get_hud,
             toggle_minimal,
@@ -361,11 +379,15 @@ fn main() {
             companion_info,
             companion_new_pin,
             companion_unpair_all,
+            update_status,
+            check_updates,
+            install_update,
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
             let settings = settings::load(&handle);
             app.manage(AppState::new(mock, settings.clone()));
+            app.manage(updates::Updates::default());
             ui::create_overlay(&handle)?;
             ui::create_tray(&handle, mock)?;
             for issue in ui::apply_hotkeys(&handle, &settings) {
@@ -377,6 +399,9 @@ fn main() {
             prices::start(handle.clone());
             mapdata::start(handle.clone());
             companion::start(handle.clone());
+            if !mock {
+                updates::start(handle.clone());
+            }
             if open_settings_at_start {
                 ui::open_settings(&handle);
             }

@@ -38,7 +38,8 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 
 ### Releases (decided 2026-12-21)
 - Public repo: github.com/dedmuus/sc-hud-extras (MIT). Commit as dedmuus (repo-local git config); push with the dedmuus gh account.
-- v0.1.0 (beta) was built on Moose's PC. From the next update on, build releases with the GitHub Actions workflow `.github/workflows/release.yml` (Actions › Release › Run workflow, tag e.g. v0.1.1): no personal paths in the binary. Bump the version in `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml` and `app/package.json` first. UEX prices need the repo secret UEX_TOKEN (not set yet).
+- v0.1.0 (beta) was built on Moose's PC. From the next update on, build releases with the GitHub Actions workflow `.github/workflows/release.yml` (Actions › Release › Run workflow, tag e.g. v0.1.1): no personal paths in the binary. Bump the version in `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml` and `app/package.json` first. UEX prices need the repo secret UEX_TOKEN (set 2026-12-21).
+- App updates (v0.1.1): Tauri updater plugin (`app/src-tauri/src/updates.rs`), endpoint releases/latest/download/latest.json, signed with the key in Moose's %USERPROFILE%\.tauri\sc-hud-extras.key (password in sc-hud-extras.key.password next to it; never in the repo). Public key in tauri.conf.json. Repo secrets TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD. Releases must not be pre-releases (releases/latest skips them). Setting updateCheck ask/on/off; install only on the player's click.
 
 ### Next step
 Tested 2026-12-20/21 (live game, then the mock game for the rest): quantum timer and latch, arrival banner, fuel warning, vitals strip, layout profiles, hauling (mock), notes, refinery timer, alert-only, minimal, streamer, hide all, phone pairing and live HUD. Still to test in game:

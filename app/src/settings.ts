@@ -3,7 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { linkText, type HotkeyAction, type HotkeyIssue, type HudPayload, type Settings, type SettingsPayload } from "./types";
+import { linkText, type HotkeyAction, type HotkeyIssue, type HudPayload, type Settings, type SettingsPayload, type UpdateStatus } from "./types";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -274,6 +274,58 @@ function wireTitleBar() {
   });
 }
 
+// Updates: the check at start needs the player's yes (it uses the internet); installing is
+// always a click here.
+function showUpdate(u: UpdateStatus): void {
+  $("update-current").textContent = u.current;
+  const state = u.installing
+    ? "Downloading and installing… the app restarts when done."
+    : u.checking
+      ? "Checking…"
+      : u.error
+        ? u.error
+        : u.available
+          ? `Version ${u.available} is available.`
+          : u.upToDate
+            ? "You have the newest version."
+            : "Not checked yet.";
+  $("update-state").textContent = state;
+  $("update-install").hidden = !u.available || u.installing;
+  ($<HTMLButtonElement>("update-now")).disabled = u.checking || u.installing;
+  const notes = $("update-notes");
+  notes.hidden = !u.available || !u.notes;
+  notes.textContent = u.notes ?? "";
+}
+
+function wireUpdates(): void {
+  const box = $<HTMLInputElement>("update-check");
+  box.checked = draft.updateCheck === "on";
+  $("update-consent").hidden = draft.updateCheck !== "ask";
+  const decide = (on: boolean) => {
+    draft.updateCheck = on ? "on" : "off";
+    box.checked = on;
+    $("update-consent").hidden = true;
+    $("save-status").textContent = "Save to apply.";
+  };
+  box.addEventListener("change", () => decide(box.checked));
+  $("update-allow").addEventListener("click", () => decide(true));
+  $("update-deny").addEventListener("click", () => decide(false));
+  $("update-now").addEventListener("click", async () => {
+    showUpdate({ ...(await invoke<UpdateStatus>("update_status")), checking: true });
+    showUpdate(await invoke<UpdateStatus>("check_updates"));
+  });
+  $("update-install").addEventListener("click", async () => {
+    showUpdate({ ...(await invoke<UpdateStatus>("update_status")), installing: true });
+    try {
+      await invoke("install_update");
+    } catch {
+      // The status carries the error.
+    }
+    showUpdate(await invoke<UpdateStatus>("update_status"));
+  });
+  void invoke<UpdateStatus>("update_status").then(showUpdate);
+}
+
 async function main() {
   wireTitleBar();
   const payload = await invoke<SettingsPayload>("get_settings");
@@ -313,6 +365,7 @@ async function main() {
       $("save-status").textContent = "Save to apply.";
     }),
   );
+  wireUpdates();
   $("uex-allow").addEventListener("click", () => {
     draft.uexPrices = true;
     uex.checked = true;

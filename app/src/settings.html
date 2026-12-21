@@ -232,6 +232,29 @@
           <p class="hint" id="game-status"></p>
         </section>
 
+        <section class="panel" aria-labelledby="h-updates">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-updates"><span class="idx">08</span>Updates</h2>
+          <div class="consent" id="update-consent" hidden>
+            <p>Should the app look for new versions on GitHub when it starts? It only asks github.com which version is newest; nothing about you or the game is sent. Updates are never installed without your click.</p>
+            <div class="consent-actions">
+              <button type="button" class="btn primary" id="update-allow">Check at start</button>
+              <button type="button" class="btn ghost" id="update-deny">Don't check</button>
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="update-check" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span><strong>Check for updates at start</strong> Asks github.com for the newest version. Uses the internet.</span>
+          </label>
+          <p class="hint">Version <span class="readout" id="update-current"></span> · <span id="update-state"></span></p>
+          <div class="consent-actions">
+            <button type="button" class="btn ghost" id="update-now">Check now</button>
+            <button type="button" class="btn primary" id="update-install" hidden>Install and restart</button>
+          </div>
+          <p class="hint" id="update-notes" hidden></p>
+        </section>
+
         <p class="disclaimer">
           Unofficial fan tool. Not endorsed by or affiliated with Cloud Imperium Games or Roberts Space Industries.
         </p>

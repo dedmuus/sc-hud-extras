@@ -1,5 +1,6 @@
 # Builds the Windows installer and attaches it to a draft GitHub release for the tag you
-# give. Run it from the Actions tab. Optional repo secret UEX_TOKEN builds UEX prices in.
+# give. Run it from the Actions tab. Secrets: TAURI_SIGNING_PRIVATE_KEY and
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD (updater signing, required), UEX_TOKEN (optional).
 name: Release
 on:
   workflow_dispatch:
@@ -36,10 +37,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UEX_TOKEN: ${{ secrets.UEX_TOKEN }}
+          # Signs the update files the app's updater checks (public key in tauri.conf.json).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: app
           tagName: ${{ inputs.tag }}
           releaseName: SC HUD Extras ${{ inputs.tag }}
           releaseDraft: true
-          prerelease: true
+          # Not a pre-release: the app's updater reads releases/latest, which skips pre-releases.
+          prerelease: false
+          includeUpdaterJson: true
           args: --bundles nsis

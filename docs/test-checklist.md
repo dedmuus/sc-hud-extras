@@ -564,3 +564,9 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Note:** recent game builds write no killer names to Game.log, so a player kill usually shows only through the ship line or as not recorded.
 - [ ] pass [ ] fail
   Notes:
+
+### 16.12 App updates (after v0.1.1 is released)
+- **Steps:** install v0.1.1. Open Settings › Updates: answer the question, click Check now. When a newer release exists, click Install and restart.
+- **Expected:** the first time, Settings asks before checking at start. Check now says "You have the newest version" or "Version x is available"; the tray item reads "Update to x…" when one exists. Install downloads, checks the signature, installs without questions and restarts the app with your settings and layout kept. Nothing installs without the click.
+- [ ] pass [ ] fail
+  Notes:
