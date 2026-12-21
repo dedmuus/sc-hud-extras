@@ -70,10 +70,11 @@ impl EventTracker {
         if let Some(events) = &frame.events {
             for event in &events.events {
                 match event.r#type() {
-                    GameEventType::ActorDead => {
+                    // The game can send the same death twice in a row: one toast (and one death) each.
+                    GameEventType::ActorDead if !self.showing(ToastKind::Died) => {
                         self.push(now_ms, ToastKind::Died, Level::Danger, "You died".into(), None);
                     }
-                    GameEventType::ActorDowned => {
+                    GameEventType::ActorDowned if !self.showing(ToastKind::Downed) => {
                         self.push(now_ms, ToastKind::Downed, Level::Danger, "Downed".into(), None);
                     }
                     GameEventType::ActorRespawn => {
@@ -178,6 +179,10 @@ impl EventTracker {
         }
     }
 
+    fn showing(&self, kind: ToastKind) -> bool {
+        self.toasts.iter().any(|t| t.kind == kind)
+    }
+
     /// Toasts raised since the last call.
     pub fn take_fresh(&mut self) -> Vec<Toast> {
         std::mem::take(&mut self.fresh)
@@ -265,6 +270,8 @@ mod tests {
         let mut t = EventTracker::default();
         t.update(&frame(true, "", 0, 0, &[GameEventType::ActorDowned, GameEventType::ActorDead]), 0);
         assert_eq!(kinds(&t), vec![ToastKind::Downed, ToastKind::Died]);
+        t.update(&frame(true, "", 0, 0, &[GameEventType::ActorDead]), 500);
+        assert_eq!(kinds(&t), vec![ToastKind::Downed, ToastKind::Died], "a repeated death counts once");
         t.update(&frame(true, "", 0, 0, &[GameEventType::ActorRespawn]), 1_000);
         assert_eq!(t.toasts().len(), 3);
         t.update(&frame(true, "", 0, 0, &[]), TOAST_MS + 1);
