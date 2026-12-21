@@ -223,6 +223,8 @@ interface CompanionInfo {
   pin: string;
   paired: number;
   error: string | null;
+  otherUrls?: string[];
+  vpn?: boolean;
 }
 
 let lastQr = "";
@@ -241,6 +243,11 @@ function showCompanion(info: CompanionInfo) {
     $("companion-qr").innerHTML = lastQr;
   }
   $("companion-url").textContent = info.url ?? "";
+  const others = $("companion-others");
+  others.hidden = !info.running || !info.otherUrls?.length;
+  others.textContent = info.otherUrls?.length ? `If that address doesn't load, try: ${info.otherUrls.join(", ")}` : "";
+  $("companion-vpn").hidden = !info.running || !info.vpn;
+  $("companion-help").hidden = !info.running;
   $("companion-pin").textContent = info.pin;
   $("companion-paired").textContent = info.paired === 1 ? "1 phone paired." : `${info.paired} phones paired.`;
   const error = $("companion-error");

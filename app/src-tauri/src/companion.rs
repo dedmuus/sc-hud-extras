@@ -52,6 +52,10 @@ pub struct CompanionInfo {
     pub pin: String,
     pub paired: usize,
     pub error: Option<String>,
+    /// Other home-network addresses to try when the QR code's doesn't load.
+    pub other_urls: Vec<String>,
+    /// A VPN adapter is active; it can block phones on the home network.
+    pub vpn: bool,
 }
 
 #[derive(Default)]
@@ -101,9 +105,66 @@ fn save_pairing<R: Runtime>(app: &AppHandle<R>, pairing: &Pairing) {
     }
 }
 
-/// The PC's address on the home network: the one the OS would use to reach the internet.
+/// Names of adapters that aren't the home network: VPNs and virtual machines.
+const NOT_HOME: &[&str] = &[
+    "vpn", "wireguard", "cyberghost", "nord", "proton", "express", "mullvad", "surfshark", "tailscale",
+    "zerotier", "hamachi", "openvpn", "tap", "tun", "vethernet", "hyper-v", "wsl", "virtualbox",
+    "vmware", "docker", "loopback", "bluetooth",
+];
+
+fn is_vpn_name(name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    NOT_HOME.iter().any(|k| n.contains(k))
+}
+
+/// Home-network addresses, best first: private IPv4 on a real adapter (Wi-Fi or Ethernet first,
+/// 192.168.x before 172.16–31.x before 10.x). VPN and virtual adapters are left out, since a phone
+/// on the Wi-Fi can't reach those.
+fn rank_addresses(adapters: &[(String, IpAddr)]) -> Vec<IpAddr> {
+    let mut found: Vec<(u8, IpAddr)> = adapters
+        .iter()
+        .filter(|(name, _)| !is_vpn_name(name))
+        .filter_map(|(name, ip)| {
+            let IpAddr::V4(v4) = ip else { return None };
+            let o = v4.octets();
+            let net = match o {
+                [192, 168, ..] => 0,
+                [172, b, ..] if (16..=31).contains(&b) => 1,
+                [10, ..] => 2,
+                _ => return None,
+            };
+            let n = name.to_ascii_lowercase();
+            let real = n.contains("wi-fi") || n.contains("wifi") || n.contains("wlan") || n.contains("ethernet");
+            Some((net * 2 + u8::from(!real), *ip))
+        })
+        .collect();
+    found.sort();
+    found.dedup_by_key(|(_, ip)| *ip);
+    found.into_iter().map(|(_, ip)| ip).collect()
+}
+
+/// Every adapter's addresses, and whether a VPN adapter has one.
+fn adapters() -> (Vec<(String, IpAddr)>, bool) {
+    let Ok(networks) = sysinfo::Networks::new_with_refreshed_list() else {
+        return (Vec::new(), false);
+    };
+    let mut list = Vec::new();
+    let mut vpn = false;
+    for (os_name, data) in &networks {
+        let name = os_name.to_string_lossy().into_owned();
+        for net in data.ip_networks() {
+            if is_vpn_name(&name) && net.addr.is_ipv4() && !net.addr.is_loopback() {
+                vpn = vpn || !name.to_ascii_lowercase().contains("bluetooth");
+            }
+            list.push((name.clone(), net.addr));
+        }
+    }
+    (list, vpn)
+}
+
+/// The address the OS would use to reach the internet; the fallback when no adapter qualifies.
 /// Connecting a UDP socket sends nothing.
-fn lan_ip() -> Option<IpAddr> {
+fn route_ip() -> Option<IpAddr> {
     let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
     socket.connect("192.0.2.1:9").ok()?;
     let ip = socket.local_addr().ok()?.ip();
@@ -171,8 +232,19 @@ async fn serve(app: AppHandle, port: u16) -> Option<tokio::sync::oneshot::Sender
             return None;
         }
     };
-    let url = lan_ip().map(|ip| format!("http://{ip}:{port}/"));
+    let (list, vpn) = adapters();
+    let mut urls: Vec<String> = rank_addresses(&list)
+        .into_iter()
+        .map(|ip| format!("http://{ip}:{port}/"))
+        .collect();
+    if urls.is_empty() {
+        urls.extend(route_ip().map(|ip| format!("http://{ip}:{port}/")));
+    }
+    let url = urls.first().cloned();
+    let other_urls: Vec<String> = urls.into_iter().skip(1).collect();
     set_info(&app, |i| {
+        i.other_urls = other_urls;
+        i.vpn = vpn;
         i.running = true;
         i.error = if url.is_none() { Some("No home network found.".into()) } else { None };
         i.qr_svg = url.as_deref().and_then(qr_svg);
@@ -429,5 +501,18 @@ mod tests {
         now += ACTION_GAP;
         assert!(!take_action_slot(&mut c, now), "31st action in a minute");
         assert!(take_action_slot(&mut c, t + Duration::from_secs(61)));
+    }
+
+    #[test]
+    fn home_address_skips_vpn_and_link_local() {
+        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
+        let list = vec![
+            ("CyberGhost-WireGuard-1".to_string(), ip("10.5.145.127")),
+            ("Ethernet".to_string(), ip("169.254.168.185")),
+            ("vEthernet (WSL)".to_string(), ip("172.20.0.1")),
+            ("WiFi".to_string(), ip("192.168.1.228")),
+            ("Local Area Connection".to_string(), ip("10.0.0.7")),
+        ];
+        assert_eq!(rank_addresses(&list), vec![ip("192.168.1.228"), ip("10.0.0.7")]);
     }
 }

@@ -56,6 +56,8 @@ The overlay itself never sends game actions. The optional phone companion sends 
 2. In Star Citizen: **Options › Comms, FOIP, VR & Head Tracking › Game Telemetry = Yes**, and play in **borderless windowed** mode (exclusive fullscreen hides overlays).
 3. Start **SC HUD Extras**. It sits in the tray, finds your Star Citizen folder and telemetry passphrase by itself, and shows up when the game runs. Opening it from the Start menu (or clicking the tray icon) shows the **hub**: one window with the status, quick switches, every setting, the last session's recap and updates. Press **Numpad 0** to move panels.
 
+**Phone page stuck loading?** Turn off any VPN on the phone and the PC, put the phone on the same home Wi-Fi (not mobile data or a guest network), and allow the app when Windows Firewall asks.
+
 **Updates:** from v0.1.1 on, the app can look for new versions. The hub's Updates page asks first (it contacts github.com), shows your version and a **Check now** button, and the tray menu says "Update to x.y.z…" when there is one. Updates are signed and only install when you click **Install and restart**. If you have v0.1.0, install v0.1.1 by hand once; after that the app updates itself.
 
 Uninstall from Windows Settings › Apps.
