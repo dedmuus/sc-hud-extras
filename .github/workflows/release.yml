@@ -1,10 +1,12 @@
-# Builds the Windows installer when a version tag (v0.1.1, …) is pushed, and attaches it
-# to a draft GitHub release. Optional repo secret UEX_TOKEN builds UEX prices in.
+# Builds the Windows installer and attaches it to a draft GitHub release for the tag you
+# give. Run it from the Actions tab. Optional repo secret UEX_TOKEN builds UEX prices in.
 name: Release
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.1.1"
+        required: true
 
 permissions:
   contents: write
@@ -36,8 +38,8 @@ jobs:
           UEX_TOKEN: ${{ secrets.UEX_TOKEN }}
         with:
           projectPath: app
-          tagName: ${{ github.ref_name }}
-          releaseName: SC HUD Extras ${{ github.ref_name }}
+          tagName: ${{ inputs.tag }}
+          releaseName: SC HUD Extras ${{ inputs.tag }}
           releaseDraft: true
           prerelease: true
           args: --bundles nsis
