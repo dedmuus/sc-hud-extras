@@ -36,6 +36,10 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 - Nothing half-done. M4 finished (see Done).
 - Findings from Moose's logs (read-only): Game.log is in the channel folder (LIVE\Game.log); old logs in LIVE\logbackups (2000+ files since Mar 2025). No refinery lines in any log, so the refinery timer is manual. No death line found; deaths come from telemetry ActorDead.
 
+### Releases (decided 2026-12-21)
+- Public repo: github.com/dedmuus/sc-hud-extras (MIT). Commit as dedmuus (repo-local git config); push with the dedmuus gh account.
+- v0.1.0 (beta) was built on Moose's PC. From the next update on, build releases with the GitHub Actions workflow `.github/workflows/release.yml` (Actions › Release › Run workflow, tag e.g. v0.1.1): no personal paths in the binary. Bump the version in `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml` and `app/package.json` first. UEX prices need the repo secret UEX_TOKEN (not set yet).
+
 ### Next step
 Tested 2026-12-20/21 (live game, then the mock game for the rest): quantum timer and latch, arrival banner, fuel warning, vitals strip, layout profiles, hauling (mock), notes, refinery timer, alert-only, minimal, streamer, hide all, phone pairing and live HUD. Still to test in game:
 - helmet-off warning (9.8)

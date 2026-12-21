@@ -75,6 +75,8 @@ On Windows:
    Or double-click **`Start SC HUD.cmd`**. The first build takes a few minutes.
 3. To build the installer: `npx tauri build` in `app/` (output in `target/release/bundle/nsis`).
 
+Releases are built on GitHub: Actions › **Release** › Run workflow, with a tag such as `v0.1.1`. It tests, builds the installer and attaches it to a draft release to check and publish. The optional repository secret `UEX_TOKEN` builds UEX prices in.
+
 To try it without the game: `npm run app:mock` (or **`Start SC HUD (mock).cmd`**) plays a short fake session with a quantum jump and two hauling contracts. Mock sessions are never saved or counted in your playtime.
 
 ## Hotkeys
