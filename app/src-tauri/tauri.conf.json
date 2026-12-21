@@ -17,13 +17,27 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "publisher": "dedmuus",
+    "copyright": "MIT licence. Star Citizen SDK parts © Cloud Imperium Games.",
+    "shortDescription": "Heads-up overlay for Star Citizen on the official telemetry API",
+    "homepage": "https://github.com/dedmuus/sc-hud-extras",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
   }
 }

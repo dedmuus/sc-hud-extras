@@ -49,9 +49,18 @@ One thing to know: Star Citizen blocks normal global hotkeys while it has focus,
 
 The overlay itself never sends game actions. The optional phone companion sends one official telemetry action per tap, only while you have it turned on.
 
-## Install and run
+## Install
 
-There's no installer yet. You build it yourself on Windows:
+1. Download **`SC HUD Extras_x.y.z_x64-setup.exe`** from the [latest release](https://github.com/dedmuus/sc-hud-extras/releases/latest) and run it. It installs for your Windows user only (no admin needed) and adds a Start menu shortcut.
+   The installer isn't code-signed yet, so Windows SmartScreen may warn: click **More info › Run anyway**.
+2. In Star Citizen: **Options › Comms, FOIP, VR & Head Tracking › Game Telemetry = Yes**, and play in **borderless windowed** mode (exclusive fullscreen hides overlays).
+3. Start **SC HUD Extras**. It sits in the tray, finds your Star Citizen folder and telemetry passphrase by itself, and shows up when the game runs. Press **Numpad 0** to move panels.
+
+Uninstall from Windows Settings › Apps.
+
+## Build from source
+
+On Windows:
 
 1. Install [Rust](https://rustup.rs) (MSVC toolchain), [Node.js](https://nodejs.org) 20 or later, and `protoc`:
    ```powershell
@@ -64,7 +73,7 @@ There's no installer yet. You build it yourself on Windows:
    npm run app
    ```
    Or double-click **`Start SC HUD.cmd`**. The first build takes a few minutes.
-3. In Star Citizen: **Options › Comms, FOIP, VR & Head Tracking › Game Telemetry = Yes**, and play in **borderless windowed** mode (exclusive fullscreen hides overlays). The overlay finds the telemetry passphrase in your game profile by itself.
+3. To build the installer: `npx tauri build` in `app/` (output in `target/release/bundle/nsis`).
 
 To try it without the game: `npm run app:mock` (or **`Start SC HUD (mock).cmd`**) plays a short fake session with a quantum jump and two hauling contracts. Mock sessions are never saved or counted in your playtime.
 

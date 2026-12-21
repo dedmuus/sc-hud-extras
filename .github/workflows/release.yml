@@ -1,0 +1,43 @@
+# Builds the Windows installer when a version tag (v0.1.1, …) is pushed, and attaches it
+# to a draft GitHub release. Optional repo secret UEX_TOKEN builds UEX prices in.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+      - name: Install protoc
+        run: choco install protoc -y
+      - name: Install npm packages
+        working-directory: app
+        run: npm ci
+      - name: Test
+        run: cargo test --workspace
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UEX_TOKEN: ${{ secrets.UEX_TOKEN }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: SC HUD Extras ${{ github.ref_name }}
+          releaseDraft: true
+          prerelease: true
+          args: --bundles nsis
