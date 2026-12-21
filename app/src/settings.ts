@@ -211,6 +211,13 @@ interface CompanionInfo {
 let lastQr = "";
 function showCompanion(info: CompanionInfo) {
   $("companion-box").hidden = !info.running || !info.url;
+  // The phone link starts on Save (it doesn't need the game). Until then, say so.
+  const wanted = $<HTMLInputElement>("companion").checked;
+  const wait = $("companion-wait");
+  wait.hidden = !wanted || (info.running && !!info.url) || !!info.error;
+  wait.textContent = info.running
+    ? "Looking for this PC's address on your home network…"
+    : "Click Save to start the phone link. The QR code and PIN appear here; the game doesn't need to be running.";
   if ((info.qrSvg ?? "") !== lastQr) {
     lastQr = info.qrSvg ?? "";
     // The SVG is made by the app's own QR encoder from its own address.
