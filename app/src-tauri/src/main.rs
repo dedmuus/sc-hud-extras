@@ -323,6 +323,24 @@ fn get_recap(app: AppHandle, state: tauri::State<'_, AppState>) -> RecapPayload 
     }
 }
 
+/// The hub's quick switches, applied and saved at once.
+#[tauri::command]
+fn quick_toggle(app: AppHandle, name: String) {
+    match name.as_str() {
+        "hidden" => ui::toggle_hidden(&app),
+        "minimal" => ui::toggle_setting(&app, |s| s.minimal = !s.minimal),
+        "alertOnly" => ui::toggle_setting(&app, |s| s.alert_only = !s.alert_only),
+        "haulingMode" => ui::toggle_setting(&app, |s| s.hauling_mode = !s.hauling_mode),
+        "showNotes" => ui::toggle_setting(&app, |s| s.show_notes = !s.show_notes),
+        "streamerMode" => ui::toggle_setting(&app, |s| s.streamer_mode = !s.streamer_mode),
+        "layout" => ui::set_interact(&app, true),
+        "resetLayout" => {
+            let _ = app.emit("layout-reset", ());
+        }
+        _ => {}
+    }
+}
+
 #[tauri::command]
 fn update_status(app: AppHandle) -> updates::UpdateStatus {
     updates::status(&app)
@@ -347,7 +365,10 @@ async fn open_recap(app: AppHandle) {
 fn main() {
     let mock = std::env::args().any(|arg| arg == "--mock");
     // Opens the settings window at start (handy for development).
-    let open_settings_at_start = std::env::args().any(|arg| arg == "--settings");
+    // Opened by the player (Start menu, desktop): show the hub. Started with Windows: stay quiet.
+    // Dev runs stay quiet too, so restarts while building don't pop it up.
+    let open_settings_at_start = std::env::args().any(|arg| arg == "--settings")
+        || (!cfg!(debug_assertions) && !std::env::args().any(|arg| arg == "--autostart"));
 
     tauri::Builder::default()
         // First: a second start hands over to the running overlay and opens its settings.
@@ -356,7 +377,7 @@ fn main() {
         }))
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            None,
+            Some(vec!["--autostart"]),
         ))
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
@@ -379,6 +400,7 @@ fn main() {
             companion_info,
             companion_new_pin,
             companion_unpair_all,
+            quick_toggle,
             update_status,
             check_updates,
             install_update,
@@ -394,6 +416,10 @@ fn main() {
                 eprintln!("[hotkeys] {}", issue.message);
             }
             ui::apply_capture(&handle, settings.hide_from_capture);
+            // Rewrites the start-with-Windows entry so it carries --autostart (older entries do not).
+            if settings.autostart && !cfg!(debug_assertions) {
+                let _ = ui::apply_autostart(&handle, true);
+            }
             watch::start(handle.clone());
             logwatch::start(handle.clone());
             prices::start(handle.clone());

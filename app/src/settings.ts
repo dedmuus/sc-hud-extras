@@ -232,6 +232,88 @@ async function refreshCompanion() {
   }
 }
 
+// ---------- Hub pages ----------
+
+const PAGE_NAMES: Record<string, string> = {
+  home: "Home", sessions: "Sessions", connection: "Connection", hotkeys: "Hotkeys", look: "Look",
+  panels: "Panels", modes: "Modes", phone: "Phone", startup: "Startup", updates: "Updates", about: "About",
+};
+const NO_SAVE = new Set(["home", "sessions", "about"]);
+
+function showPage(page: string): void {
+  if (!(page in PAGE_NAMES)) page = "home";
+  let i = 0;
+  document.querySelectorAll<HTMLElement>("[data-page]").forEach((el) => {
+    el.hidden = el.dataset.page !== page;
+    if (!el.hidden) el.style.setProperty("--i", String(Math.min(i++, 4)));
+  });
+  document.querySelectorAll<HTMLElement>("[data-go]").forEach((el) => el.classList.toggle("active", el.dataset.go === page));
+  $("page-title").textContent = PAGE_NAMES[page];
+  $("save").closest("footer")!.hidden = NO_SAVE.has(page);
+  showQuickKeys();
+  if (page === "sessions") $<HTMLIFrameElement>("recap-frame").src = "recap.html?embed&" + Date.now();
+  document.querySelector(".scroll")?.scrollTo(0, 0);
+}
+
+function wireHub(): void {
+  document.querySelectorAll<HTMLElement>("[data-go]").forEach((el) =>
+    el.addEventListener("click", () => showPage(el.dataset.go ?? "home")),
+  );
+  void listen<string>("hub-page", (e) => showPage(e.payload));
+  showPage(location.hash.slice(1) || "home");
+  document.querySelectorAll<HTMLElement>("[data-quick]").forEach((el) =>
+    el.addEventListener("click", async () => {
+      const name = el.dataset.quick!;
+      await invoke("quick_toggle", { name });
+      // Keep the unsaved settings in step, so Save doesn't undo the switch.
+      if (name !== "hidden") (draft as unknown as Record<string, boolean>)[name] = !(draft as unknown as Record<string, boolean>)[name];
+      void refreshLink();
+    }),
+  );
+  $("edit-layout").addEventListener("click", () => {
+    void getCurrentWindow().minimize();
+    void invoke("quick_toggle", { name: "layout" });
+  });
+  // Two clicks: the first asks, so a stray click doesn't throw away a layout.
+  const reset = $<HTMLButtonElement>("reset-layout");
+  let armed = 0;
+  reset.addEventListener("click", () => {
+    if (!armed) {
+      reset.textContent = "Click again to reset";
+      armed = window.setTimeout(() => {
+        armed = 0;
+        reset.textContent = "Reset panel positions";
+      }, 4000);
+      return;
+    }
+    window.clearTimeout(armed);
+    armed = 0;
+    reset.textContent = "Panel positions reset";
+    void invoke("quick_toggle", { name: "resetLayout" });
+    window.setTimeout(() => (reset.textContent = "Reset panel positions"), 2000);
+  });
+}
+
+function showQuickKeys(): void {
+  document.querySelectorAll<HTMLElement>("kbd[data-key]").forEach((el) => {
+    const key = draft.hotkeys[el.dataset.key!] ?? "";
+    el.textContent = key.replace(/^Numpad/, "Num ");
+    el.hidden = !key;
+  });
+}
+
+function showQuick(p: HudPayload): void {
+  const state: Record<string, boolean> = {
+    hidden: !p.hidden, minimal: p.minimal, alertOnly: p.alertOnly, haulingMode: p.haulingMode,
+    showNotes: p.showNotes, streamerMode: p.streamer,
+  };
+  document.querySelectorAll<HTMLElement>("[data-quick]").forEach((el) => {
+    const on = state[el.dataset.quick!];
+    el.classList.toggle("on", on);
+    el.querySelector("span")!.textContent = el.dataset.quick === "hidden" ? (on ? "Shown" : "Hidden") : on ? "On" : "Off";
+  });
+}
+
 async function refreshLink() {
   try {
     const payload = await invoke<HudPayload>("get_hud");
@@ -251,9 +333,14 @@ async function refreshLink() {
         ? "Star Citizen is running."
         : "Star Citizen isn't running.";
     $("link-status").textContent = linkText(payload.link);
-    const dot = $("link-dot");
-    dot.classList.toggle("ok", payload.link.status === "connected");
-    dot.classList.toggle("bad", payload.link.status === "unauthenticated" || payload.link.status === "no_passphrase");
+    $("home-link").textContent = linkText(payload.link);
+    $("home-game").textContent = $("game-status").textContent ?? "";
+    for (const id of ["link-dot", "home-dot"]) {
+      const dot = $(id);
+      dot.classList.toggle("ok", payload.link.status === "connected");
+      dot.classList.toggle("bad", payload.link.status === "unauthenticated" || payload.link.status === "no_passphrase");
+    }
+    showQuick(payload);
   } catch {
     // The next tick tries again.
   }
@@ -278,6 +365,7 @@ function wireTitleBar() {
 // always a click here.
 function showUpdate(u: UpdateStatus): void {
   $("update-current").textContent = u.current;
+  $("about-version").textContent = `v${u.current}`;
   const state = u.installing
     ? "Downloading and installing… the app restarts when done."
     : u.checking
@@ -366,6 +454,7 @@ async function main() {
     }),
   );
   wireUpdates();
+  wireHub();
   $("uex-allow").addEventListener("click", () => {
     draft.uexPrices = true;
     uex.checked = true;

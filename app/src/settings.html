@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>SC HUD Extras Settings</title>
+    <title>SC HUD Extras</title>
     <link rel="stylesheet" href="./styles/settings.css" />
   </head>
   <body>
@@ -15,7 +15,7 @@
         </svg>
         <div class="title" data-tauri-drag-region>
           <span class="title-main" data-tauri-drag-region>SC HUD Extras</span>
-          <span class="title-sub" data-tauri-drag-region>Configuration</span>
+          <span class="title-sub" id="page-title" data-tauri-drag-region>Home</span>
         </div>
         <div class="window-buttons">
           <button type="button" id="win-min" class="win-btn" aria-label="Minimise">
@@ -27,8 +27,57 @@
         </div>
       </header>
 
+      <div class="hub">
+      <nav class="sidebar" aria-label="Pages">
+        <button type="button" class="nav" data-go="home">Home</button>
+        <button type="button" class="nav" data-go="sessions">Sessions</button>
+        <span class="nav-group">Settings</span>
+        <button type="button" class="nav" data-go="connection">Connection</button>
+        <button type="button" class="nav" data-go="hotkeys">Hotkeys</button>
+        <button type="button" class="nav" data-go="look">Look</button>
+        <button type="button" class="nav" data-go="panels">Panels</button>
+        <button type="button" class="nav" data-go="modes">Modes</button>
+        <button type="button" class="nav" data-go="phone">Phone</button>
+        <button type="button" class="nav" data-go="startup">Startup</button>
+        <button type="button" class="nav" data-go="updates">Updates</button>
+        <span class="nav-spacer"></span>
+        <button type="button" class="nav" data-go="about">About</button>
+      </nav>
       <main class="scroll">
-        <section class="panel" aria-labelledby="h-link">
+        <section class="panel" data-page="home" aria-labelledby="h-home">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-home"><span class="idx">◆</span>Status</h2>
+          <div class="status-line"><span class="dot" id="home-dot"></span><span id="home-link">…</span></div>
+          <p class="hint" id="home-game"></p>
+        </section>
+        <section class="panel" data-page="home" aria-labelledby="h-quick">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-quick"><span class="idx">◆</span>Quick switches</h2>
+          <p class="hint">These apply at once, like their hotkeys.</p>
+          <div class="quick-grid">
+            <button type="button" class="quick" data-quick="hidden"><b>Overlay</b><span></span><kbd data-key="hideAll"></kbd></button>
+            <button type="button" class="quick" data-quick="minimal"><b>Minimal</b><span></span><kbd data-key="minimal"></kbd></button>
+            <button type="button" class="quick" data-quick="alertOnly"><b>Alert-only</b><span></span><kbd data-key="alertOnly"></kbd></button>
+            <button type="button" class="quick" data-quick="haulingMode"><b>Hauling</b><span></span><kbd data-key="hauling"></kbd></button>
+            <button type="button" class="quick" data-quick="showNotes"><b>Notes</b><span></span><kbd data-key="notes"></kbd></button>
+            <button type="button" class="quick" data-quick="streamerMode"><b>Streamer</b><span></span><kbd data-key="streamer"></kbd></button>
+          </div>
+          <div class="consent-actions">
+            <button type="button" class="btn primary" id="edit-layout">Edit layout</button>
+            <button type="button" class="btn ghost" id="reset-layout">Reset panel positions</button>
+          </div>
+        </section>
+        <section class="embed-page" data-page="sessions" aria-label="Last session">
+          <iframe class="embed" id="recap-frame" title="Last session recap"></iframe>
+        </section>
+        <section class="panel" data-page="about" aria-labelledby="h-about">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <h2 class="section-title" id="h-about"><span class="idx">◆</span>About</h2>
+          <p><strong>SC HUD Extras</strong> <span class="readout" id="about-version"></span></p>
+          <p class="hint">A heads-up overlay for Star Citizen on the official telemetry API. Free and open source (MIT): github.com/dedmuus/sc-hud-extras</p>
+          <p class="hint">Uses only the telemetry API, files on disk (read-only) and Windows process stats. No injection, graphics hooks, game memory or input simulation.</p>
+        </section>
+        <section class="panel" data-page="connection" aria-labelledby="h-link">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-link"><span class="idx">01</span>Connection</h2>
           <div class="status-line">
@@ -56,7 +105,7 @@
           </p>
         </section>
 
-        <section class="panel" aria-labelledby="h-keys">
+        <section class="panel" data-page="hotkeys" aria-labelledby="h-keys">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-keys"><span class="idx">02</span>Hotkeys</h2>
           <p class="hint">Select a box and press the keys. Esc cancels. Check your game bindings don't use the same keys.</p>
@@ -69,7 +118,7 @@
           <button id="reset-hotkeys" type="button" class="btn ghost">Reset to defaults</button>
         </section>
 
-        <section class="panel" aria-labelledby="h-look">
+        <section class="panel" data-page="look" aria-labelledby="h-look">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-look"><span class="idx">03</span>Display</h2>
           <label class="toggle">
@@ -97,7 +146,7 @@
           </label>
         </section>
 
-        <section class="panel" aria-labelledby="h-panels">
+        <section class="panel" data-page="panels" aria-labelledby="h-panels">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-panels"><span class="idx">04</span>Panels</h2>
           <div class="field-row">
@@ -169,7 +218,7 @@
           </div>
         </section>
 
-        <section class="panel" aria-labelledby="h-modes">
+        <section class="panel" data-page="modes" aria-labelledby="h-modes">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-modes"><span class="idx">05</span>Modes</h2>
           <label class="toggle">
@@ -189,7 +238,7 @@
           </label>
         </section>
 
-        <section class="panel" aria-labelledby="h-phone">
+        <section class="panel" data-page="phone" aria-labelledby="h-phone">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-phone"><span class="idx">06</span>Phone companion</h2>
           <label class="toggle">
@@ -216,7 +265,7 @@
           <p class="hint warn-text" id="companion-error" hidden></p>
         </section>
 
-        <section class="panel" aria-labelledby="h-start">
+        <section class="panel" data-page="startup" aria-labelledby="h-start">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-start"><span class="idx">07</span>Startup</h2>
           <label class="toggle">
@@ -232,7 +281,7 @@
           <p class="hint" id="game-status"></p>
         </section>
 
-        <section class="panel" aria-labelledby="h-updates">
+        <section class="panel" data-page="updates" aria-labelledby="h-updates">
           <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
           <h2 class="section-title" id="h-updates"><span class="idx">08</span>Updates</h2>
           <div class="consent" id="update-consent" hidden>
@@ -259,6 +308,7 @@
           Unofficial fan tool. Not endorsed by or affiliated with Cloud Imperium Games or Roberts Space Industries.
         </p>
       </main>
+      </div>
 
       <footer class="footer">
         <span id="save-status" class="save-status" role="status"></span>

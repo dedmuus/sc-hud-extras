@@ -570,3 +570,9 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** the first time, Settings asks before checking at start. Check now says "You have the newest version" or "Version x is available"; the tray item reads "Update to x…" when one exists. Install downloads, checks the signature, installs without questions and restarts the app with your settings and layout kept. Nothing installs without the click.
 - [ ] pass [ ] fail
   Notes:
+
+### 16.13 The hub window
+- **Steps:** open SC HUD Extras from the Start menu while it runs, then left-click the tray icon. Click through every page in the sidebar. On Home, click each quick switch and Edit layout; click Reset panel positions twice. Right-click the tray icon.
+- **Expected:** one window opens (never two), on Home. Pages switch with a short fade; the Save bar shows only on settings pages. Quick switches change the overlay at once and show On/Off with your real hotkeys. Edit layout minimises the hub and turns on interact mode. Reset asks once ("Click again") before moving panels back. Sessions shows the last recap. The tray menu has only Open, Hide/show, Reconnect, Check for updates and Quit. Starting with Windows does not open the hub.
+- [ ] pass [ ] fail
+  Notes:

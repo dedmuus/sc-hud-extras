@@ -530,7 +530,7 @@ body.interact .panel.dragging {
   font-size: 15px;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  animation: toast-in 260ms ease-out;
+  animation: toast-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .toast.good {
   --tone: #4dffa6;
@@ -1114,3 +1114,16 @@ body.interact .edit-row {
 .hud.minimal .banner-text { font-size: 15px; display: inline; }
 .hud.minimal .banner-sub { display: inline; margin-left: 8px; font-size: 11px; }
 .hud.minimal .banner.warn .banner-text { font-size: 14px; }
+
+/* Reduced motion: toasts and banners fade without sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation-name: fade-in;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

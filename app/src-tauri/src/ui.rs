@@ -16,7 +16,6 @@ use crate::state::{lock, AppState};
 
 pub const OVERLAY: &str = "overlay";
 pub const SETTINGS: &str = "settings";
-pub const RECAP: &str = "recap";
 
 /// Creates the overlay over the whole primary monitor.
 pub fn create_overlay(app: &AppHandle) -> tauri::Result<WebviewWindow> {
@@ -137,18 +136,26 @@ pub fn strip_frame(_window: &WebviewWindow) {}
 
 /// Opens the settings window, or brings it forward.
 pub fn open_settings(app: &AppHandle) {
+    open_hub(app, "home");
+}
+
+/// The hub: one window with every page (status and quick switches, settings, sessions,
+/// updates). `page` is the page to show.
+pub fn open_hub(app: &AppHandle, page: &str) {
     if let Some(window) = app.get_webview_window(SETTINGS) {
         let _ = window.unminimize();
         // Above the overlay (which is topmost) and the game.
         let _ = window.set_always_on_top(true);
         let _ = window.show();
         let _ = window.set_focus();
+        let _ = window.emit("hub-page", page);
         return;
     }
-    let built = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("settings.html".into()))
-        .title("SC HUD Extras Settings")
-        .inner_size(640.0, 780.0)
-        .min_inner_size(520.0, 560.0)
+    let url = format!("settings.html#{page}");
+    let built = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App(url.into()))
+        .title("SC HUD Extras")
+        .inner_size(1000.0, 760.0)
+        .min_inner_size(760.0, 560.0)
         // Our own title bar, so the whole window shares the HUD style.
         .decorations(false)
         .background_color(tauri::window::Color(5, 11, 16, 255))
@@ -157,34 +164,13 @@ pub fn open_settings(app: &AppHandle) {
         .center()
         .build();
     if let Err(e) = built {
-        eprintln!("[settings] could not open the window: {e}");
+        eprintln!("[hub] could not open the window: {e}");
     }
 }
 
-/// The session recap: earnings, deaths, jumps, time per activity, all-time playtime.
+/// The session recap: the hub's Sessions page.
 pub fn open_recap(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window(RECAP) {
-        let _ = window.unminimize();
-        // Above the overlay (which is topmost) and the game.
-        let _ = window.set_always_on_top(true);
-        let _ = window.show();
-        let _ = window.set_focus();
-        let _ = window.eval("window.location.reload()");
-        return;
-    }
-    let built = WebviewWindowBuilder::new(app, RECAP, WebviewUrl::App("recap.html".into()))
-        .title("SC HUD Session Recap")
-        .inner_size(560.0, 720.0)
-        .min_inner_size(460.0, 480.0)
-        .decorations(false)
-        .background_color(tauri::window::Color(5, 11, 16, 255))
-        // The overlay is topmost and covers the screen, so this must be too or it opens behind.
-        .always_on_top(true)
-        .center()
-        .build();
-    if let Err(e) = built {
-        eprintln!("[recap] could not open the window: {e}");
-    }
+    open_hub(app, "sessions");
 }
 
 /// Turns interact mode on or off. On: the overlay takes the mouse and focus. Off: it ignores
@@ -265,7 +251,9 @@ pub fn apply_capture(_app: &AppHandle, _hide: bool) {}
 pub fn apply_autostart(app: &AppHandle, on: bool) -> Result<(), String> {
     use tauri_plugin_autostart::ManagerExt;
     let launcher = app.autolaunch();
-    if launcher.is_enabled().unwrap_or(false) == on {
+    // Enabling again is fine: it rewrites the entry, which adds --autostart to entries made by
+    // older versions.
+    if !on && !launcher.is_enabled().unwrap_or(false) {
         return Ok(());
     }
     let result = if on { launcher.enable() } else { launcher.disable() };
@@ -395,23 +383,16 @@ pub fn suspend_hotkeys(app: &AppHandle) {
 
 /// The tray icon and its menu.
 pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
-    let settings = MenuItemBuilder::with_id("settings", "Settings…").build(app)?;
-    let recap = MenuItemBuilder::with_id("recap", "Session recap…").build(app)?;
-    let interact = MenuItemBuilder::with_id("interact", "Interact mode").build(app)?;
+    let open = MenuItemBuilder::with_id("settings", "Open SC HUD Extras").build(app)?;
     let hide = MenuItemBuilder::with_id("hide", "Hide / show overlay").build(app)?;
-    let alert_only = MenuItemBuilder::with_id("alert_only", "Alert-only mode").build(app)?;
-    let minimal = MenuItemBuilder::with_id("minimal", "Minimal mode").build(app)?;
-    let notes = MenuItemBuilder::with_id("notes", "Notes and checklists").build(app)?;
-    let hauling = MenuItemBuilder::with_id("hauling", "Hauling mode").build(app)?;
-    let streamer = MenuItemBuilder::with_id("streamer", "Streamer mode").build(app)?;
-    let reset = MenuItemBuilder::with_id("reset_layout", "Reset panel positions").build(app)?;
     let reconnect_label = if mock { "Replay mock scenario" } else { "Reconnect to game" };
     let reconnect = MenuItemBuilder::with_id("reconnect", reconnect_label).build(app)?;
     let update = MenuItemBuilder::with_id("update", "Check for updates…").build(app)?;
     app.state::<crate::updates::Updates>().set_tray_item(update.clone());
     let quit = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
+    // Everything else lives in the hub; the tray keeps only the essentials.
     let menu = MenuBuilder::new(app)
-        .items(&[&settings, &recap, &interact, &hide, &alert_only, &minimal, &hauling, &notes, &streamer, &reset, &reconnect])
+        .items(&[&open, &hide, &reconnect])
         .separator()
         .item(&update)
         .item(&quit)
@@ -419,6 +400,13 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
     let mut tray = TrayIconBuilder::with_id("main")
         .tooltip("SC HUD Extras (unofficial)")
         .menu(&menu)
+        // A left click opens the hub; the menu stays on right click.
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(|tray, event| {
+            if let tauri::tray::TrayIconEvent::Click { button: tauri::tray::MouseButton::Left, button_state: tauri::tray::MouseButtonState::Up, .. } = event {
+                open_settings(tray.app_handle());
+            }
+        })
         .on_menu_event(|app, event| match event.id().as_ref() {
             "settings" => open_settings(app),
             "recap" => open_recap(app),
@@ -433,7 +421,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
                 let _ = app.emit("layout-reset", ());
             }
             "reconnect" => app.state::<AppState>().reconnect.notify_one(),
-            "update" => open_settings(app),
+            "update" => open_hub(app, "updates"),
             "quit" => app.exit(0),
             _ => {}
         });

@@ -750,3 +750,242 @@ body {
 .companion-text p { margin: 0 0 8px; }
 .companion-pin { font: 700 32px/1 var(--mono, monospace); letter-spacing: 0.3em; color: var(--hud, #39e6ff); }
 .warn-text { color: #ffb03a; }
+
+/* ---------- Hub: sidebar pages ---------- */
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.hub {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.hub > .scroll {
+  flex: 1;
+}
+
+.sidebar {
+  flex: none;
+  width: 192px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 12px;
+  border-right: 1px solid var(--hud-line);
+  background: rgba(5, 11, 16, 0.6);
+}
+
+.nav {
+  position: relative;
+  height: 36px;
+  padding: 0 12px 0 16px;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--tech);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+/* The selection marker: a thin bar on the left edge, like a HUD bracket. */
+.nav::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--hud);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav:hover {
+    color: var(--ink);
+    background: var(--hud-faint);
+  }
+}
+
+.nav:focus-visible {
+  outline: 1px solid var(--hud-dim);
+  outline-offset: -1px;
+}
+
+.nav.active {
+  color: var(--hud);
+  background: rgba(57, 230, 255, 0.08);
+}
+
+.nav.active::before {
+  opacity: 1;
+  transform: none;
+}
+
+.nav-group {
+  margin: 24px 16px 8px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+
+.nav-spacer {
+  flex: 1;
+}
+
+/* A page's panels fade and rise in when it opens, one after another. */
+.scroll > [data-page]:not([hidden]) {
+  animation: page-in 200ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.quick {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  text-align: left;
+  border: 1px solid var(--hud-line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quick:hover {
+    border-color: var(--hud-dim);
+  }
+}
+
+.quick:active {
+  transform: scale(0.97);
+}
+
+.quick:focus-visible {
+  outline: 1px solid var(--hud);
+  outline-offset: 2px;
+}
+
+.quick b {
+  font-family: var(--tech);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.quick span {
+  font-size: 13px;
+  color: var(--muted);
+  transition: color 150ms ease;
+}
+
+.footer[hidden] {
+  display: none;
+}
+
+.quick kbd[hidden] {
+  display: none;
+}
+
+.quick kbd {
+  justify-self: start;
+  padding: 0 4px;
+  border: 1px solid var(--hud-line);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--hud-dim);
+}
+
+.quick.on {
+  border-color: var(--hud);
+  background: rgba(57, 230, 255, 0.08);
+}
+
+.quick.on span {
+  color: var(--hud);
+}
+
+/* The recap page sits straight in the hub, without a second frame or scroll bar. */
+.hub > .scroll:has(.embed-page:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.embed-page:not([hidden]) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.hub > .scroll:has(.embed-page:not([hidden])) > .disclaimer {
+  display: none;
+}
+
+.embed {
+  display: block;
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+html.embed .titlebar {
+  display: none;
+}
+
+/* Reduced motion: keep the fades, drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .scroll > [data-page]:not([hidden]) {
+    animation-name: page-fade;
+    animation-delay: 0ms;
+  }
+  .nav::before,
+  .quick {
+    transition-property: opacity, color, background-color, border-color;
+  }
+  .quick:active {
+    transform: none;
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+html.embed .frame {
+  border: 0;
+}

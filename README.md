@@ -31,7 +31,7 @@ A heads-up overlay for Star Citizen. It sits on top of the game in its own windo
 </tr>
 <tr>
 <td><img src="docs/images/recap.png" alt="Session recap window"><br><sub>Session recap when the game closes.</sub></td>
-<td><img src="docs/images/settings.png" alt="Settings window"><br><sub>Settings: connection, hotkeys, panels.</sub></td>
+<td><img src="docs/images/settings.png" alt="The hub window"><br><sub>The hub: status, quick switches, every setting and the last session in one window.</sub></td>
 </tr>
 </table>
 
@@ -54,9 +54,9 @@ The overlay itself never sends game actions. The optional phone companion sends 
 1. Download the **`…_x64-setup.exe`** from [Releases](https://github.com/dedmuus/sc-hud-extras/releases) and run it. It installs for your Windows user only (no admin needed) and adds a Start menu shortcut.
    The installer isn't code-signed yet, so Windows SmartScreen may warn: click **More info › Run anyway**.
 2. In Star Citizen: **Options › Comms, FOIP, VR & Head Tracking › Game Telemetry = Yes**, and play in **borderless windowed** mode (exclusive fullscreen hides overlays).
-3. Start **SC HUD Extras**. It sits in the tray, finds your Star Citizen folder and telemetry passphrase by itself, and shows up when the game runs. Press **Numpad 0** to move panels.
+3. Start **SC HUD Extras**. It sits in the tray, finds your Star Citizen folder and telemetry passphrase by itself, and shows up when the game runs. Opening it from the Start menu (or clicking the tray icon) shows the **hub**: one window with the status, quick switches, every setting, the last session's recap and updates. Press **Numpad 0** to move panels.
 
-**Updates:** from v0.1.1 on, the app can look for new versions. Settings › Updates asks first (it contacts github.com), shows your version and a **Check now** button, and the tray menu says "Update to x.y.z…" when there is one. Updates are signed and only install when you click **Install and restart**. If you have v0.1.0, install v0.1.1 by hand once; after that the app updates itself.
+**Updates:** from v0.1.1 on, the app can look for new versions. The hub's Updates page asks first (it contacts github.com), shows your version and a **Check now** button, and the tray menu says "Update to x.y.z…" when there is one. Updates are signed and only install when you click **Install and restart**. If you have v0.1.0, install v0.1.1 by hand once; after that the app updates itself.
 
 Uninstall from Windows Settings › Apps.
 
