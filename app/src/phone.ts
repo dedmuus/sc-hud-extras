@@ -37,7 +37,8 @@ function showPairing() {
 function showApp() {
   $("pair").hidden = true;
   $("app").hidden = false;
-  void loadActions();
+  // The next poll loads the buttons, or shows the waiting state if the game is off.
+  wasConnected = null;
 }
 
 async function pairWith(body: { pin?: string; key?: string }): Promise<void> {
@@ -95,8 +96,17 @@ function gauge(label: string, value: number | null, warnBelow = 40): HTMLElement
   return el;
 }
 
+// The game only lists its actions while it runs, so the buttons load when the link comes up.
+let wasConnected: boolean | null = null;
+
 function render(p: HudPayload) {
   const hud = p.hud;
+  const connected = p.link.status === "connected";
+  if (connected !== wasConnected) {
+    wasConnected = connected;
+    if (connected) void loadActions();
+    else showActionPlaceholder();
+  }
   $("link-dot").className = `dot ${p.link.status === "connected" ? "ok" : "bad"}`;
   setText("link-text", p.link.status === "connected" ? "Connected" : "Not connected to the game");
   setText("place", hud.location[hud.location.length - 1] ?? "");
@@ -202,7 +212,23 @@ export function actionLabel(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** Greyed sample buttons while the game isn't running, so the page isn't empty. */
+function showActionPlaceholder() {
+  const grid = document.createElement("div");
+  grid.className = "action-grid placeholder";
+  grid.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 6; i++) {
+    const b = document.createElement("span");
+    b.className = "action";
+    grid.append(b);
+  }
+  $("action-groups").replaceChildren(grid);
+  $("action-error").textContent = "";
+  $("action-wait").hidden = false;
+}
+
 async function loadActions() {
+  $("action-wait").hidden = true;
   const box = $("action-groups");
   try {
     const actions = await api<ActionInfo[]>("/api/actions");

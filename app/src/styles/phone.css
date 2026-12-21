@@ -90,3 +90,7 @@ button {
 }
 .unpair { width: 100%; margin-top: 16px; color: var(--muted); background: transparent; border-color: var(--hud-faint); }
 [hidden] { display: none !important; }
+
+/* Waiting for the game: grey stand-ins where the buttons will be. */
+.action-grid.placeholder .action { display: block; min-height: 48px; background: color-mix(in srgb, var(--hud) 10%, #04101a); border: 1px solid color-mix(in srgb, var(--hud) 45%, transparent); opacity: 0.25; pointer-events: none; }
+.wait { color: var(--hud); }
