@@ -56,5 +56,5 @@ The mock game (`npm run app:mock`) is never saved as a session or counted in pla
 - Persistent panels on the left/right edges; the centre third stays clear. Top-middle allowed for brief items (arrival banner, cinematic title: leave the title at top middle). See plan.md.
 
 ### Open decisions for Moose
-- Licence for our own code before going public.
-- App name ("SC HUD Overlay" is a working name).
+
+- App name: SC HUD Extras (decided 2026-12-21). Licence: MIT. Public repo: github.com/dedmuus/sc-hud-extras.

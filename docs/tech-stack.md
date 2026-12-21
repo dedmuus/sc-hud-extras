@@ -29,7 +29,7 @@ Checked 2026-12-20 against the current Tauri 2 docs (via Context7) and the Telem
 
 ## Git
 
-- One Git repo at the root of `C:\ai app by me\Star Citizen Telemetry app`.
+- One Git repo at the root of the project folder.
 - `.gitignore`: `target/`, `node_modules/`, `dist/`, `starcitizen-sdk-sc-5.0.4/bin/`, the SDK zip, local settings.
 - Small commits per feature; `main` stays working.
 - Optional: a **private** GitHub repo as a backup (Moose to decide).

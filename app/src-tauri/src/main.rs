@@ -1,7 +1,7 @@
 // Release builds have no console window.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-//! SC HUD Overlay: an unofficial Star Citizen HUD overlay on the game telemetry API.
+//! SC HUD Extras: an unofficial Star Citizen HUD overlay on the game telemetry API.
 //! The overlay never triggers game actions. Only the optional phone companion does, one per press
 //! of a button by the player, through the telemetry API.
 //!

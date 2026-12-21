@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.88"
 publish = false
-description = "Unofficial Star Citizen HUD overlay built on the game telemetry API."
+description = "SC HUD Extras: unofficial Star Citizen HUD overlay built on the game telemetry API."
 
 [[bin]]
 name = "sc-hud-overlay"

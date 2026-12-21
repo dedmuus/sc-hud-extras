@@ -1,59 +1,120 @@
-# Star Citizen Telemetry Overlay
+<p align="center"><img src="docs/images/banner.png" alt="SC HUD Extras" width="100%"></p>
 
-Our own overlay for Star Citizen, built on the game's telemetry API (the same API that StarDeck uses).
+# SC HUD Extras
 
-Unofficial fan project. Not endorsed by or affiliated with Cloud Imperium Games or Roberts Space Industries. Display only: it never sends game actions.
-This folder is the project's home: SDK, docs, plans and code all live here.
+A heads-up overlay for Star Citizen. It sits on top of the game in its own window and shows what the game reports through its **official telemetry API**: quantum travel timers, ship alerts, your vitals, contracts, a hauling route planner, and a recap when you log off.
 
-## What's in this folder
+> Unofficial fan project. Not endorsed by or affiliated with Cloud Imperium Games or Roberts Space Industries. Star Citizen® is a trademark of Cloud Imperium Rights LLC.
+
+<p align="center"><img src="docs/images/hud-pilot.png" alt="The overlay while flying: quantum timer, hauling route, alerts, notes and timers" width="100%"></p>
+
+## Features
+
+| | |
+|---|---|
+| **Quantum travel** | Destination, ETA and distance. The timer stays up when you leave the seat mid-jump, and an arrival banner tells you when you're there. |
+| **Alerts** | Incoming missiles, low fuel (with time left at the current burn), shield and hull damage, low oxygen with your helmet off, memory running low. |
+| **Hauling mode** | Every accepted cargo contract merged into one route: lettered, coloured stops, what to load and drop at each, run profit and aUEC per hour, and a cargo hold plan for your ship. |
+| **How you died** | After a death, a pop-up says what happened when the game records it: your ship destroyed, a named killer, or suffocation. |
+| **Vitals and place** | Health, oxygen, hunger, thirst and body temperature; where you are, jurisdiction and armistice zones. |
+| **Notes and timers** | A checklist you tick off with a hotkey, and refinery timers that alert when done. |
+| **Session recap** | When you close the game: earnings by source, contracts, quantum jumps, deaths, time per activity, and your all-time playtime. |
+| **Layouts** | Panels you drag where you want them, saved separately for flying, on foot and crew seats. Colours follow your ship's manufacturer. |
+| **Modes** | Minimal (one-line panels), alert-only, streamer mode (hides places, money and player names), hide everything. |
+| **Phone companion** | Optional. Pair a phone on your Wi-Fi with a QR code and PIN, see the HUD on it, and tap the game's own telemetry actions. |
+| **Trade ideas** | Optional, off by default. Commodity prices from [UEX](https://uexcorp.space) for the terminal you're at. |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/hud-foot.png" alt="On foot: hauling route, quantum timer and notes"><br><sub>On foot: the hauling route and quantum timer move to the right.</sub></td>
+<td width="50%"><img src="docs/images/death.png" alt="Death pop-up"><br><sub>The "how you died" pop-up and refinery timers.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/recap.png" alt="Session recap window"><br><sub>Session recap when the game closes.</sub></td>
+<td><img src="docs/images/settings.png" alt="Settings window"><br><sub>Settings: connection, hotkeys, panels.</sub></td>
+</tr>
+</table>
+
+## Safe with Easy Anti-Cheat
+
+The overlay only uses what CIG provides for tools like this, and files the game writes for you to read:
+
+- The **official telemetry API** (gRPC on `127.0.0.1`, turned on in the game's options).
+- **Files on disk, read-only**: `Game.log`, your `attributes.xml` profile, and your own `Data.p4k` (for the star map and ship cargo grids, read on your PC and never shipped).
+- **Windows process stats** (memory use of the game process).
+
+It does **not** inject DLLs, hook DirectX or graphics, read or write game memory, simulate input into the game, or change game files. The overlay is its own separate, always-on-top window.
+
+One thing to know: Star Citizen blocks normal global hotkeys while it has focus, so the app can install a **low-level keyboard hook that watches only the overlay's own hotkeys** (like Discord push-to-talk). Those combos are kept from the game so they don't trigger binds; every other key passes through untouched. It is on by default and can be switched off in Settings › Hotkeys.
+
+The overlay itself never sends game actions. The optional phone companion sends one official telemetry action per tap, only while you have it turned on.
+
+## Install and run
+
+There's no installer yet. You build it yourself on Windows:
+
+1. Install [Rust](https://rustup.rs) (MSVC toolchain), [Node.js](https://nodejs.org) 20 or later, and `protoc`:
+   ```powershell
+   winget install --id Google.Protobuf -e
+   ```
+2. Clone the repository and start it:
+   ```powershell
+   cd app
+   npm install
+   npm run app
+   ```
+   Or double-click **`Start SC HUD.cmd`**. The first build takes a few minutes.
+3. In Star Citizen: **Options › Comms, FOIP, VR & Head Tracking › Game Telemetry = Yes**, and play in **borderless windowed** mode (exclusive fullscreen hides overlays). The overlay finds the telemetry passphrase in your game profile by itself.
+
+To try it without the game: `npm run app:mock` (or **`Start SC HUD (mock).cmd`**) plays a short fake session with a quantum jump and two hauling contracts. Mock sessions are never saved or counted in your playtime.
+
+## Hotkeys
+
+All on the numpad, changeable in Settings.
+
+| Key | Action |
+|---|---|
+| Numpad 0 | Interact mode: drag panels, switch layouts, turn panels on or off. Press again to return to the game. |
+| Numpad 1 | Hide or show everything |
+| Numpad 2 | Minimal mode |
+| Numpad 3 | Alert-only mode |
+| Numpad 4 | Hauling mode |
+| Numpad 5 | Notes |
+| Numpad 6 | Tick the next note |
+| Numpad 7 | Streamer mode |
+
+Unbind these keys in the game so they don't do two things at once.
+
+## Phone companion
+
+Off by default. When you turn it on in Settings, the app opens a small web server on your local network (port shown in Settings) and shows a QR code and PIN. Only paired phones get data; five wrong PINs lock pairing for a minute; turning it off closes the server. Windows may ask whether to allow it through the firewall: allow it on private networks only.
+
+## Building and testing
+
+```powershell
+cargo test --workspace
+cargo clippy --workspace --all-targets
+cd app; npx tsc --noEmit; npx vitest run
+```
 
 | Path | What it is |
 |---|---|
-| `starcitizen-sdk-sc-5.0.4/` | The official Star Citizen SDK for game version 5.0.x: API files (protos), Rust crates, mock game server and docs. |
-| `starcitizen-sdk-sc-5.0.4/bin/telemetry-viewer.exe` | CIG's sample viewer. Run it with the game open to see every telemetry field live. |
-| `app/` | The overlay app (Tauri 2: Rust in `app/src-tauri`, TypeScript UI in `app/src`). |
-| `crates/hud-core/` | Overlay logic without UI: context, quantum timer and latch, passphrase lookup, mock scenario. |
-| `crates/sc-*` | SDK crates copied from the SDK, under CIG's licence (see `crates/README.md`). |
-| `docs/plan.md` | Decisions and the feature plan. |
-| `docs/telemetry-api-capabilities.md` | What the API can and can't do, the rules we must follow, and feature ideas. |
+| `app/` | The overlay app: Tauri 2 (Rust in `app/src-tauri`, TypeScript UI in `app/src`). |
+| `crates/hud-core/` | Overlay logic without UI: quantum timer, alerts, hauling, game log reader, session recap. |
+| `crates/gamedata/` | Reads the player's own `Data.p4k` (star map, cargo grids) with StarBreaker. |
+| `crates/sc-*` | CIG's telemetry SDK crates, under CIG's licence (`crates/LICENSE-CIG`). |
+| `starcitizen-sdk-sc-5.0.4/` | The Star Citizen SDK sources and docs it came from (binaries and CIG art left out). |
+| `docs/` | The plan, API notes and the in-game test checklist. |
 
-Live version of the capabilities doc (editable, commentable): https://claude.ai/artifact/Cm6QuV5s1s44zpLnhffUZB
+UEX prices need an API token: put it in `app/src-tauri/uex-token.txt` (ignored by git) or the `UEX_TOKEN` environment variable. Without one, the trade panel stays off.
 
-## Run it
+## Credits and licences
 
-Easiest: double-click **`Start SC HUD.cmd`** in the project folder (or **`Start SC HUD (mock).cmd`** to try it with a fake game). The first start compiles for a few minutes; later starts take seconds. Keep the black window open while you play; closing it stops the overlay.
+- Our own code: [MIT](LICENSE).
+- Star Citizen telemetry SDK © Cloud Imperium Games, under the [Star Citizen Developer Terms and Licence](crates/LICENSE-CIG) (free, non-commercial projects). Notices in `crates/NOTICE-CIG`.
+- [StarBreaker](https://github.com/diogotr7/StarBreaker) (MIT) for reading `Data.p4k`. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- [UEX](https://uexcorp.space) for commodity prices.
+- Fonts: Electrolize and Saira Condensed (SIL Open Font License), via Fontsource.
+- All artwork here is our own. No CIG art is included.
 
-From a terminal instead:
-
-Needs Rust (MSVC toolchain), Node.js and `protoc` on PATH (`winget install --id Google.Protobuf -e`).
-
-```powershell
-cd app
-npm install
-npm run app:mock   # fake game: a scripted quantum jump where you leave the seat mid-travel
-npm run app        # with Star Citizen running
-```
-
-In the game: Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes, and run in **borderless windowed** mode (exclusive fullscreen hides overlays). The passphrase is read from the game profile automatically; paste it in Settings only if that fails.
-
-- **Numpad 0**: interact mode. The mouse moves onto the overlay so you can drag panels. Press again (or click Done) to return to the game.
-- **Numpad 1**: hide or show the whole overlay.
-- **Numpad 2–7**: minimal mode, alert-only, hauling mode, notes, tick the next note, streamer mode.
-- The hotkeys work while the game is in front (a keyboard hook that only watches these keys; turn it off in Settings). The game doesn't receive these keys while the overlay runs, so move any game binds off them.
-- Tray icon: Settings (hotkeys, passphrase, game folder, opacity), reset panel positions, reconnect, quit.
-
-UEX prices: the app has one built-in UEX token. Builders put it in `app/src-tauri/uex-token.txt` (git ignores it) or the `UEX_TOKEN` environment variable; without one, UEX prices are unavailable.
-
-Checks: `cargo test --workspace` and `cargo clippy --workspace --all-targets` from this folder.
-
-## Status
-
-- 2026-12-20: Milestone 1 built: overlay window, hotkeys, tray, settings, quantum panel, on-foot QT timer and arrival banner, tested against the mock.
-- 2026-12-20: Mapped what the API can do. Next: pick features and where the overlay lives (over the game, second monitor, or phone/tablet).
-
-## Reference links
-
-- RSI developer docs: https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/
-- SDK downloads: https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/download/
-- SDK source: https://github.com/cig-oss/starcitizen-sdk
-- StarDeck (reference app): https://github.com/cig-oss/sc-stardeck-plugin
+Reference: [RSI telemetry docs](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) · [SDK source](https://github.com/cig-oss/starcitizen-sdk) · [StarDeck plugin](https://github.com/cig-oss/sc-stardeck-plugin)

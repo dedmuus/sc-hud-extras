@@ -21,7 +21,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - [ ] Same page: **Game Telemetry Actions = Yes** (only for the phone companion tests, later milestone).
 - [ ] Keybindings: the overlay uses **Numpad 0–7**, and the game no longer receives those keys while the overlay runs. Move any game binds off them (Moose's emotes were on Numpad 1–7), or change the overlay keys in Settings.
 - [ ] Display: start in your usual mode (Fullscreen). If 1.1 fails, switch Graphics > Window Mode to **Borderless** and carry on.
-- [ ] Start the overlay: open a new PowerShell, `cd "C:\ai app by me\Star Citizen Telemetry app\app"`, then `npm run app`.
+- [ ] Start the overlay: open a new PowerShell, `cd "<project folder>\app"`, then `npm run app`.
 
 ---
 

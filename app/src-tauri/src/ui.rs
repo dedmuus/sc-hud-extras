@@ -21,7 +21,7 @@ pub const RECAP: &str = "recap";
 /// Creates the overlay over the whole primary monitor.
 pub fn create_overlay(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let window = WebviewWindowBuilder::new(app, OVERLAY, WebviewUrl::App("overlay.html".into()))
-        .title("SC HUD Overlay")
+        .title("SC HUD Extras")
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
@@ -146,7 +146,7 @@ pub fn open_settings(app: &AppHandle) {
         return;
     }
     let built = WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("settings.html".into()))
-        .title("SC HUD Overlay Settings")
+        .title("SC HUD Extras Settings")
         .inner_size(640.0, 780.0)
         .min_inner_size(520.0, 560.0)
         // Our own title bar, so the whole window shares the HUD style.
@@ -414,7 +414,7 @@ pub fn create_tray(app: &AppHandle, mock: bool) -> tauri::Result<()> {
         .item(&quit)
         .build()?;
     let mut tray = TrayIconBuilder::with_id("main")
-        .tooltip("SC HUD Overlay (unofficial)")
+        .tooltip("SC HUD Extras (unofficial)")
         .menu(&menu)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "settings" => open_settings(app),
