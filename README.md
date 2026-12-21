@@ -14,7 +14,7 @@ A heads-up overlay for Star Citizen. It sits on top of the game in its own windo
 |---|---|
 | **Quantum travel** | Destination, ETA and distance. The timer stays up when you leave the seat mid-jump, and an arrival banner tells you when you're there. |
 | **Alerts** | Incoming missiles, low fuel (with time left at the current burn), shield and hull damage, low oxygen with your helmet off, memory running low. |
-| **Hauling mode** | Every accepted cargo contract merged into one route: lettered, coloured stops, what to load and drop at each, run profit and aUEC per hour, and a cargo hold plan for your ship. |
+| **Hauling panel** | Every accepted cargo contract merged into one route: lettered, coloured stops, what to load and drop at each, run profit and aUEC per hour, and a cargo hold plan for your ship. Keep it on, or let it show only while you have cargo contracts. |
 | **How you died** | After a death, a pop-up says what happened when the game records it: your ship destroyed, a named killer, or suffocation. |
 | **Vitals and place** | Health, oxygen, hunger, thirst and body temperature; where you are, jurisdiction and armistice zones. |
 | **Notes and timers** | A checklist you tick off with a hotkey, and refinery timers that alert when done. |
@@ -91,7 +91,7 @@ All on the numpad, changeable in Settings.
 | Numpad 1 | Hide or show everything |
 | Numpad 2 | Minimal mode |
 | Numpad 3 | Alert-only mode |
-| Numpad 4 | Hauling mode |
+| Numpad 4 | Hauling panel |
 | Numpad 5 | Notes |
 | Numpad 6 | Tick the next note |
 | Numpad 7 | Streamer mode |

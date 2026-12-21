@@ -360,8 +360,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ## 11. Hauling mode
 
 ### 11.1 Turn it on (quickest)
-- **Steps:** press Numpad 4 (or tray > Hauling mode) with no contract.
-- **Expected:** nothing shows until a cargo contract is accepted (in interact mode the empty panel shows "Next stop" so it can be placed). Settings > Panels has "Hauling mode" and "Hauling mode by itself" (shows whenever a cargo contract is accepted).
+- **Steps:** press Numpad 4 (or the Hauling quick switch in the hub) with no contract.
+- **Expected:** nothing shows until a cargo contract is accepted (in interact mode the empty panel shows "Next stop" so it can be placed). Hub > Panels has "Hauling panel: always on" and "Hauling panel: show only with cargo contracts".
 - [x] pass [ ] fail
   Notes: 2026-12-21 mock: Numpad 4 turned it on (Moose).
 
