@@ -184,6 +184,7 @@ function renderToggles() {
     r.checked = r.value === draft.arrivalStyle;
   });
   $<HTMLInputElement>("range-warn").value = String(draft.rangeWarnPercent);
+  $<HTMLInputElement>("vitals-low").value = String(draft.vitalsLowPercent);
   $<HTMLInputElement>("memory-warn").value = String(draft.memoryWarnPercent);
 }
 
@@ -498,7 +499,7 @@ async function main() {
       changed();
     }),
   );
-  for (const [id, key] of [["range-warn", "rangeWarnPercent"], ["memory-warn", "memoryWarnPercent"]] as const) {
+  for (const [id, key] of [["range-warn", "rangeWarnPercent"], ["memory-warn", "memoryWarnPercent"], ["vitals-low", "vitalsLowPercent"]] as const) {
     $<HTMLInputElement>(id).addEventListener("change", (e) => {
       const value = Number((e.target as HTMLInputElement).value);
       if (Number.isFinite(value)) draft[key] = value;

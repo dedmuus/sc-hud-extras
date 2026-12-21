@@ -28,15 +28,16 @@ fn percent(g: Option<&Gauge>) -> Option<f32> {
     (g.max > 0.0).then(|| (g.current / g.max * 100.0).clamp(0.0, 100.0))
 }
 
-/// Thresholds for "low", in percent.
-const HEALTH_LOW: f32 = 60.0;
-const OXYGEN_LOW: f32 = 80.0;
-const FOOD_LOW: f32 = 25.0;
+/// Body temperature outside this range (°C) counts as low. Health, oxygen, food and drink use
+/// the player's "vitals low at" percentage instead.
 const TEMP_RANGE: (f32, f32) = (35.0, 39.0);
+
+/// Default for "vitals low at", in percent.
+pub const VITALS_LOW_DEFAULT: f32 = 40.0;
 
 impl VitalsView {
     #[must_use]
-    pub fn from_frame(frame: &TelemetryStreamResponse) -> Option<Self> {
+    pub fn from_frame(frame: &TelemetryStreamResponse, low_percent: f32) -> Option<Self> {
         let v = frame.actor.as_ref()?.vitals.as_ref()?;
         let mut view = Self {
             health: percent(v.health.as_ref()),
@@ -47,16 +48,16 @@ impl VitalsView {
             low: Vec::new(),
         };
         let below = |value: Option<f32>, limit: f32| value.is_some_and(|x| x <= limit);
-        if below(view.health, HEALTH_LOW) {
+        if below(view.health, low_percent) {
             view.low.push("health");
         }
-        if below(view.oxygen, OXYGEN_LOW) {
+        if below(view.oxygen, low_percent) {
             view.low.push("oxygen");
         }
-        if below(view.hunger, FOOD_LOW) {
+        if below(view.hunger, low_percent) {
             view.low.push("hunger");
         }
-        if below(view.thirst, FOOD_LOW) {
+        if below(view.thirst, low_percent) {
             view.low.push("thirst");
         }
         if view
@@ -566,7 +567,7 @@ mod tests {
 
     #[test]
     fn vitals_flag_low_values() {
-        let v = VitalsView::from_frame(&actor(100.0, true)).unwrap();
+        let v = VitalsView::from_frame(&actor(100.0, true), 25.0).unwrap();
         assert_eq!(v.low, vec!["hunger"]);
         assert_eq!(v.health, Some(100.0));
     }

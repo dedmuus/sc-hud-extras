@@ -119,6 +119,8 @@ pub struct Settings {
     pub vitals_mode: String,
     /// Fuel, quantum fuel and oxygen warnings at or below this percentage.
     pub range_warn_percent: f32,
+    /// On-foot vitals (health, oxygen, food, drink) count as low at or below this percentage.
+    pub vitals_low_percent: f32,
     /// Warn when Star Citizen uses this share of the PC's memory (percent, 0 = off).
     pub memory_warn_percent: f32,
     pub show_contract: bool,
@@ -157,6 +159,7 @@ impl Default for Settings {
             follow_game: true,
             vitals_mode: "low".into(),
             range_warn_percent: 40.0,
+            vitals_low_percent: 40.0,
             memory_warn_percent: 75.0,
             show_contract: true,
             show_location: true,
@@ -206,6 +209,11 @@ impl Settings {
         }
         self.range_warn_percent = if self.range_warn_percent.is_finite() {
             self.range_warn_percent.clamp(5.0, 90.0)
+        } else {
+            40.0
+        };
+        self.vitals_low_percent = if self.vitals_low_percent.is_finite() {
+            self.vitals_low_percent.clamp(5.0, 95.0)
         } else {
             40.0
         };

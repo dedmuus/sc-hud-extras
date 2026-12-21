@@ -158,6 +158,10 @@
               <label><input type="radio" name="vitals" value="always" /><span>Always</span></label>
             </div>
           </div>
+          <label class="field-row">
+            <span class="field-label">Vitals count as low at <em>% health, oxygen, food, drink. Temperature: below 35 or above 39 °C. Separate from the range warnings below</em></span>
+            <input id="vitals-low" type="number" min="5" max="95" step="5" class="field" />
+          </label>
           <div class="pair">
             <label class="field-row">
               <span class="field-label">Range warnings at <em>% fuel, quantum fuel, oxygen</em></span>

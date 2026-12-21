@@ -170,6 +170,7 @@ export interface Settings {
   followGame: boolean;
   vitalsMode: VitalsMode;
   rangeWarnPercent: number;
+  vitalsLowPercent: number;
   memoryWarnPercent: number;
   showContract: boolean;
   showLocation: boolean;

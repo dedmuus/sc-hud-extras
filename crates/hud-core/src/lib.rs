@@ -89,6 +89,7 @@ pub struct HudCore {
     title: TitleTracker,
     ranges: RangeTracker,
     range_warn_percent: f32,
+    vitals_low_percent: f32,
     session: session::SessionTracker,
     hauling: hauling::HaulingTracker,
     /// Contract payouts minus upkeep when the hauling run began.
@@ -118,6 +119,7 @@ impl Default for HudCore {
             title: TitleTracker::default(),
             ranges: RangeTracker::default(),
             range_warn_percent: 40.0,
+            vitals_low_percent: panels::VITALS_LOW_DEFAULT,
             session: session::SessionTracker::default(),
             hauling: hauling::HaulingTracker::default(),
             run_baseline: 0,
@@ -150,7 +152,7 @@ impl HudCore {
         self.events.update(frame, self.quantum.now_ms());
         self.ship = Ship::from_frame(frame);
         let now = self.quantum.now_ms();
-        self.vitals = VitalsView::from_frame(frame);
+        self.vitals = VitalsView::from_frame(frame, self.vitals_low_percent);
         self.track_death(frame, now);
         self.contract.update(frame);
         self.place = LocationView::from_frame(frame);
@@ -289,6 +291,11 @@ impl HudCore {
     /// Range warnings show at or below this percentage (fuel, quantum fuel, oxygen).
     pub fn set_range_warn_percent(&mut self, percent: f32) {
         self.range_warn_percent = percent.clamp(5.0, 90.0);
+    }
+
+    /// On-foot vitals (health, oxygen, food, drink) count as low at or below this percentage.
+    pub fn set_vitals_low_percent(&mut self, percent: f32) {
+        self.vitals_low_percent = percent.clamp(5.0, 95.0);
     }
 
     #[must_use]

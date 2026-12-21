@@ -76,6 +76,7 @@ pub(crate) fn hud_payload(state: &AppState) -> HudPayload {
     let mut hud = {
         let mut core = lock(&state.hud);
         core.set_range_warn_percent(settings.range_warn_percent);
+        core.set_vitals_low_percent(settings.vitals_low_percent);
         core.snapshot()
     };
     if let Some((used, total)) = lock(&state.ui).game_memory {
