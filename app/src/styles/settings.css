@@ -989,3 +989,51 @@ html.embed .titlebar {
 html.embed .frame {
   border: 0;
 }
+
+/* Changes save themselves; a small note in the title bar says so and fades out. */
+.title .save-status {
+  flex: 0 1 auto;
+  margin-left: auto;
+  padding-right: 16px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ok);
+  opacity: 0;
+}
+
+.title .save-status.flash {
+  animation: saved 1600ms var(--ease-out) both;
+}
+
+@keyframes saved {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  12%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes saved {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    12%,
+    70% {
+      opacity: 1;
+    }
+  }
+}
+
+.title .save-status.error {
+  opacity: 1;
+  color: var(--bad);
+}

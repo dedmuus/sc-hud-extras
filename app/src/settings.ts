@@ -88,7 +88,10 @@ function onCaptureKey(e: KeyboardEvent, input: HTMLInputElement) {
   draft.hotkeys[input.dataset.id!] = combo;
   input.dataset.before = combo;
   input.blur();
-  void validate();
+  // A new key applies at once when it works; a clash stays shown until it's fixed.
+  void validate().then(() => {
+    if (!blockingErrors) changed();
+  });
 }
 
 function showIssues(issues: HotkeyIssue[]) {
@@ -102,11 +105,17 @@ function showIssues(issues: HotkeyIssue[]) {
     }
   });
   blockingErrors = issues.some((i) => i.level === "error");
-  $<HTMLButtonElement>("save").disabled = blockingErrors;
 }
 
 async function validate() {
   showIssues(await invoke<HotkeyIssue[]>("check_hotkeys", { hotkeys: draft.hotkeys }));
+}
+
+// Every change saves on its own, a moment after the last click, so a burst of clicks is one save.
+let saveTimer = 0;
+function changed(): void {
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => void save(), 250);
 }
 
 async function save() {
@@ -118,14 +127,21 @@ async function save() {
   try {
     const warnings = await invoke<HotkeyIssue[]>("save_settings", { settings: draft });
     showIssues(warnings);
-    status.textContent = warnings.some((w) => w.level === "error") ? "Saved, with problems above." : "Saved.";
+    status.textContent = warnings.some((w) => w.level === "error") ? "Saved, with a problem shown on the page" : "Saved";
+    status.classList.remove("flash", "error");
+    void status.offsetWidth;
+    status.classList.add("flash");
     void refreshProfile();
   } catch (err) {
     if (Array.isArray(err)) {
       showIssues(err as HotkeyIssue[]);
-      status.textContent = "Not saved: fix the problems above.";
+      status.textContent = "Not saved: fix the problem shown on the page";
+      status.classList.remove("flash");
+      status.classList.add("error");
     } else {
       status.textContent = `Not saved: ${String(err)}`;
+      status.classList.remove("flash");
+      status.classList.add("error");
     }
   }
 }
@@ -191,7 +207,7 @@ function renderShipColors() {
       remove.addEventListener("click", () => {
         delete draft.shipColors[ship];
         renderShipColors();
-        $("save-status").textContent = "Save to apply.";
+        changed();
       });
       li.append(chip, name, remove);
       return li;
@@ -217,7 +233,7 @@ function showCompanion(info: CompanionInfo) {
   wait.hidden = !wanted || (info.running && !!info.url) || !!info.error;
   wait.textContent = info.running
     ? "Looking for this PC's address on your home network…"
-    : "Click Save to start the phone link. The QR code and PIN appear here; the game doesn't need to be running.";
+    : "Starting the phone link… The QR code and PIN appear here; the game doesn't need to be running.";
   if ((info.qrSvg ?? "") !== lastQr) {
     lastQr = info.qrSvg ?? "";
     // The SVG is made by the app's own QR encoder from its own address.
@@ -245,7 +261,6 @@ const PAGE_NAMES: Record<string, string> = {
   home: "Home", sessions: "Sessions", connection: "Connection", hotkeys: "Hotkeys", look: "Look",
   panels: "Panels", modes: "Modes", phone: "Phone", startup: "Startup", updates: "Updates", about: "About",
 };
-const NO_SAVE = new Set(["home", "sessions", "about"]);
 
 function showPage(page: string): void {
   if (!(page in PAGE_NAMES)) page = "home";
@@ -256,7 +271,6 @@ function showPage(page: string): void {
   });
   document.querySelectorAll<HTMLElement>("[data-go]").forEach((el) => el.classList.toggle("active", el.dataset.go === page));
   $("page-title").textContent = PAGE_NAMES[page];
-  $("save").closest("footer")!.hidden = NO_SAVE.has(page);
   showQuickKeys();
   if (page === "sessions") $<HTMLIFrameElement>("recap-frame").src = "recap.html?embed&" + Date.now();
   document.querySelector(".scroll")?.scrollTo(0, 0);
@@ -400,7 +414,7 @@ function wireUpdates(): void {
     draft.updateCheck = on ? "on" : "off";
     box.checked = on;
     $("update-consent").hidden = true;
-    $("save-status").textContent = "Save to apply.";
+    changed();
   };
   box.addEventListener("change", () => decide(box.checked));
   $("update-allow").addEventListener("click", () => decide(true));
@@ -439,6 +453,7 @@ async function main() {
     showOpacity(draft.opacity);
     void invoke("set_opacity", { opacity: draft.opacity });
   });
+  opacity.addEventListener("change", () => changed());
 
   renderHotkeys();
   renderToggles();
@@ -451,13 +466,13 @@ async function main() {
       $("uex-consent").hidden = false;
     } else {
       draft.uexPrices = false;
-      $("save-status").textContent = "Save to apply.";
+      changed();
     }
   });
   document.querySelectorAll<HTMLInputElement>('input[name="arrival-style"]').forEach((r) =>
     r.addEventListener("change", () => {
       draft.arrivalStyle = r.value as Settings["arrivalStyle"];
-      $("save-status").textContent = "Save to apply.";
+      changed();
     }),
   );
   wireUpdates();
@@ -466,7 +481,7 @@ async function main() {
     draft.uexPrices = true;
     uex.checked = true;
     $("uex-consent").hidden = true;
-    $("save-status").textContent = "Save to apply.";
+    changed();
   });
   $("uex-deny").addEventListener("click", () => {
     $("uex-consent").hidden = true;
@@ -474,31 +489,32 @@ async function main() {
   for (const [id, key] of TOGGLES) {
     $<HTMLInputElement>(id).addEventListener("change", (e) => {
       (draft[key] as boolean) = (e.target as HTMLInputElement).checked;
-      $("save-status").textContent = "Save to apply.";
+      changed();
     });
   }
   document.querySelectorAll<HTMLInputElement>('input[name="vitals"]').forEach((r) =>
     r.addEventListener("change", () => {
       draft.vitalsMode = r.value as Settings["vitalsMode"];
-      $("save-status").textContent = "Save to apply.";
+      changed();
     }),
   );
   for (const [id, key] of [["range-warn", "rangeWarnPercent"], ["memory-warn", "memoryWarnPercent"]] as const) {
     $<HTMLInputElement>(id).addEventListener("change", (e) => {
       const value = Number((e.target as HTMLInputElement).value);
       if (Number.isFinite(value)) draft[key] = value;
-      $("save-status").textContent = "Save to apply.";
+      changed();
     });
   }
   $("ship-color-set").addEventListener("click", () => {
     if (!currentShip) return;
     draft.shipColors[currentShip.key] = $<HTMLInputElement>("ship-color").value;
     renderShipColors();
-    $("save-status").textContent = "Save to apply.";
+    changed();
   });
   // Hotkeys and the tray can flip modes while this window is open.
   await listen<Settings>("settings-changed", (e) => {
     draft.alertOnly = e.payload.alertOnly;
+    draft.minimal = e.payload.minimal;
     draft.streamerMode = e.payload.streamerMode;
     draft.haulingMode = e.payload.haulingMode;
     draft.showNotes = e.payload.showNotes;
@@ -510,10 +526,10 @@ async function main() {
     for (const action of actions) draft.hotkeys[action.id] = action.default;
     renderHotkeys();
     void validate();
-    $("save-status").textContent = "Defaults filled in. Save to apply.";
+    changed();
   });
-  $("save").addEventListener("click", () => void save());
-  $("game-folder").addEventListener("change", () => void refreshProfile());
+  // Text fields save when you press Enter or leave them.
+  for (const id of ["passphrase", "game-folder", "companion-port"]) $(id).addEventListener("change", () => changed());
 
   void refreshProfile();
   void refreshLink();

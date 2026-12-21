@@ -39,7 +39,7 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Setup:** game running, overlay running.
 - **Steps:** tray icon > Settings….
 - **Expected:** Connection says "Connected to Star Citizen (passphrase: game profile (LIVE))" with a green diamond.
-- **VERIFY:** if it says no passphrase, paste it from the game's options page into Passphrase and click Save; it should then connect.
+- **VERIFY:** if it says no passphrase, paste it from the game's options page into Passphrase and press Enter (it saves by itself); it should then connect.
 - [ ] pass [ ] fail
   Notes:
 
@@ -573,6 +573,6 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 
 ### 16.13 The hub window
 - **Steps:** open SC HUD Extras from the Start menu while it runs, then left-click the tray icon. Click through every page in the sidebar. On Home, click each quick switch and Edit layout; click Reset panel positions twice. Right-click the tray icon.
-- **Expected:** one window opens (never two), on Home. Pages switch with a short fade; the Save bar shows only on settings pages. Quick switches change the overlay at once and show On/Off with your real hotkeys. Edit layout minimises the hub and turns on interact mode. Reset asks once ("Click again") before moving panels back. Sessions shows the last recap. The tray menu has only Open, Hide/show, Reconnect, Check for updates and Quit. Starting with Windows does not open the hub.
+- **Expected:** one window opens (never two), on Home. Pages switch with a short fade. There is no Save button: every change applies at once and "Saved" flashes in the title bar. Quick switches change the overlay at once and show On/Off with your real hotkeys. Edit layout minimises the hub and turns on interact mode. Reset asks once ("Click again") before moving panels back. Sessions shows the last recap. The tray menu has only Open, Hide/show, Reconnect, Check for updates and Quit. Starting with Windows does not open the hub.
 - [ ] pass [ ] fail
   Notes:
