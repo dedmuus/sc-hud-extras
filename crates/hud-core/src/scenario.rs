@@ -342,14 +342,27 @@ pub fn log_lines() -> Vec<(i64, String)> {
             ),
         )
     };
-    vec![
+    // A second contract (B) sharing the pick-up, so hauling mode has a route to merge.
+    let second = |(s, line): (i64, String)| (s, line.replace(MISSION, "00000000-0000-4000-8000-0000000b0b0b").replace("mockcargo", "mockice"));
+    let mut lines = vec![
         stop(4, true, "Port Tressler", "RestStop_Stanton_4_PortTressler", 0),
         stop(4, false, "Everus Harbor", "RestStop_Stanton_1_EverusHarbor", 0),
         note(5, "Contract Accepted:  Mock delivery: medical supplies <EM4>[100 Rep]</EM4>: ", ""),
         note(5, "New Objective: Deliver 0/2 SCU of Medical Supplies to Everus Harbor: ", "dropoff_mockcargo_0"),
         note(124, "Objective Complete: Deliver 2/2 SCU of Medical Supplies to Everus Harbor: ", "dropoff_mockcargo_0"),
         note(124, "Contract Complete: Mock delivery: medical supplies <EM4>[100 Rep]</EM4>: ", ""),
-    ]
+    ];
+    lines.extend(
+        [
+            stop(6, true, "Port Tressler", "RestStop_Stanton_4_PortTressler", 0),
+            stop(6, false, "Seraphim Station", "RestStop_Stanton_3_Seraphim", 0),
+            note(7, "Contract Accepted:  Mock haul: pressurized ice <EM4>[100 Rep]</EM4>: ", ""),
+            note(7, "New Objective: Deliver 0/4 SCU of Pressurized Ice to Seraphim Station: ", "dropoff_mockcargo_0"),
+        ]
+        .into_iter()
+        .map(second),
+    );
+    lines
 }
 
 /// The date for a count of days since 1970-01-01 (Howard Hinnant's algorithm).

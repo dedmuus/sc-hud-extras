@@ -489,7 +489,8 @@ mod tests {
         }
         assert!(saw_hauling);
         let snap = core.snapshot();
-        assert!(snap.hauling.is_none(), "the contract completed");
+        let left = snap.hauling.expect("contract B is still open");
+        assert_eq!(left.contracts.len(), 1, "contract A completed");
         let recap = core.finish_session().unwrap();
         assert_eq!(recap.earnings.get(&session::Earning::Contracts), Some(&12_500));
         assert_eq!(recap.contracts_completed, 1);

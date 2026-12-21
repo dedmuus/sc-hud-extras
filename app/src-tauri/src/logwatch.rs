@@ -105,6 +105,10 @@ fn sessions_dir(app: &AppHandle) -> Option<PathBuf> {
 /// The game closed: ends the session, saves it and shows the recap.
 pub fn end_session(app: &AppHandle) {
     let state = app.state::<AppState>();
+    // The mock game is for testing: never saved or counted in playtime.
+    if state.mock {
+        return;
+    }
     let Some(recap) = lock(&state.hud).finish_session() else {
         return;
     };
