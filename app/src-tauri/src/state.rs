@@ -37,6 +37,8 @@ pub struct UiState {
     pub previous_foreground: isize,
     /// StarCitizen.exe is running.
     pub game_running: bool,
+    /// StarCitizen.exe's process id while it runs.
+    pub game_pid: Option<u32>,
     /// The game seems to run in exclusive fullscreen, which hides the overlay.
     pub fullscreen_hint: bool,
     /// Star Citizen's working set and the PC's total memory, in bytes.

@@ -142,10 +142,16 @@ pub fn open_settings(app: &AppHandle) {
 /// The hub: one window with every page (status and quick switches, settings, sessions,
 /// updates). `page` is the page to show.
 pub fn open_hub(app: &AppHandle, page: &str) {
+    // With the game running it must open above the game and the overlay; otherwise it's a normal
+    // window. Either way it stops being on top once you click another window (see below).
+    let on_top = {
+        let state = app.state::<AppState>();
+        let running = lock(&state.ui).game_running;
+        running || state.mock
+    };
     if let Some(window) = app.get_webview_window(SETTINGS) {
         let _ = window.unminimize();
-        // Above the overlay (which is topmost) and the game.
-        let _ = window.set_always_on_top(true);
+        let _ = window.set_always_on_top(on_top);
         let _ = window.show();
         let _ = window.set_focus();
         let _ = window.emit("hub-page", page);
@@ -159,12 +165,35 @@ pub fn open_hub(app: &AppHandle, page: &str) {
         // Our own title bar, so the whole window shares the HUD style.
         .decorations(false)
         .background_color(tauri::window::Color(5, 11, 16, 255))
-        // The overlay is topmost and covers the screen, so this must be too or it opens behind.
-        .always_on_top(true)
+        .always_on_top(on_top)
         .center()
         .build();
-    if let Err(e) = built {
-        eprintln!("[hub] could not open the window: {e}");
+    match built {
+        // Clicking the game (or the overlay) keeps the hub on top of it; clicking any other window
+        // drops "on top", so the hub then behaves like a normal window.
+        Ok(window) => {
+            let w = window.clone();
+            let handle = app.clone();
+            window.on_window_event(move |event| match event {
+                tauri::WindowEvent::Focused(false) => {
+                    // Look a moment later, once Windows has finished switching windows.
+                    let (w, handle) = (w.clone(), handle.clone());
+                    std::thread::spawn(move || {
+                        std::thread::sleep(std::time::Duration::from_millis(150));
+                        let keep = game_or_us_in_front(&handle);
+                        let _ = w.set_always_on_top(keep);
+                    });
+                }
+                tauri::WindowEvent::Focused(true) => {
+                    let running = lock(&handle.state::<AppState>().ui).game_running;
+                    if running {
+                        let _ = w.set_always_on_top(true);
+                    }
+                }
+                _ => {}
+            });
+        }
+        Err(e) => eprintln!("[hub] could not open the window: {e}"),
     }
 }
 
@@ -272,6 +301,29 @@ pub fn toggle_hidden(app: &AppHandle) {
         set_interact(app, false);
     }
     let _ = app.emit("overlay-hidden", hidden);
+}
+
+/// True when the window in front belongs to Star Citizen or to this app. Reads only the window's
+/// process id (an OS call); nothing touches the game.
+#[cfg(windows)]
+fn game_or_us_in_front(app: &AppHandle) -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
+    let mut pid = 0u32;
+    // SAFETY: GetForegroundWindow takes no arguments; GetWindowThreadProcessId writes one u32.
+    unsafe {
+        GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut pid));
+    }
+    if pid == 0 {
+        return false;
+    }
+    let state = app.state::<AppState>();
+    let game = lock(&state.ui).game_pid;
+    pid == std::process::id() || game == Some(pid) || state.mock
+}
+
+#[cfg(not(windows))]
+fn game_or_us_in_front(_app: &AppHandle) -> bool {
+    false
 }
 
 #[cfg(windows)]

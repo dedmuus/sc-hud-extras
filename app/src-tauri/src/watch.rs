@@ -53,6 +53,7 @@ fn run(app: &AppHandle) {
             let before = ui.game_running;
             let closed = ui.game_running && !running;
             ui.game_running = running;
+            ui.game_pid = game.map(|p| p.pid().as_u32());
             ui.game_memory = memory;
             // No fullscreen warning: Windows reports "Direct3D fullscreen" for the game even when
             // the overlay shows fine over it, so the check gave false alarms.
