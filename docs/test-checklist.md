@@ -362,16 +362,16 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 11.1 Turn it on (quickest)
 - **Steps:** press Numpad 4 (or tray > Hauling mode) with no contract.
 - **Expected:** nothing shows until a cargo contract is accepted (in interact mode the empty panel shows "Next stop" so it can be placed). Settings > Panels has "Hauling mode" and "Hauling mode by itself" (shows whenever a cargo contract is accepted).
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: Numpad 4 turned it on (Moose).
 
 ### 11.2 Contracts become stops (VERIFY)
 - **Setup:** accept two or three hauling contracts (ideally sharing a pick-up place).
 - **Expected:** the Hauling panel (left side when seated, right side on foot) shows "Next stop", then each stop with lettered, coloured lines "Load 16 SCU Medical Supplies" / "Drop 8 SCU Pressurized Ice". The legend lists each contract with its letter and SCU delivered/total. The contract card hides while the hauling panel shows.
 - **VERIFY:** pick-up places appear. They come from the game's `CreateHaulingObjectiveHandler` lines, linked to the delivery by the cargo id inside both objective ids. If pick-ups are missing, the stop list still shows the drop-offs.
 - **VERIFY:** place names in Game.log ("NB Int. Spaceport") match closely enough to the telemetry location names to tick pick-ups when you arrive.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock, two contracts sharing Port Tressler: stops, letters and colours read right (Moose). Still to see with real contracts in game. The panel was easy to miss at first.
 
 ### 11.3 Auto-ticking and next stop
 - **Steps:** fly to the pick-up, load, fly to a drop-off and deliver part, then all.
