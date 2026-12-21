@@ -1037,3 +1037,27 @@ html.embed .frame {
   opacity: 1;
   color: var(--bad);
 }
+
+/* The PIN is only for typing the address by hand, so it stays folded away. */
+.by-hand {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.by-hand summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--hud-dim);
+  transition: color 150ms ease;
+}
+
+.by-hand summary:hover,
+.by-hand summary:focus-visible {
+  color: var(--hud);
+  outline: none;
+}
+
+.by-hand[open] > :not(summary) {
+  animation: page-fade 180ms var(--ease-out);
+}

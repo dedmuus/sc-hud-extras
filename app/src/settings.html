@@ -258,13 +258,17 @@
           <div class="companion" id="companion-box" hidden>
             <div class="companion-qr" id="companion-qr"></div>
             <div class="companion-text">
-              <p>Scan the code with your phone's camera: it pairs by itself, no PIN. Typing <span class="readout" id="companion-url"></span> by hand instead? Enter this PIN:</p>
-              <p class="companion-pin" id="companion-pin"></p>
+              <p>Scan the code with your phone's camera. It pairs by itself, and the phone remembers it.</p>
               <p id="companion-paired" class="hint"></p>
               <div class="consent-actions">
-                <button type="button" class="btn ghost" id="companion-new-pin">New PIN</button>
                 <button type="button" class="btn ghost" id="companion-unpair">Unpair all phones</button>
               </div>
+              <details class="by-hand">
+                <summary>Typing the address by hand?</summary>
+                <p>Open <span class="readout" id="companion-url"></span> on the phone and enter this PIN:</p>
+                <p class="companion-pin" id="companion-pin"></p>
+                <button type="button" class="btn ghost" id="companion-new-pin">New PIN</button>
+              </details>
             </div>
           </div>
           <p class="hint" id="companion-wait" hidden></p>
