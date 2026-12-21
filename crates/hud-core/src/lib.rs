@@ -19,6 +19,7 @@ pub mod scenario;
 pub mod session;
 pub mod starmap;
 pub mod theme;
+pub mod toggles;
 pub mod trade;
 
 use sc_field_catalog::{field, format, Surface};
@@ -270,6 +271,12 @@ impl HudCore {
         loads.sort_by_key(|(at, _)| *at);
         let loads: Vec<holdplan::Load> = loads.into_iter().map(|(_, l)| l).collect();
         (!loads.is_empty()).then(|| holdplan::plan(ship, &loads))
+    }
+
+    /// Which game toggles are on now (action name → on), from the newest vehicle frame.
+    #[must_use]
+    pub fn toggle_states(&self) -> std::collections::BTreeMap<&'static str, bool> {
+        self.alerts_frame.as_ref().map(toggles::states).unwrap_or_default()
     }
 
     /// The session so far.

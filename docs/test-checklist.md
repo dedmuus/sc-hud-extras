@@ -576,3 +576,9 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Expected:** one window opens (never two), on Home. Pages switch with a short fade. There is no Save button: every change applies at once and "Saved" flashes in the title bar. Quick switches change the overlay at once and show On/Off with your real hotkeys. Edit layout minimises the hub and turns on interact mode. Reset asks once ("Click again") before moving panels back. Sessions shows the last recap. The tray menu has only Open, Hide/show, Reconnect, Check for updates and Quit. Starting with Windows does not open the hub.
 - [ ] pass [ ] fail
   Notes:
+
+### 16.14 Phone deck
+- **Steps:** with the phone paired and the game closed, open the phone page. Start Star Citizen and get into a ship's pilot seat; toggle lights and gear in game. Tap a few deck buttons. Get out and walk. Tap Edit: add a button, move one, change an icon, remove one, rename the Custom page. Reload the page. Turn the phone sideways.
+- **Expected:** with the game closed, greyed buttons and "Buttons unlock when Star Citizen is running". Once in the game, the real buttons load by themselves. Lit buttons (On) match the game's lights, gear, doors and power. Each tap does the action once in game. With Auto on, the page switches to Flight in the seat and to On foot when you walk. Edits stay after a reload and show on a second paired phone. Sideways, deck and info sit side by side; upright, they are tabs.
+- [ ] pass [ ] fail
+  Notes:

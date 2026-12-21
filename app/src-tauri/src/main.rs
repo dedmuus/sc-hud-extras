@@ -32,7 +32,7 @@ use telemetry::LinkInfo;
 /// Everything the overlay draws, polled about ten times a second.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct HudPayload {
+pub(crate) struct HudPayload {
     hud: HudSnapshot,
     link: LinkInfo,
     interact: bool,

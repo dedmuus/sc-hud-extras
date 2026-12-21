@@ -250,6 +250,7 @@ fn frame_at(index: i64) -> TelemetryStreamResponse {
                 }),
                 r#type: VehicleType::Spaceship as i32,
                 health: Some(1.0),
+                lights_enabled: true,
                 flight: Some(VehicleFlight {
                     instruments: Some(VehicleFlightInstruments {
                         speed: if t < 16.0 { 120.0 } else { 0.0 },

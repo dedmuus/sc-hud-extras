@@ -280,6 +280,9 @@ async fn serve(app: AppHandle, port: u16) -> Option<tokio::sync::oneshot::Sender
         .route("/api/hud", get(hud))
         .route("/api/actions", get(actions))
         .route("/api/action", post(action))
+        .route("/api/deck", get(deck).put(save_deck))
+        .route("/manifest.webmanifest", get(manifest))
+        .route("/icon.png", get(icon))
         .with_state(Arc::new(app));
     let (stop, stopped) = tokio::sync::oneshot::channel::<()>();
     tauri::async_runtime::spawn(async move {
@@ -405,11 +408,84 @@ async fn pair(State(app): State<Shared>, Json(req): Json<PairRequest>) -> Respon
     Json(serde_json::json!({ "token": token })).into_response()
 }
 
+/// What the phone gets each poll: the overlay's payload, plus which game toggles are on (to light
+/// deck buttons) and the session so far.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PhonePayload {
+    #[serde(flatten)]
+    payload: crate::HudPayload,
+    toggles: std::collections::BTreeMap<&'static str, bool>,
+    session: Option<hud_core::session::Recap>,
+}
+
 async fn hud(State(app): State<Shared>, headers: HeaderMap) -> Response {
     if !authorised(&app, &headers) {
         return StatusCode::UNAUTHORIZED.into_response();
     }
-    Json(crate::hud_payload(&app.state::<AppState>())).into_response()
+    let state = app.state::<AppState>();
+    let payload = crate::hud_payload(&state);
+    let (toggles, session) = {
+        let core = lock(&state.hud);
+        (core.toggle_states(), core.session_recap())
+    };
+    Json(PhonePayload { payload, toggles, session }).into_response()
+}
+
+/// The phone deck's pages and buttons, saved on the PC so every paired phone gets the same deck.
+fn deck_file(app: &AppHandle) -> Option<std::path::PathBuf> {
+    app.path().app_data_dir().ok().map(|dir| dir.join("phone-deck.json"))
+}
+
+const MAX_DECK_BYTES: usize = 64 * 1024;
+
+async fn deck(State(app): State<Shared>, headers: HeaderMap) -> Response {
+    if !authorised(&app, &headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let saved = deck_file(&app)
+        .and_then(|file| std::fs::read_to_string(file).ok())
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+    Json(saved.unwrap_or(serde_json::Value::Null)).into_response()
+}
+
+async fn save_deck(State(app): State<Shared>, headers: HeaderMap, body: String) -> Response {
+    if !authorised(&app, &headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    if body.len() > MAX_DECK_BYTES || serde_json::from_str::<serde_json::Value>(&body).is_err() {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    let Some(file) = deck_file(&app) else {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    };
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    match std::fs::write(&file, body) {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+/// Lets "Add to Home Screen" open the page full screen, like an app.
+async fn manifest() -> Response {
+    let body = serde_json::json!({
+        "name": "SC HUD Companion",
+        "short_name": "SC Deck",
+        "start_url": "/",
+        "display": "fullscreen",
+        "orientation": "any",
+        "background_color": "#05121a",
+        "theme_color": "#05121a",
+        "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }],
+    });
+    ([(header::CONTENT_TYPE, "application/manifest+json")], body.to_string()).into_response()
+}
+
+async fn icon() -> Response {
+    static ICON: &[u8] = include_bytes!("../icons/icon.png");
+    ([(header::CONTENT_TYPE, "image/png")], ICON).into_response()
 }
 
 #[derive(Serialize)]

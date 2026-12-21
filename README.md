@@ -102,7 +102,16 @@ Unbind these keys in the game so they don't do two things at once.
 
 ## Phone companion
 
-Off by default. When you turn it on in Settings, the app opens a small web server on your local network (port shown in Settings) and shows a QR code and PIN. Only paired phones get data; five wrong PINs lock pairing for a minute; turning it off closes the server. Windows may ask whether to allow it through the firewall: allow it on private networks only.
+Off by default. When you turn it on in Settings, the app opens a small web server on your local network (port shown in Settings) and shows a QR code. Scanning it pairs the phone; a PIN is only needed if you type the address by hand. Only paired phones get data; five wrong PINs lock PIN pairing for a minute; turning it off closes the server. Windows may ask whether to allow it through the firewall: allow it on private networks only.
+
+The phone page is a touch deck for people without a Stream Deck, plus the info the game's HUD doesn't always show:
+
+- **Deck:** big buttons on pages (Flight, Weapons, On foot, Mining & salvage, Turret, Custom). With **Auto** on, the page follows what you're doing in game (pilot seat, on foot, turret, mining or salvage mode); tap a page to stay on it. Buttons light up when the game reports that state (gear, lights, doors, locks, power, shields, flight assists, weapon HUD settings). "Hold" buttons send a hold for as long as you press, up to 10 seconds.
+- **Edit:** add any action the game offers, remove or move buttons, pick icons, add, rename or delete pages. The deck is saved on the PC, so every paired phone gets the same one.
+- **Info:** alerts, quantum ETA and distance, contract objective and time left, hauling stops and profit, location with jurisdiction, armistice and CrimeStat, fuel and quantum fuel with range, on-foot vitals, and this session's time, aUEC, contracts and jumps.
+- Upright, Deck and Info are two tabs; sideways (or on a tablet) they sit side by side. Add the page to your home screen, or tap the full-screen button, to hide the browser bars.
+
+Every button press is one official telemetry action sent only when you tap it. The game decides which actions apps may press (about 190 non-combat ones); there is no keyboard simulation, so anything the game doesn't offer can't be added.
 
 ## Building and testing
 
