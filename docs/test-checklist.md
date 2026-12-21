@@ -60,8 +60,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 1.5 Hide-all hotkey
 - **Steps:** press Numpad 1 twice.
 - **Expected:** everything disappears, then comes back.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: looks good (Moose).
 
 ### 1.6 Drag and save panel positions
 - **Steps:** Numpad 0, drag a panel, Numpad 0. Quit (tray > Quit) and start the overlay again.
@@ -180,8 +180,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 5.4 Alert-only mode
 - **Steps:** press Numpad 3 during a quantum jump. Press it again.
 - **Expected:** the quantum panel and info pop-ups disappear; alerts, the 1-minute warning and orange/red pop-ups still show. Second press brings everything back. The tray item does the same.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: looks good (Moose).
 
 ## 6. Event pop-ups (right side)
 
@@ -218,8 +218,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 7.1 Streamer mode
 - **Steps:** press Numpad 7, then plot a jump and earn some money.
 - **Expected:** destinations show "Hidden", the arrival banner says only "Arrived", no money pop-ups, jurisdiction pop-ups don't name the place.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: looks good (Moose).
 
 ### 7.2 Hide from screen capture
 - **Steps:** Settings > Modes > Hide from screen capture, Save. Take a screenshot with Win+Shift+S, or record with OBS (display or game capture).
@@ -328,15 +328,15 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 10.1 Notes and checklists (quickest)
 - **Steps:** press Numpad 5 (or tray > Notes and checklists). Press Numpad 0, type "Refuel" in the Notes box and press Enter, add "Buy medpens". Press Numpad 0 to go back to the game, then press Numpad 6.
 - **Expected:** the Notes panel shows on the left in every context. Numpad 6 ticks "Refuel" (struck through, 1/2). In interact mode a click ticks or unticks, × removes, "Clear ticked" removes ticked items. The notes are still there after restarting the app.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: looks good (Moose).
 
 ### 10.2 Refinery timer
 - **Steps:** at a refinery terminal, start a job. Press Numpad 0 and in Timers type a name and the time the terminal shows (for example "4h 12m", "35m" or "1:20"), then Add.
 - **Expected:** the countdown shows bottom right and survives an app restart; at zero it shows a pulsing green "Ready". × removes it.
 - **Note:** the game writes nothing about refinery jobs to Game.log or telemetry, so this timer is entered by hand.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: looks good (Moose).
 
 ### 10.3 Session recap (VERIFY)
 - **Steps:** play at least a minute (complete a contract, buy or sell at a commodity terminal, refuel), then close the game.
@@ -452,8 +452,8 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 ### 14.1 Switching it on and off
 - **Steps:** press Numpad 2, then use the tray menu "Minimal mode", then Settings > Display > "Minimal mode".
 - **Expected:** each one switches it; the setting stays after a restart. Interact mode always shows the full panels so you can drag them; positions are the same in both modes.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: looks good (Moose).
 
 ### 14.2 Compact panels
 - **Steps:** with minimal mode on, fly a quantum jump with a tracked contract, then turn hauling mode on with cargo contracts.
@@ -474,14 +474,14 @@ Items marked **VERIFY** rest on something we couldn't confirm without the game. 
 - **Steps:** Settings › Phone companion: tick "Phone companion" and Save. If Windows asks, allow the app on **private** networks only. Scan the QR code with the phone's camera and enter the 6-digit PIN.
 - **Expected:** the QR code, address and PIN show within a second or two. The phone shows "Connected" and the HUD cards. A wrong PIN says "Wrong PIN."; five wrong PINs lock pairing for a minute. The phone stays paired after closing and reopening the page.
 - **VERIFY:** the address in Settings is the PC's Wi-Fi/LAN address (not a VPN or virtual adapter). If the phone can't open it, note the address shown and the PC's address from `ipconfig`.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: looks good (Moose).
 
 ### 15.2 Live HUD on the phone
 - **Steps:** with the game running and connected, fly a quantum jump, then walk around.
 - **Expected:** connection dot, current place, alerts, quantum destination and ETA, ship fuel and quantum fuel rings, on-foot vitals rings, the tracked contract and hauling stops, updating about twice a second. Streamer mode hides the same things as on the overlay.
-- [ ] pass [ ] fail
-  Notes:
+- [x] pass [ ] fail
+  Notes: 2026-12-21 mock: looks good (Moose).
 
 ### 15.3 Game action buttons (VERIFY)
 - **Steps:** in a ship, tap "Lights" (or any listed action) once. Then tap the same button quickly several times.

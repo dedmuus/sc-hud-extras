@@ -37,7 +37,15 @@ Read `docs/plan.md` (decisions, anti-cheat hard rule) first.
 - Findings from Moose's logs (read-only): Game.log is in the channel folder (LIVE\Game.log); old logs in LIVE\logbackups (2000+ files since Mar 2025). No refinery lines in any log, so the refinery timer is manual. No death line found; deaths come from telemetry ActorDead.
 
 ### Next step
-Moose tests in game, one section of `docs/test-checklist.md` at a time; fix what fails.
+Tested 2026-12-20/21 (live game, then the mock game for the rest): quantum timer and latch, arrival banner, fuel warning, vitals strip, layout profiles, hauling (mock), notes, refinery timer, alert-only, minimal, streamer, hide all, phone pairing and live HUD. Still to test in game:
+- helmet-off warning (9.8)
+- armistice/jurisdiction pop-ups (6.2), respawn toast (6.3)
+- contract card
+- hauling with real contracts (pick-ups ticking, 11.2–11.3)
+- how-you-died pop-up (16.11)
+- session recap opening when the game closes
+
+The mock game (`npm run app:mock`) is never saved as a session or counted in playtime.
 
 ### Decided (2026-12-20)
 - StarBreaker: yes, used as git crates (MIT, notice in THIRD_PARTY_NOTICES.md). Source in `tools/` (git-ignored).
